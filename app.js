@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = window.Core, C2 = window.Core2, L = window.I18N, t = L.t;
-  var VERSION = '3.7.2', APP_NAME = 'Do it';
+  var VERSION = '4.0.0', APP_NAME = 'Do it';
   var X = window.DoIt = {hooks: {}, pages: {}, repKinds: {}};
 
   // ---------------------------------------------------------------- util
@@ -96,7 +96,7 @@
     lastSync: 0, online: true, syncing: false, again: false, authFail: false, inflight: null, dirty: false,
     prev: 0, rencana: [], act: [], actReady: false, custom: null, debtF: 'Semua', tab: 'beranda', page: null, stack: [], anim: '', owner: 'Semua', q: '', showVoid: false, limit: 80, txPer: 'bulan', per: 'bulan', katJenis: 'Expense',
     rep: {kind: 'is', period: 'bulan', dim: 'pemilik', who: 'Semua', limit: 50}, _lines: null, flowK: 'expense', ntab: 'notif',
-    pref: Object.assign({theme: 'rose', mode: 'auto', lang: 'id', gaya: 'kaca', sb: 'auto'}, lsGet('kk.pref') || {})
+    pref: Object.assign({theme: 'auto', mode: 'auto', lang: 'id', gaya: 'kaca', sb: 'auto'}, lsGet('kk.pref') || {})
   };
   var persistT = null;
   function persist() {
@@ -121,7 +121,7 @@
   function isDark() { var m = S.pref.mode; return m === 'dark' || (m !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   function applyTheme() {
     var d = document.documentElement;
-    d.setAttribute('data-theme', S.pref.theme || 'rose'); d.setAttribute('data-dark', isDark() ? '1' : '0'); d.setAttribute('lang', S.pref.lang);
+    d.setAttribute('data-theme', X.autoTheme ? X.autoTheme(S.pref.theme || 'rose') : (S.pref.theme || 'rose')); d.setAttribute('data-dark', isDark() ? '1' : '0'); d.setAttribute('lang', S.pref.lang);
     d.setAttribute('data-gaya', S.pref.gaya === 'bersih' ? 'bersih' : 'kaca'); d.setAttribute('data-sb', S.pref.sb || 'auto');
     L.set(S.pref.lang); C.setLang(S.pref.lang);
     var bg = getComputedStyle(d).getPropertyValue('--bg').trim(), m = document.querySelector('meta[name=theme-color]');
@@ -582,7 +582,7 @@
     }).join('');
     return h;
   }
-  var THEMES = [['rose', ['#fbf3f4', '#c0275f', '#fbe1e8']], ['navy', ['#f5efeb', '#2f4156', '#c8d9e6']], ['mono', ['#f4f4f4', '#111111', '#ebebeb']]];
+  var THEMES = [['auto', ['#2f4156', '#c0275f', '#f4f4f4']], ['rose', ['#fbf3f4', '#c0275f', '#fbe1e8']], ['navy', ['#f5efeb', '#2f4156', '#c8d9e6']], ['mono', ['#f4f4f4', '#111111', '#ebebeb']]];
   function vSettings() {
     var h = (X.hooks.settingsTop ? X.hooks.settingsTop() : '') + '<h2>' + t('set.look') + '</h2><div class="card"><div class="lbl3">' + t('set.mode') + '</div><div class="seg">' +
       ['auto', 'light', 'dark'].map(function (m) { return '<button class="' + (S.pref.mode === m ? 'on' : '') + '" data-act="pref-mode" data-v="' + m + '">' + t('set.mode.' + m) + '</button>'; }).join('') + '</div>' +
@@ -740,7 +740,7 @@
   }
 
   // ---------------------------------------------------------------- navigasi & render
-  var TABS = ['beranda', 'transaksi', 'laporan'];
+  var TABS = ['beranda', 'transaksi', 'dompet', 'laporan'];
   var PAGES = {flow: 'pg.flow', asset: '', debts: 'pg.debts', notif: 'pg.notif',
     parties: 'pg.parties', categories: 'pg.categories', settings: 'pg.settings'};
   function pageTitle(p) {
@@ -778,6 +778,7 @@
     if (S._leaving || !S.cfg) return;
     if ($('#overlay2').innerHTML) { closePicker(); pushSentinel(); return; }
     if ($('#overlay').innerHTML) { closeOverlays(); pushSentinel(); return; }
+    if (X.m4 && X.m4.back()) { pushSentinel(); return; }
     if (S.page) { goBack(true); return; }
     if (S.tab !== 'beranda') { S.anim = 'back'; S.tab = 'beranda'; S.limit = 80; render(); window.scrollTo(0, 0); pushSentinel(); return; }
     pushSentinel(); exitDialog();
@@ -811,18 +812,21 @@
 
   function render() {
     if (!S.cfg) { renderSetup(); return; }
+    if (S.pref.theme === 'auto') applyTheme();
     var y = window.scrollY, anim = S.anim; S.anim = '';
+    var mob = !!(X.m4 && X.m4.on()); if (!mob && S.tab === 'dompet') S.tab = 'beranda';
     var view, title = APP_NAME, p = S.page, pg = p && X.pages[p.name]; S._ownTop = false;
     if (p) {
       title = pageTitle(p);
       view = pg ? pg.render(p) : p.name === 'flow' ? vFlow(S.flowK) : p.name === 'debts' ? vDebts() : p.name === 'notif' ? vNotif() :
         p.name === 'asset' ? vAsset(p.arg) : p.name === 'parties' ? vParties() : p.name === 'categories' ? vCategories() : vSettings();
-    } else { view = {beranda: vBeranda, transaksi: vTransaksi, laporan: vLaporan}[S.tab](); if (X.hooks.tabTitle) title = X.hooks.tabTitle(S.tab) || title; }
+    } else { view = {beranda: mob ? X.m4.home : vBeranda, transaksi: vTransaksi, laporan: vLaporan, dompet: function () { return X.m4 ? X.m4.dompet() : ''; }}[S.tab](); if (X.hooks.tabTitle) title = X.hooks.tabTitle(S.tab) || title; }
     var mode = S.pref.mode, mIco = mode === 'light' ? ICON.sun : (mode === 'dark' ? ICON.moon : ICON.auto);
     var cur = p ? 'menu' : S.tab, unread = unreadCount();
     var nav = [['beranda', 'nav.home', ICON.home], ['transaksi', 'nav.tx', ICON.list], ['add'], ['laporan', 'nav.report', ICON.chart], ['menu', 'nav.menu', ICON.grid]];
     document.documentElement.setAttribute('data-view', p ? p.name : S.tab);
-    $('#app').innerHTML = '<div class="app"><header class="top">' +
+    var hdrM = mob && !p ? X.m4.header(title) : '';
+    $('#app').innerHTML = '<div class="app">' + hdrM + '<header class="top">' +
       (p ? '<button class="hb back" data-act="back" aria-label="' + t('back') + '">' + ICON.back + '</button>' : (X.hooks.avatar ? X.hooks.avatar() : '')) +
       '<div class="title"><span class="tt">' + esc(title) + '</span><button id="sync" class="sync" data-act="sync"><i></i></button>' + (S._ownTop ? '<span class="ownd">' + dd(S.owner === 'Semua' ? t('all') : S.owner, 'owner', 'owner', S.owner) + '</span>' : '') + '</div>' +
       (X.hooks.topExtra ? X.hooks.topExtra() : '') + '<button class="hb bell" data-act="page" data-v="notif" aria-label="' + t('pg.notif') + '" title="' + t('pg.notif') + '">' + ICON.bell + (unread ? '<b class="bdg">' + (unread > 9 ? '9+' : unread) + '</b>' : '') + '</button>' +
@@ -830,10 +834,12 @@
       '<button class="hb lang" data-act="lang-toggle" aria-label="' + t('lang.switch') + '">' + (S.pref.lang === 'en' ? 'EN' : 'ID') + '</button>' +
       '<button class="hb gear" data-act="page" data-v="settings" aria-label="' + t('pg.settings') + '" title="' + t('pg.settings') + '">' + ICON.gear + '</button></header>' +
       '<main class="' + (anim ? 'anim-' + anim : '') + '">' + view + '</main></div>' +
-      '<nav class="bottom"><div class="in">' + nav.map(function (n) {
+      (mob ? '' : '<nav class="bottom"><div class="in">') + (mob ? '' : nav.map(function (n) {
         if (n[0] === 'add') return '<button class="addbtn" data-act="add" aria-label="' + t('nav.add') + '"><span>' + ICON.plus + '</span>' + t('nav.add') + '</button>';
         return '<button class="' + (cur === n[0] ? 'on' : '') + '" data-act="' + (n[0] === 'menu' ? 'menu' : 'tab') + '" data-v="' + n[0] + '"><span class="pill">' + n[2] + '</span>' + t(n[1]) + '</button>';
-      }).join('') + '</div></nav>' + (X.hooks.sidebar ? X.hooks.sidebar(cur) : '');
+      }).join('')) + (mob ? '' : '</div></nav>') + (X.hooks.sidebar ? X.hooks.sidebar(cur) : '');
+    document.body.classList.toggle('m4', mob); document.body.classList.toggle('m4top', mob && !p);
+    if (mob) { X.m4.nav(p ? '' : S.tab); X.m4.after(anim); }
     setBadge();
     if (!anim) window.scrollTo(0, y);
   }

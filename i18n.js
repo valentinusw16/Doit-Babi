@@ -70,7 +70,7 @@
       'k.dup': 'Subkategori itu sudah ada', 'k.note': 'Kode akun dibuat otomatis di dalam kelompoknya dan langsung muncul di HP lain.', 'k.save': 'Simpan subkategori',
       // pengaturan
       'set.look': 'Tampilan', 'set.mode': 'Mode', 'set.mode.auto': 'Otomatis', 'set.mode.light': 'Terang', 'set.mode.dark': 'Gelap', 'set.palette': 'Warna',
-      'set.pal.rose': 'Merah', 'set.pal.navy': 'Navy', 'set.pal.mono': 'Monokrom', 'set.lang': 'Bahasa', 'set.sync': 'Sinkron', 'set.queue': 'Antrean kirim',
+      'set.pal.auto': 'Otomatis', 'set.pal.rose': 'Merah', 'set.pal.navy': 'Navy', 'set.pal.mono': 'Monokrom', 'set.lang': 'Bahasa', 'set.sync': 'Sinkron', 'set.queue': 'Antrean kirim',
       'set.queue.empty': 'Kosong', 'set.queue.n': '{0} menunggu', 'set.queue.f': ', {0} gagal', 'set.sync.now': 'Sinkron sekarang', 'set.device': 'Perangkat',
       'set.user': 'Masuk sebagai', 'set.server': 'Server', 'set.version': 'Versi', 'set.reload': 'Muat ulang semua data', 'set.logout': 'Keluar',
       'set.logout.q': 'Keluar dari aplikasi di HP ini? Data yang belum terkirim akan hilang.', 'set.note': 'Daftar akun, dompet, dan pengguna tetap bisa diubah di Google Sheets, lalu ketuk Muat ulang semua data.',
@@ -144,7 +144,7 @@
       'k.add': 'Add subcategory', 'k.group': 'Group', 'k.name': 'Subcategory name', 'k.name.ph': 'e.g. Coffee, Office parking', 'k.ok': 'Subcategory added',
       'k.dup': 'That subcategory already exists', 'k.note': 'The account code is created automatically inside its group and appears on other phones right away.', 'k.save': 'Save subcategory',
       'set.look': 'Appearance', 'set.mode': 'Mode', 'set.mode.auto': 'Auto', 'set.mode.light': 'Light', 'set.mode.dark': 'Dark', 'set.palette': 'Colour',
-      'set.pal.rose': 'Rose', 'set.pal.navy': 'Navy', 'set.pal.mono': 'Mono', 'set.lang': 'Language', 'set.sync': 'Sync', 'set.queue': 'Send queue',
+      'set.pal.auto': 'Auto', 'set.pal.rose': 'Rose', 'set.pal.navy': 'Navy', 'set.pal.mono': 'Mono', 'set.lang': 'Language', 'set.sync': 'Sync', 'set.queue': 'Send queue',
       'set.queue.empty': 'Empty', 'set.queue.n': '{0} waiting', 'set.queue.f': ', {0} failed', 'set.sync.now': 'Sync now', 'set.device': 'Device',
       'set.user': 'Signed in as', 'set.server': 'Server', 'set.version': 'Version', 'set.reload': 'Reload all data', 'set.logout': 'Sign out',
       'set.logout.q': 'Sign out on this phone? Unsent changes will be lost.', 'set.note': 'Accounts, wallets and users can still be edited in Google Sheets; then tap Reload all data.',
