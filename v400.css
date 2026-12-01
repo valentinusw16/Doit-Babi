@@ -625,3 +625,29 @@ body.m4 .m-qk button,body.m4 .m-tab{font-size:10px}
 .m-dpage{padding-bottom:110px}
 .m-vmid{padding-bottom:100px}
 .m-pbtn{display:flex;gap:10px}.m-pbtn button{flex:1}
+
+/* v4.0.5 — Dompet putaran 12: ikon bulat, nominal tengah-kiri */
+.m-dc .ai{border-radius:50%}
+.m-dc .ai img{border-radius:50%;object-fit:cover}
+.m-dc .bigb,.m-dc .bigb.sm,.m-dc.pv .bigb,.m-dc.pv.f-aset .bigb.sm{left:18px;top:50%!important;bottom:auto!important;transform:translateY(-50%);font-size:26px;white-space:nowrap}
+.m-dc.f-kredit:not([data-off]) .cb,.m-dc.f-kredit[data-off="0"] .cb,.m-dc.f-logo:not([data-off]) .cb,.m-dc.f-logo[data-off="0"] .cb{opacity:0}
+.m-dc.f-kredit .dchip,.m-dc.pv .dchip{left:auto;right:18px;top:50%!important;margin-top:-14px}
+.m-dc.f-kredit .nfc{left:auto;right:64px;top:50%!important;margin-top:-10px}
+.m-dc.f-logo .dlg{left:auto;right:18px;top:50%;margin-top:-44px;width:88px;height:88px;border-radius:50%}
+.m-dc.f-aset .ph3{left:auto;right:18px;top:50%;margin-top:-46px;width:92px;height:92px;border-radius:50%}
+.m-dc.f-port .spk{left:auto;right:18px;width:84px;top:50%;margin-top:-40px;height:46px}
+.m-dc.f-port .bigb{font-size:23px}
+
+/* v4.0.5 — tingkat 3: baris < + tepat di bawah tombol aksi (di atas pill), jarak atas dirapatkan */
+#m-dwrap:not(.m-pp){margin-top:min(3vh,24px);min-height:0;justify-content:flex-start;padding-bottom:0}
+.m-dpage{padding-bottom:120px;min-height:calc(100vh - 20px)}
+.m-dpage #m-dwrap .m-brow{margin-top:14px;padding:0 4px}
+#m-dwrap:not(.m-pp){flex:1 1 auto;justify-content:center;margin-top:0;padding-bottom:30px}
+.m-dpage{padding-bottom:100px}
+.m-vmid{min-height:calc(100vh - 196px);padding-bottom:0}
+
+/* v4.0.5 — performa animasi: tanpa backdrop-filter pada panel (saturate tetap membuat lapisan di GPU), redup kartu lewat overlay opacity (bukan filter) */
+.m-panel,.m-ib,.m-bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-gaya="kaca"] .m-bar{backdrop-filter:blur(16px) saturate(1.4)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4)!important}
+.m-dc .dm{position:absolute;inset:0;background:#000;opacity:var(--dim,0);transition:opacity .5s;pointer-events:none;border-radius:inherit}
+.m-dc{transition-property:transform,opacity!important;contain:layout paint}

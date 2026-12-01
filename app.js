@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = window.Core, C2 = window.Core2, L = window.I18N, t = L.t;
-  var VERSION = '4.0.4', APP_NAME = 'Do it';
+  var VERSION = '4.0.5', APP_NAME = 'Do it';
   var X = window.DoIt = {hooks: {}, pages: {}, repKinds: {}};
 
   // ---------------------------------------------------------------- util
@@ -820,7 +820,7 @@
       title = pageTitle(p);
       view = pg ? pg.render(p) : p.name === 'flow' ? vFlow(S.flowK) : p.name === 'debts' ? vDebts() : p.name === 'notif' ? vNotif() :
         p.name === 'asset' ? vAsset(p.arg) : p.name === 'parties' ? vParties() : p.name === 'categories' ? vCategories() : vSettings();
-    } else { view = {beranda: mob ? X.m4.home : vBeranda, transaksi: vTransaksi, laporan: vLaporan, dompet: function () { return X.m4 ? X.m4.dompet() : ''; }}[S.tab](); if (X.hooks.tabTitle) title = X.hooks.tabTitle(S.tab) || title; }
+    } else { view = {beranda: mob ? X.m4.home : vBeranda, transaksi: mob && X.m5t ? X.m5t.view : vTransaksi, laporan: vLaporan, dompet: function () { return X.m4 ? X.m4.dompet() : ''; }}[S.tab](); if (X.hooks.tabTitle) title = X.hooks.tabTitle(S.tab) || title; }
     var mode = S.pref.mode, mIco = mode === 'light' ? ICON.sun : (mode === 'dark' ? ICON.moon : ICON.auto);
     var cur = p ? 'menu' : S.tab, unread = unreadCount();
     var nav = [['beranda', 'nav.home', ICON.home], ['transaksi', 'nav.tx', ICON.list], ['add'], ['laporan', 'nav.report', ICON.chart], ['menu', 'nav.menu', ICON.grid]];
@@ -1653,7 +1653,7 @@
     renderForm: renderForm, getForm: function () { return F; }, closeForm: closeForm, saveFormRaw: function () { return {F: F, FX: FX}; }, openForm: openForm, rowToForm: rowToForm, openPicker: openPicker, closePicker: closePicker, closeOverlays: closeOverlays, openDetail: openDetail, txRow: txRow, txView: txView, txListGrouped: txListGrouped,
     donut: donut, legend: legend, sparkline: sparkline, shortRp: shortRp, perChips: perChips, rangeOf: rangeOf, periodOf: periodOf, prevOf: prevOf, ownerChips: ownerChips, fObj: fObj, getLines: getLines, kodeToDompet: kodeToDompet, repCtx: repCtx, repDoc: repDoc,
     assetGroups: assetGroups, byTimeDesc: byTimeDesc, catIcon: catIcon, isNonOp: isNonOp, chips: chips, enqueue: enqueue, syncNow: syncNow, persist: persist, touch: touch, srvErr: srvErr, waitMaster: waitMaster,
-    isNonOp: isNonOp, getOpLines: getOpLines, splitIS: splitIS, dd: dd, openChoice: openChoice, vAsset: vAsset, NONOP_G: NONOP_G, newForm: newForm, defaultWallet: defaultWallet,
+    addPihak: addPihak, cancelTx: cancelTx, copyTx: copyTx, txRowToForm: rowToForm, isNonOp: isNonOp, getOpLines: getOpLines, splitIS: splitIS, dd: dd, openChoice: openChoice, vAsset: vAsset, NONOP_G: NONOP_G, newForm: newForm, defaultWallet: defaultWallet,
     DB: DB, lsGet: lsGet, lsSet: lsSet, savePref: savePref, parseTime: parseTime, kpEval: kpEval, exprEval: exprEval, rc: {list: rcList, save: rcSave, remove: rcRemove, batch: rcBatch}, shareDoc: shareDoc, pushSentinelOnce: pushSentinelOnce, signAmt: signAmt, debtPeople: debtPeople, unreadCount: unreadCount, VERSION: VERSION});
   X.jpg = window.DoItJpg;
   X.start = start;

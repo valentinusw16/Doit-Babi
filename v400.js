@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v400'] = '4.0.4';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v400'] = '4.0.5';
 /* Do it v4.0.4 - tampilan HP baru (mobile saja; desktop tetap v3.7.2): Beranda ringkas dengan dompet Net Worth, Dompet (neraca & tumpukan kartu),
    bottom bar baru (Beranda, Transaksi, Catat, Dompet, Laporan), tema otomatis per pengguna, animasi menyeluruh. Tanpa perubahan server. */
 (function () {
@@ -171,7 +171,8 @@ function header(title) {
     '<button id="sync" class="m-sync" data-act="sync"><i></i></button></div><div class="m-tr">' +
     '<button class="m-ib' + (un ? ' has ' + (bad ? 'rd' : 'yl') : '') + '" id="m-bell" data-act="page" data-v="notif" aria-label="' + esc(X.t('pg.notif')) + '">' + IC.bell + (un ? '<b class="m-bd">' + (un > 9 ? '9+' : un) + '</b>' : '') + '</button>' +
     '<button class="m-ib" data-act="page" data-v="settings" aria-label="' + esc(X.t('pg.settings')) + '">' + IC.gear + '</button></div></div>';
-  if (S.tab === 'transaksi' || S.tab === 'laporan') h += '<h1 class="m-pt">' + esc(S.tab === 'transaksi' ? X.t('nav.tx') : X.t('nav.report')) + '</h1>';
+  if (S.tab === 'transaksi' && X.m5t) h += X.m5t.title();
+  else if (S.tab === 'transaksi' || S.tab === 'laporan') h += '<h1 class="m-pt">' + esc(S.tab === 'transaksi' ? X.t('nav.tx') : X.t('nav.report')) + '</h1>';
   return h;
 }
 
@@ -273,13 +274,13 @@ function cardHTML(c, w, extra, st) {
   st = st || CSTY[c.id] || {};
   var f = faceOf(c, w, st), col = st.col || c.col, ico = cardIco(c), nme = esc(c.n), sub = esc(wname(w)), own = esc(c.o || ''), bal = rp(c.b), num = st.num ? String(st.num) : '';
   var top = function (b) { return '<div class="t1"><span class="ai">' + ico + '</span><span class="cn">' + nme + '</span>' + (b ? '<span class="cb">' + bal + '</span>' : '') + '</div>'; }, h = '';
-  if (f === 'kredit') h = top(1) + '<span class="cs">' + sub + '</span><span class="dchip"></span><span class="nfc">' + IC.wifi + '</span><span class="num">' + (M.hide ? '••••' : (num ? '•••• •••• •••• ' + esc(num) : esc(c.num))) + '</span><span class="ow">' + own + '</span>';
+  if (f === 'kredit') h = top(1) + '<span class="cs">' + sub + '</span><span class="dchip"></span><span class="nfc">' + IC.wifi + '</span><span class="bigb">' + bal + '</span><span class="num">•••• •••• •••• ' + (M.hide || !num ? '••••' : esc(num)) + '</span><span class="ow">' + own + '</span>';
   else if (f === 'min') h = top(0) + '<span class="cs">' + sub + '</span><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
-  else if (f === 'logo') h = '<span class="dlg">' + (X.assetIco ? '<b>' + esc(inis(c.n)) + '</b>' : '<b>' + esc(inis(c.n)) + '</b>') + '</span><div class="t1 lgt"><span class="cn">' + nme + '</span><span class="cb">' + bal + '</span></div><span class="cs" style="left:18px">' + sub + '</span><span class="ow">' + own + '</span>';
+  else if (f === 'logo') h = '<div class="t1 lgt"><span class="cn">' + nme + '</span><span class="cb">' + bal + '</span></div><span class="cs" style="left:18px">' + sub + '</span><span class="dlg"><b>' + esc(inis(c.n)) + '</b></span><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
   else if (f === 'tunai') h = top(0) + '<span class="cs">' + sub + '</span><span class="bn">' + IC.wal + '</span><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
   else if (f === 'aset') h = top(0) + '<span class="ph3">' + IC[w.ic] + '<small>' + esc(T('fotoa')) + '</small></span><span class="bigb sm">' + bal + '</span><span class="am">' + esc(c.kel || sub) + '</span>';
   else if (f === 'port') h = top(0) + '<span class="cs">' + sub + '</span><svg class="spk" viewBox="0 0 120 34" preserveAspectRatio="none"><path d="M0 28 L14 22 L26 25 L40 14 L54 18 L68 9 L82 15 L96 6 L120 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
-  return '<div class="m-dc f-' + f + ' ' + (extra || '') + '" data-id="' + esc(c.id) + '" style="background:linear-gradient(140deg,' + col + ',color-mix(in srgb,' + col + ' 55%,#000))">' + h + '</div>';
+  return '<div class="m-dc f-' + f + ' ' + (extra || '') + '" data-id="' + esc(c.id) + '" style="background:linear-gradient(140deg,' + col + ',color-mix(in srgb,' + col + ' 55%,#000))">' + h + '<i class="dm"></i></div>';
 }
 function peek2(w) {
   var cs = w.cards, f = function (c, cls) { return c ? '<div class="m-wcd ' + cls + '" style="background-color:' + (c.col || w.col) + '"><span class="l">' + (w.type === 'people' ? IC.users : cardIco(c, 14)) + esc(c.n) + '</span></div>' : ''; };
@@ -332,11 +333,12 @@ function peopleHTML(w, cs) {
 }
 function detail(w) {
   var cs = deckCards(w), people = w.type === 'people';
+  var brow = '<div class="m-brow"><button class="m-rb m-panel" data-m="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><button class="m-rb m-panel" data-m="add" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div>';
   return '<div class="m-dpage"><div class="m-cbk"><div style="flex:1;min-width:0"><div class="m-dt">' + esc(wname(w)) + '</div><small class="m-mut">' + (people ? T('npl', w.cards.length) : T('ncard', w.cards.length)) + ' · ' + rp(w.total) + '</small></div></div>' +
     '<div class="m-panel m-srch">' + IC.search + '<input id="m-q2" placeholder="' + esc(people ? T('srchp') : T('srchc')) + '" value="' + esc(M.q) + '"></div>' +
     '<div id="m-dwrap" class="' + (people ? 'm-pp' : '') + '">' + (people ? peopleHTML(w, cs) : (cs.length ? deckHTML(w, cs) + '<div class="m-dnav"><button data-m="dprev">' + IC.cu + '</button><span id="m-dcnt"></span><button data-m="dnext">' + IC.cd + '</button></div>' +
-      '<div class="m-cact"><button class="m-panel" data-m="hist">' + IC.hist + T('hist') + '</button><button class="m-panel" data-m="trf">' + IC.trf + T('trf') + '</button><button class="m-panel" id="m-dedit" data-m="edit">' + IC.edit + T('edit') + '</button></div>' : '<div class="m-empty">' + T('empty') + '</div>')) + '</div>' +
-    '<div class="m-brow"><button class="m-rb m-panel" data-m="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><button class="m-rb m-panel" data-m="add" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div></div>';
+      '<div class="m-cact"><button class="m-panel" data-m="hist">' + IC.hist + T('hist') + '</button><button class="m-panel" data-m="trf">' + IC.trf + T('trf') + '</button><button class="m-panel" id="m-dedit" data-m="edit">' + IC.edit + T('edit') + '</button></div>' + brow : '<div class="m-empty">' + T('empty') + '</div>' + brow)) + '</div>' +
+    (people ? brow : '') + '</div>';
 }
 function curCard() {
   var w = DATA && DATA.ws.filter(function (x) { return x.id === M.wal; })[0]; if (!w) return null;
@@ -350,7 +352,7 @@ function layoutDeckEl(d, key, stag) {
     var off = (i - M[key] + n) % n, k = Math.min(off, mx), v = off <= mx;
     e.style.transition = ''; e.style.transitionDelay = stag ? (off * 38) + 'ms' : '';
     e.style.transform = 'translateY(' + (y0 - sp * k) + 'px) scale(' + (1 - .045 * k) + ')'; e.style.opacity = v ? 1 : 0; e.style.zIndex = n - off;
-    e.style.filter = 'brightness(' + (1 - .06 * k) + ')'; e.style.pointerEvents = v ? 'auto' : 'none'; e.dataset.off = off;
+    e.style.setProperty('--dim', (.06 * k).toFixed(3)); e.style.pointerEvents = v ? 'auto' : 'none'; e.dataset.off = off;
   });
 }
 function layoutDeck() {
@@ -445,8 +447,8 @@ document.addEventListener('pointerup', function (e) {
 });
 /* pill bawah sembunyi saat menggulir */
 (function () {
-  var t = 0, away = function () { var b = document.getElementById('m-bar'); if (b) b.classList.toggle('away', !!M.scrolling || (!!M.sheet && M.sheet !== 'catat')); };
-  window.addEventListener('scroll', function () { M.scrolling = true; away(); clearTimeout(t); t = setTimeout(function () { M.scrolling = false; away(); }, 520); }, {passive: true});
+  var t = 0, away = function () { var b = document.getElementById('m-bar'); if (b) b.classList.toggle('away', !!M.scrolling || (!!M.sheet && M.sheet !== 'catat') || !!(X.m5t && X.m5t.hold()) || !!(X.m5c && X.m5c.isOpen())); };
+  window.addEventListener('scroll', function () { M.scrolling = true; away(); clearTimeout(t); t = setTimeout(function () { M.scrolling = false; away(); }, 260); }, {passive: true});
   X.m4away = away;
 })();
 
@@ -602,14 +604,14 @@ document.addEventListener('click', function (e) {
   else if (a === 'dnext') step($('#m-deck'), 'di', 1);
   else if (a === 'owner') closeSheet(function () { M.cu = true; X.A.owner({dataset: {v: v}}); });
   else if (a === 'photo') closeSheet(function () { X.A['av-open'](); });
-  else if (a === 'log') closeSheet(function () { X.openForm(v === 'Utang/Piutang' ? {jenis: v, subJenis: 'Beri pinjaman'} : {jenis: v}); });
+  else if (a === 'log') closeSheet(function () { var ini = v === 'Utang/Piutang' ? {jenis: v, subJenis: 'Beri pinjaman'} : {jenis: v}; if (X.m5c) X.m5c.open(ini); else X.openForm(ini); });
   else if (a === 'addgo') closeSheet(function () { if (v === 'w') X.A['w-open'](); else X.A['loan-new']({dataset: {v: v}}); });
   else if (a === 'person') { var w = DATA.ws.filter(function (x) { return x.id === M.wal; })[0], c = w && w.cards.filter(function (x) { return x.n === v; })[0]; openSheet('person', {nama: v, p: c && c.p || (DATA.D.people.filter(function (p) { return p.nama === v; })[0])}); }
   else if (a === 'phist') closeSheet(function () { X.openPage('debts'); });
   else if (a === 'ppay') { var p = M.sd && M.sd.p, l = p && (p.piutang[0] || p.utang[0]); closeSheet(function () { if (l) X.A['loan-pay']({dataset: {id: l.id}}); else X.toast(T('noloan')); }); }
   else if (a === 'hist') { var c2 = curCard(); if (c2 && c2.kode) X.openPage('asset', c2.kode); }
   else if (a === 'edit') { var c4 = curCard(), w4 = DATA.ws.filter(function (x) { return x.id === M.wal; })[0]; if (c4 && w4) { var s4 = CSTY[c4.id] || {}; openSheet('cstyle', {c: c4, w: w4, st: {face: s4.face || 'auto', col: s4.col || c4.col, num: s4.num || ''}}); } }
-  else if (a === 'trf') { var c3 = curCard(); X.openForm({jenis: 'Transfer', dompet: c3 && c3.n}); }
+  else if (a === 'trf') { var c3 = curCard(), i3 = {jenis: 'Transfer', dompet: c3 && c3.n}; if (X.m5c) X.m5c.open(i3); else X.openForm(i3); }
 });
 
 /* ---- ekspor ---- */
