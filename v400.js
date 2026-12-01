@@ -77,7 +77,8 @@ var L4 = {id: {
   addt: 'Tambah', addw: 'Tambah dompet / rekening', addws: 'Rekening, e-wallet, atau investasi baru', addp: 'Catat piutang', addps: 'Orang berutang kepadamu', addu: 'Catat utang', addus: 'Kamu berutang kepada orang',
   ct: 'Catat transaksi', cout: 'Pengeluaran', cin: 'Pendapatan', ctr: 'Transfer', cdb: 'Utang / Piutang',
   open: 'Buka Dompet', eqa: 'Aset', equ: 'Utang', eqn: 'Net Worth', lunas: 'Lunas', pay: 'Catat pelunasan', phist: 'Riwayat', empty: 'Belum ada data.', noloan: 'Tidak ada pinjaman terbuka.',
-  pal: 'Otomatis (ikut pengguna)', both: 'Piutang & utang', hint: 'Geser untuk memutar kartu', today: 'Hari ini', yday: 'Kemarin'
+  pal: 'Otomatis (ikut pengguna)', catA: 'Aset', catL: 'Liabilitas', nsub: function (n) { return n + ' SubKategori'; }, nitem: function (n) { return n + ' akun'; }, soon: 'Segera hadir: ', addsub: 'Tambah SubKategori',
+  ctitle: 'Tampilan kartu', sty: 'Gaya kartu', sty0: 'Otomatis', sty1: 'Kartu kredit', sty2: 'Minimal', sty3: 'Logo', colr: 'Warna', numf: '4 digit terakhir nomor', edata: 'Ubah data akun', save: 'Simpan', since: function (y) { return 'sejak 1 Jan ' + y; }, lsync: 'Terakhir sinkron ', back: 'Kembali', fotoa: 'Foto aset', both: 'Piutang & utang', hint: 'Geser untuk memutar kartu', today: 'Hari ini', yday: 'Kemarin'
 }, en: {
   pagi: 'Good Morning', siang: 'Good Afternoon', sore: 'Good Evening', malam: 'Good Night',
   sp: "Don't forget to log your breakfast spending today.", ss: 'Logged your lunch yet? Check your latest balance too.', so: "Check your latest balance and tidy up today's records.", sm: 'Before bed, make sure all of today’s transactions are logged.',
@@ -93,13 +94,14 @@ var L4 = {id: {
   addt: 'Add', addw: 'Add wallet / account', addws: 'New account, e-wallet or investment', addp: 'Log a receivable', addps: 'Someone owes you', addu: 'Log a debt', addus: 'You owe someone',
   ct: 'Log a transaction', cout: 'Expense', cin: 'Income', ctr: 'Transfer', cdb: 'Debt / Loan',
   open: 'Open Wallet', eqa: 'Assets', equ: 'Debts', eqn: 'Net Worth', lunas: 'Settled', pay: 'Log settlement', phist: 'History', empty: 'No data yet.', noloan: 'No open loans.',
-  pal: 'Auto (follows user)', both: 'Receivable & debt', hint: 'Swipe to rotate the cards', today: 'Today', yday: 'Yesterday'
+  pal: 'Auto (follows user)', catA: 'Assets', catL: 'Liabilities', nsub: function (n) { return n + ' sub-categories'; }, nitem: function (n) { return n + ' accounts'; }, soon: 'Coming soon: ', addsub: 'Add sub-category',
+  ctitle: 'Card appearance', sty: 'Card style', sty0: 'Auto', sty1: 'Credit card', sty2: 'Minimal', sty3: 'Logo', colr: 'Color', numf: 'Last 4 digits', edata: 'Edit account data', save: 'Save', since: function (y) { return 'since Jan 1, ' + y; }, lsync: 'Last synced ', back: 'Back', fotoa: 'Asset photo', both: 'Receivable & debt', hint: 'Swipe to rotate the cards', today: 'Today', yday: 'Yesterday'
 }};
 function T(k, a, b) { var d = L4[S.pref.lang] || L4.id, v = d[k]; return typeof v === 'function' ? v(a, b) : v; }
 function esc2(s) { return esc(s); }
 
 /* ---- keadaan ---- */
-var M = {hide: false, cl: {}, wal: null, di: 0, od: 0, nw: false, cu: true, q: '', sheet: null, sd: null, bell: true};
+var M = {hide: false, cl: {}, wal: null, wk: null, c1: 0, c2: 0, pdi: 0, di: 0, od: 0, nw: false, cu: true, q: '', sheet: null, sd: null, bell: true};
 try { M.hide = localStorage.getItem('doit_hide') === '1'; } catch (e) {}
 var DATA = null;
 /* 'doit.legacy' hanya untuk uji regresi tampilan lama; pengguna tidak punya pengaturan ini */
@@ -175,14 +177,40 @@ function header(title) {
 
 /* ---- beranda ---- */
 function tod() { var h = new Date().getHours(); return h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam'; }
-var PT = 64, BH = 172, bellT = 0;
+var PT = 64, BH = 216, bellT = 0;
+var CATC = {aset: '#3f7568', liab: '#8a4658'};
+function inCat(w, c) { return c === 'liab' ? w.sec === 'liab' : w.sec !== 'liab'; }
 function peekHTML() {
-  var pk = (DATA.peek || []).slice(), cls = ['c2', 'c3'], off = 2 - pk.length;
-  return pk.slice().reverse().map(function (o, i) { var c = o.c; return '<div class="m-wcd ' + cls[i + off] + '" style="background:' + (c.col || o.w.col) + '" data-m="nw"><span class="l">' + cardIco(c, 14) + esc(c.n) + '</span><i>' + nm(c.b) + '</i></div>'; }).join('');
+  var L = [['liab', IC.loan, T('catL'), DATA.utang], ['aset', IC.trend, T('catA'), DATA.aset]];
+  return L.map(function (x, i) { return '<div class="m-wcd ' + (i ? 'c3' : 'c2') + '" style="background-color:' + CATC[x[0]] + '" data-m="walcat" data-v="' + x[0] + '"><span class="l">' + x[1] + x[2] + '</span><i class="fz">' + rp(x[3]) + '</i></div>'; }).join('');
 }
+/* Net Worth sejak 1 Januari (awal tahun) */
+function ytd() {
+  try {
+    var yr = +C.todayLocal().substr(0, 4), pv = C.balanceSheet(X.getLines(), S.M, (yr - 1) + '-12-31', DATA.f);
+    if (!pv.aset.total && !pv.liabilitas.total) return null;
+    var nw0 = pv.aset.total - pv.liabilitas.total, nw = DATA.aset - DATA.utang;
+    return {d: nw - nw0, p: nw0 > 0 ? (nw - nw0) / nw0 * 100 : null, yr: yr};
+  } catch (e) { return null; }
+}
+function ytdPill() {
+  var y = ytd(); if (!y) return '';
+  var up = y.d >= 0, amt = M.hide ? 'Rp ••••••' : (up ? '+' : '−') + C.fmtRp(Math.abs(y.d)), pct = y.p == null ? '' : '<b>' + (up ? '+' : '−') + Math.abs(y.p).toFixed(1).replace('.', ',') + '%</b>';
+  return '<div class="m-gp ' + (up ? 'up' : 'dn') + '"><b>' + (up ? '↑' : '↓') + ' ' + amt + '</b><small>' + esc(T('since', y.yr)) + '</small>' + pct + '</div>';
+}
+var DN = {id: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']}, MN = {id: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']};
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function syncSt() { var b = document.getElementById('sync'); return (b && b.getAttribute('data-state')) || 'ok'; }
+function clkInfo() {
+  var lg = S.pref.lang === 'en' ? 'en' : 'id', st = syncSt();
+  if (st === 'ok') { var d = new Date(); return {c: 'ok', t: DN[lg][d.getDay()] + ', ' + d.getDate() + ' ' + MN[lg][d.getMonth()] + ' ' + d.getFullYear() + ' · ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds())}; }
+  var l = S.lastSync ? new Date(S.lastSync) : null;
+  return {c: st === 'bad' ? 'bad' : 'run', t: T('lsync') + (l ? p2(l.getHours()) + ':' + p2(l.getMinutes()) : '–')};
+}
+function clkRow() { var i = clkInfo(); return '<div class="m-clk"><span class="m-cd ' + i.c + '"></span><span class="clkt">' + esc(i.t) + '</span></div>'; }
+setInterval(function () { var i = clkInfo(); $$('#m-nwal .m-clk').forEach(function (e) { var t = e.querySelector('.clkt'); if (t && t.textContent !== i.t) t.textContent = i.t; var d = e.querySelector('.m-cd'); if (d) d.className = 'm-cd ' + i.c; }); }, 1000);
 function pocketHTML(eye) {
-  return '<div class="m-pk" data-m="nw"><div class="lb">' + T('nw') + '</div><div class="m-big">' + rp(DATA.aset - DATA.utang) + '</div>' +
-    '<div class="m-al"><span class="a">' + IC.trend + T('aset') + ' <b>' + sn(DATA.aset) + '</b></span><span class="u">' + IC.loan + T('utang') + ' <b>' + sn(DATA.utang) + '</b></span></div>' +
+  return '<div class="m-pk" data-m="nw"><div class="lb">' + T('nw') + '</div><div class="m-big">' + rp(DATA.aset - DATA.utang) + '</div>' + ytdPill() + clkRow() +
     (eye ? '<button class="m-eye" data-m="eye" aria-label="Sembunyikan saldo">' + (M.hide ? IC.eyeoff : IC.eye) + '</button>' : '') + '</div>';
 }
 function dayLabel(d) {
@@ -231,35 +259,61 @@ function home() {
   return h;
 }
 
-/* ---- dompet ---- */
-function walBlock(w) {
-  var cs = w.cards, n = cs.length, pk = cs.slice(0, 3).reverse(), cls = ['c1', 'c2', 'c3'], off = 3 - pk.length;
-  return '<div class="m-wal" data-m="wal" data-v="' + w.id + '" style="--w1:' + w.col + ';--w2:color-mix(in srgb,' + w.col + ' 55%,#000)">' +
-    pk.map(function (c, i) { return '<div class="m-wcd ' + cls[i + off] + '" style="background:' + c.col + '"><span class="l">' + (w.type === 'people' ? IC.users : cardIco(c, 14)) + esc(c.n) + '</span><i>' + nm(c.b) + '</i></div>'; }).join('') +
-    '<div class="m-pk"><div class="gh">' + IC[w.ic] + '<div><div class="pn">' + esc(wname(w)) + '</div><div class="ps">' + (w.type === 'people' ? T('npl', n) : T('ncard', n)) + '</div></div></div>' +
-    '<div class="pb"><small>' + (w.sec === 'liab' ? T('totu') : T('tot')) + '</small><b>' + rp(w.total) + '</b></div><span class="pe">' + IC.chev + '</span></div></div>';
-}
+/* ---- dompet: Kategori > SubKategori > Akun ---- */
 function cardIco(c, sz) {
   var h = X.assetIco ? X.assetIco('akun', c.n, c.n, c.kel) : ''; return h || IC.wal;
 }
-function secList(ws, q) {
-  var h = '';
-  SECS.forEach(function (s) {
-    var l = ws.filter(function (w) { return w.sec === s; }).filter(function (w) { return !q || wname(w).toLowerCase().indexOf(q) >= 0 || w.cards.some(function (c) { return c.n.toLowerCase().indexOf(q) >= 0; }); });
-    if (!l.length) return;
-    var sub = l.reduce(function (a, w) { return a + w.total; }, 0), cl = M.cl[s] && !q;
-    h += '<div class="m-sec' + (cl ? ' cl' : '') + '" data-m="sec" data-v="' + s + '"><span>' + T('sec')[s] + '</span><span>' + rp(sub) + IC.cd + '</span></div><div class="m-sc"><div>' + l.map(walBlock).join('') + '</div></div>';
-  });
-  return h || '<div class="m-empty">' + T('empty') + '</div>';
+function catWs(cat) { return DATA.ws.filter(function (w) { return inCat(w, cat); }); }
+var CSTY = {}; try { CSTY = JSON.parse(localStorage.getItem('doit_cstyle') || '{}'); } catch (e) {}
+function cstSave() { try { localStorage.setItem('doit_cstyle', JSON.stringify(CSTY)); } catch (e) {} }
+var SWATCH = ['#35609a', '#3f7568', '#8a4658', '#5b4a86', '#a1583f', '#4a5568', '#a08545', '#2f4a73'];
+function faceOf(c, w, st) { st = st || CSTY[c.id] || {}; if (st.face && st.face !== 'auto') return st.face; return {cash: 'tunai', bank: 'kredit', ew: 'min', inv: 'port', prop: 'aset', veh: 'aset', ele: 'aset'}[w.id] || 'min'; }
+function inis(n) { var p = String(n || '?').trim().split(/\s+/); return (p.length > 1 ? p[0].charAt(0) + p[1].charAt(0) : p[0].substr(0, 2)).toUpperCase(); }
+function cardHTML(c, w, extra, st) {
+  st = st || CSTY[c.id] || {};
+  var f = faceOf(c, w, st), col = st.col || c.col, ico = cardIco(c), nme = esc(c.n), sub = esc(wname(w)), own = esc(c.o || ''), bal = rp(c.b), num = st.num ? String(st.num) : '';
+  var top = function (b) { return '<div class="t1"><span class="ai">' + ico + '</span><span class="cn">' + nme + '</span>' + (b ? '<span class="cb">' + bal + '</span>' : '') + '</div>'; }, h = '';
+  if (f === 'kredit') h = top(1) + '<span class="cs">' + sub + '</span><span class="dchip"></span><span class="nfc">' + IC.wifi + '</span><span class="num">' + (M.hide ? '••••' : (num ? '•••• •••• •••• ' + esc(num) : esc(c.num))) + '</span><span class="ow">' + own + '</span>';
+  else if (f === 'min') h = top(0) + '<span class="cs">' + sub + '</span><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
+  else if (f === 'logo') h = '<span class="dlg">' + (X.assetIco ? '<b>' + esc(inis(c.n)) + '</b>' : '<b>' + esc(inis(c.n)) + '</b>') + '</span><div class="t1 lgt"><span class="cn">' + nme + '</span><span class="cb">' + bal + '</span></div><span class="cs" style="left:18px">' + sub + '</span><span class="ow">' + own + '</span>';
+  else if (f === 'tunai') h = top(0) + '<span class="cs">' + sub + '</span><span class="bn">' + IC.wal + '</span><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
+  else if (f === 'aset') h = top(0) + '<span class="ph3">' + IC[w.ic] + '<small>' + esc(T('fotoa')) + '</small></span><span class="bigb sm">' + bal + '</span><span class="am">' + esc(c.kel || sub) + '</span>';
+  else if (f === 'port') h = top(0) + '<span class="cs">' + sub + '</span><svg class="spk" viewBox="0 0 120 34" preserveAspectRatio="none"><path d="M0 28 L14 22 L26 25 L40 14 L54 18 L68 9 L82 15 L96 6 L120 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="bigb">' + bal + '</span><span class="ow">' + own + '</span>';
+  return '<div class="m-dc f-' + f + ' ' + (extra || '') + '" data-id="' + esc(c.id) + '" style="background:linear-gradient(140deg,' + col + ',color-mix(in srgb,' + col + ' 55%,#000))">' + h + '</div>';
+}
+function peek2(w) {
+  var cs = w.cards, f = function (c, cls) { return c ? '<div class="m-wcd ' + cls + '" style="background-color:' + (c.col || w.col) + '"><span class="l">' + (w.type === 'people' ? IC.users : cardIco(c, 14)) + esc(c.n) + '</span></div>' : ''; };
+  return f(cs[1], 'c2') + f(cs[0], 'c3');
+}
+function walBlock(w) {
+  var n = w.cards.length;
+  return '<div class="m-wal m-wb" data-m="wal" data-v="' + w.id + '" style="--w1:' + w.col + ';--w2:color-mix(in srgb,' + w.col + ' 55%,#000);cursor:pointer">' + peek2(w) +
+    '<div class="m-pk"><span class="m-sif">' + esc(T('sec')[w.sec]) + '</span><div class="gh">' + IC[w.ic] + '<div><div class="pn">' + esc(wname(w)) + '</div><div class="ps">' + (w.type === 'people' ? T('npl', n) : T('ncard', n)) + '</div></div></div>' +
+    '<div class="pb"><small>' + (w.sec === 'liab' ? T('totu') : T('tot')) + '</small><b>' + rp(w.total) + '</b></div><span class="pe">' + IC.chev + '</span></div></div>';
+}
+function catWallet(cat) {
+  var ws = catWs(cat), n = items(ws), tot = ws.reduce(function (a, w) { return a + w.total; }, 0), liab = cat === 'liab';
+  var pc = function (w, cls) { return w ? '<div class="m-wcd ' + cls + '" style="background-color:' + w.col + '"><span class="l">' + IC[w.ic] + esc(wname(w)) + '</span></div>' : ''; };
+  return '<div class="m-wal m-wk" data-m="walk" data-v="' + cat + '" style="--w1:' + (liab ? '#6a3043' : 'var(--wal1)') + ';--w2:' + (liab ? '#3d1a27' : 'var(--wal2)') + '">' + pc(ws[1], 'c2') + pc(ws[0], 'c3') +
+    '<div class="m-pk"><div class="gh">' + (liab ? IC.loan : IC.trend) + '<div><div class="pn">' + (liab ? T('catL') : T('catA')) + '</div><div class="ps">' + T('nsub', ws.length) + ' · ' + T('nitem', n) + '</div></div></div>' +
+    '<div class="pb"><small>' + (liab ? T('totu') : T('tot')) + '</small><b>' + rp(tot) + '</b></div><span class="pe">' + IC.chev + '</span></div></div>';
+}
+function carHTML(key, slides) {
+  return '<div class="m-car" id="m-car" data-k="' + key + '">' + slides.map(function (s) { return '<div class="m-slide">' + s + '</div>'; }).join('') + '</div><div class="m-dots" id="m-dots">' + slides.map(function (_, i) { return '<button data-m="cgo" data-v="' + i + '" aria-label="' + (i + 1) + '" class="' + (i === M[key] ? 'on' : '') + '"></button>'; }).join('') + '</div>';
+}
+function walL1() { return '<div class="m-carwrap">' + carHTML('c1', ['aset', 'liab'].map(catWallet)) + '</div><div class="m-brow"><span></span><button class="m-rb m-panel" data-m="add" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div>'; }
+function walL2() {
+  var cat = M.wk, ws = catWs(cat);
+  return '<div class="m-crumb"><div><b>' + (cat === 'liab' ? T('catL') : T('catA')) + '</b><small>' + T('nsub', ws.length) + '</small></div></div><div class="m-carwrap">' + carHTML('c2', ws.map(walBlock)) + '</div>' +
+    '<div class="m-brow"><button class="m-rb m-panel" data-m="crumb" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><button class="m-rb m-panel" data-m="soon" data-v="' + esc(T('addsub')) + '" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div>';
 }
 function dompet() {
   DATA = build();
   if (M.wal && !DATA.ws.some(function (w) { return w.id === M.wal; })) M.wal = null;
   if (M.wal) return detail(DATA.ws.filter(function (w) { return w.id === M.wal; })[0]);
-  var a = DATA.aset, u = DATA.utang;
-  return '<div class="m-ph"><div><h1>' + T('wal') + '</h1><small>' + T('walsub', DATA.ws.length, items(DATA.ws)) + '</small></div><div style="display:flex;gap:8px"><button class="m-rb m-panel" data-m="eye" style="color:var(--muted)">' + (M.hide ? IC.eyeoff : IC.eye) + '</button><button class="m-rb m-panel" data-m="add" style="color:var(--accent)">' + IC.plus + '</button></div></div>' +
-    '<div class="m-panel m-neraca"><div class="m-nr"><span>' + T('eqa') + '</span><b>' + rp(a) + '</b></div><div class="m-nr"><span>' + T('equ') + '</span><b>' + (M.hide ? 'Rp ••••••' : '− ' + C.fmtRp(u)) + '</b></div><div class="m-nl"></div><div class="m-nr tot"><span>' + T('eqn') + '</span><b>' + rp(a - u) + '</b></div></div>' +
-    '<div class="m-panel m-srch">' + IC.search + '<input id="m-q" placeholder="' + esc(T('srch')) + '" value="' + esc(M.q) + '"></div><div id="m-wl">' + secList(DATA.ws, M.q.trim().toLowerCase()) + '</div>';
+  if (M.wk && !catWs(M.wk).length) M.wk = null;
+  return '<div class="m-ph"><div style="display:flex;align-items:center;gap:11px"><span class="m-hico">' + IC.wal + '</span><div><h1>' + T('wal') + '</h1><small>' + T('walsub', DATA.ws.length, items(DATA.ws)) + '</small></div></div><div style="display:flex;gap:8px"><button class="m-rb m-panel" data-m="eye" style="color:var(--muted)">' + (M.hide ? IC.eyeoff : IC.eye) + '</button></div></div>' +
+    '<div class="m-vmid">' + (M.wk ? walL2() : walL1()) + '</div>';
 }
 
 /* ---- detail dompet ---- */
@@ -267,11 +321,8 @@ function deckCards(w) {
   var q = M.q.trim().toLowerCase(); return w.cards.filter(function (c) { return !q || c.n.toLowerCase().indexOf(q) >= 0; });
 }
 function deckHTML(w, cs) {
-  var y0 = 40 * Math.min(Math.max(cs.length - 1, 0), 4) + 2;
-  return '<div class="m-deck" id="m-deck" data-y0="' + y0 + '" style="height:' + (y0 + 222) + 'px">' + cs.map(function (c) {
-    return '<div class="m-dc" data-id="' + esc(c.id) + '" style="background:linear-gradient(140deg,' + c.col + ',color-mix(in srgb,' + c.col + ' 55%,#000))"><div class="t1"><span class="ai">' + cardIco(c) + '</span><span class="cn">' + esc(c.n) + '</span><span class="cb">' + sn(c.b) + '</span></div>' +
-      '<span class="cs">' + esc(wname(w)) + '</span><span class="num">' + (M.hide ? '••••' : esc(c.num)) + '</span><span class="ow">' + esc(c.o) + '</span></div>';
-  }).join('') + '</div>';
+  var y0 = 32 * Math.min(Math.max(cs.length - 1, 0), 4) + 2;
+  return '<div class="m-deck" id="m-deck" data-y0="' + y0 + '" data-mx="4" data-sp="32" style="height:' + (y0 + 206) + 'px">' + cs.map(function (c) { return cardHTML(c, w); }).join('') + '</div>';
 }
 function peopleHTML(w, cs) {
   return '<div class="m-panel m-plist">' + cs.map(function (c) {
@@ -281,10 +332,11 @@ function peopleHTML(w, cs) {
 }
 function detail(w) {
   var cs = deckCards(w), people = w.type === 'people';
-  return '<div class="m-dpage"><div class="m-cbk"><button class="m-rb m-panel" data-m="back">' + IC.back + '</button><div style="flex:1;min-width:0"><div class="m-dt">' + esc(wname(w)) + '</div><small class="m-mut">' + (people ? T('npl', w.cards.length) : T('ncard', w.cards.length)) + ' · ' + rp(w.total) + '</small></div><button class="m-rb m-panel" data-m="add" style="color:var(--accent)">' + IC.plus + '</button></div>' +
+  return '<div class="m-dpage"><div class="m-cbk"><div style="flex:1;min-width:0"><div class="m-dt">' + esc(wname(w)) + '</div><small class="m-mut">' + (people ? T('npl', w.cards.length) : T('ncard', w.cards.length)) + ' · ' + rp(w.total) + '</small></div></div>' +
     '<div class="m-panel m-srch">' + IC.search + '<input id="m-q2" placeholder="' + esc(people ? T('srchp') : T('srchc')) + '" value="' + esc(M.q) + '"></div>' +
-    '<div id="m-dwrap" class="' + (people ? 'm-pp' : '') + '">' + (people ? peopleHTML(w, cs) : (cs.length ? deckHTML(w, cs) + '<div class="m-dnav"><button data-m="dprev">' + IC.cu + '</button><span id="m-dcnt"></span><button data-m="dnext">' + IC.cd + '</button></div><div class="m-hint">' + T('hint') + '</div>' +
-      '<div class="m-cact"><button class="m-panel" data-m="hist">' + IC.hist + T('hist') + '</button><button class="m-panel" data-m="trf">' + IC.trf + T('trf') + '</button><button class="m-panel" data-m="edit">' + IC.edit + T('edit') + '</button></div>' : '<div class="m-empty">' + T('empty') + '</div>')) + '</div></div>';
+    '<div id="m-dwrap" class="' + (people ? 'm-pp' : '') + '">' + (people ? peopleHTML(w, cs) : (cs.length ? deckHTML(w, cs) + '<div class="m-dnav"><button data-m="dprev">' + IC.cu + '</button><span id="m-dcnt"></span><button data-m="dnext">' + IC.cd + '</button></div>' +
+      '<div class="m-cact"><button class="m-panel" data-m="hist">' + IC.hist + T('hist') + '</button><button class="m-panel" data-m="trf">' + IC.trf + T('trf') + '</button><button class="m-panel" id="m-dedit" data-m="edit">' + IC.edit + T('edit') + '</button></div>' : '<div class="m-empty">' + T('empty') + '</div>')) + '</div>' +
+    '<div class="m-brow"><button class="m-rb m-panel" data-m="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><button class="m-rb m-panel" data-m="add" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div></div>';
 }
 function curCard() {
   var w = DATA && DATA.ws.filter(function (x) { return x.id === M.wal; })[0]; if (!w) return null;
@@ -293,41 +345,110 @@ function curCard() {
 
 /* ---- deck (tumpukan kartu) ---- */
 function layoutDeckEl(d, key, stag) {
-  if (!d) return; var els = $$('.m-dc', d), n = els.length, y0 = +d.dataset.y0; if (!n) return; M[key] = ((M[key] % n) + n) % n;
+  if (!d) return; var els = $$('.m-dc', d), n = els.length, y0 = +d.dataset.y0, mx = +d.dataset.mx || 2, sp = +d.dataset.sp || 40; if (!n) return; M[key] = ((M[key] % n) + n) % n;
   els.forEach(function (e, i) {
-    var off = (i - M[key] + n) % n, k = Math.min(off, 5), v = off <= 4;
+    var off = (i - M[key] + n) % n, k = Math.min(off, mx), v = off <= mx;
     e.style.transition = ''; e.style.transitionDelay = stag ? (off * 38) + 'ms' : '';
-    e.style.transform = 'translateY(' + (y0 - 40 * k) + 'px) scale(' + (1 - .05 * k) + ')'; e.style.opacity = v ? 1 : 0; e.style.zIndex = n - off;
-    e.style.filter = 'brightness(' + (1 - .07 * k) + ')'; e.style.pointerEvents = v ? 'auto' : 'none'; e.dataset.off = off;
+    e.style.transform = 'translateY(' + (y0 - sp * k) + 'px) scale(' + (1 - .045 * k) + ')'; e.style.opacity = v ? 1 : 0; e.style.zIndex = n - off;
+    e.style.filter = 'brightness(' + (1 - .06 * k) + ')'; e.style.pointerEvents = v ? 'auto' : 'none'; e.dataset.off = off;
   });
 }
 function layoutDeck() {
-  var d = $('#m-deck'); if (!d) return; layoutDeckEl(d, 'di'); var cnt = $('#m-dcnt'); if (cnt) cnt.textContent = (M.di + 1) + ' / ' + $$('.m-dc', d).length;
+  var d = $('#m-deck'); if (!d) return; layoutDeckEl(d, 'di'); var els = $$('.m-dc', d), cnt = $('#m-dcnt'); if (cnt) cnt.textContent = (M.di + 1) + ' / ' + els.length;
+  var f = els.filter(function (e) { return e.dataset.off === '0'; })[0], eb = $('#m-dedit'); if (eb && f) eb.dataset.v = f.dataset.id;
 }
-function step(d, key, dir) { var n = $$('.m-dc', d).length; if (n < 2) return; M[key] += dir; layoutDeckEl(d, key); if (key === 'di') layoutDeck(); }
+var RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function step(d, key, dir) {
+  var els = $$('.m-dc', d), n = els.length; if (n < 2) return;
+  if (key === 'di' && Date.now() < (step.bz || 0)) return;
+  var y0 = +d.dataset.y0, mv = null, t0 = '';
+  if (key === 'di' && !RM) { mv = dir > 0 ? els.filter(function (e) { return e.dataset.off === '0'; })[0] : els.filter(function (e) { return +e.dataset.off === n - 1; })[0]; if (mv) t0 = getComputedStyle(mv).transform; }
+  M[key] += dir; layoutDeckEl(d, key); if (key === 'di') layoutDeck();
+  if (!mv) return;
+  var D = 720, mx = +d.dataset.mx || 2, sp = +d.dataset.sp || 40, K = Math.min(n - 1, mx), hid = n > mx + 1,
+    slot = 'translateY(' + (y0 - sp * K) + 'px) scale(' + (1 - .045 * K) + ')', front = 'translateY(' + y0 + 'px) scale(1)',
+    mid = 'translateY(' + (y0 + 120) + 'px) rotateX(-22deg) scale(1.02)', out = 'translateY(' + (y0 + 250) + 'px) rotateX(-38deg) scale(1.02)', kf;
+  step.bz = Date.now() + D * .75; mv.style.transition = 'none'; mv.style.transitionDelay = '';
+  if (dir > 0) { kf = [{transform: t0 && t0 !== 'none' ? t0 : front, opacity: 1, offset: 0}, {transform: mid, opacity: 1, offset: .22}, {transform: out, opacity: 1, offset: .45}, {transform: slot, opacity: hid ? 0 : 1, offset: 1}]; mv.style.zIndex = n + 2; setTimeout(function () { mv.style.zIndex = 1; }, D * .45); }
+  else { kf = [{transform: slot, opacity: hid ? 0 : 1, offset: 0}, {transform: out, opacity: 1, offset: .55}, {transform: mid, opacity: 1, offset: .78}, {transform: front, opacity: 1, offset: 1}]; mv.style.zIndex = 1; setTimeout(function () { mv.style.zIndex = n + 2; }, D * .55); }
+  var an = mv.animate(kf, {duration: D, easing: 'cubic-bezier(.45,.05,.3,1)'});
+  an.onfinish = function () { mv.style.transition = ''; layoutDeckEl(d, key); };
+}
 
-/* ---- overlay dompet (tumpukan dari Net Worth) ---- */
-function nwOpen() {
-  var w = $('#m-nwal'); if (!w || $('#m-nwo') || !DATA) return;
-  var r = w.getBoundingClientRect(), ws = DATA.ws, y0 = 40 * Math.min(ws.length - 1, 4) + 2;
-  var cards = ws.map(function (x) {
-    return '<div class="m-dc" data-id="' + x.id + '" style="background:linear-gradient(140deg,' + x.col + ',color-mix(in srgb,' + x.col + ' 55%,#000));transform:translateY(' + (y0 + 110) + 'px) scale(.85);opacity:0"><div class="t1"><span class="ai">' + IC[x.ic] + '</span><span class="cn">' + esc(wname(x)) + '</span><span class="cb">' + sn(x.total) + '</span></div><span class="cs">' + T('sec')[x.sec] + ' · ' + (x.type === 'people' ? T('npl', x.cards.length) : T('ncard', x.cards.length)) + '</span></div>';
+/* ---- overlay dompet (kartu keluar dari dompet yang diketuk) ---- */
+var nwSrc = null, nwGo = null;
+function wOpen(src, its, onGo) {
+  if (!src || $('#m-nwo')) return; if (!its.length) { if (onGo) onGo(null); return; }
+  var r = src.getBoundingClientRect(), y0 = 40 * Math.min(its.length - 1, 2) + 2;
+  var cards = its.map(function (x) {
+    return '<div class="m-dc" data-id="' + esc(x.id) + '" style="background:linear-gradient(140deg,' + x.col + ',color-mix(in srgb,' + x.col + ' 55%,#000));transform:translateY(' + (y0 + 110) + 'px) scale(.85);opacity:0"><div class="t1"><span class="ai">' + x.ic + '</span><span class="cn">' + esc(x.n) + '</span><span class="cb">' + x.v + '</span></div><span class="cs">' + esc(x.s) + '</span></div>';
   }).join('');
-  $('#m-ovl2').innerHTML = '<div class="m-nwo" id="m-nwo" data-m="nwclose"><div class="m-owl m-wal m-hm" id="m-owl" style="left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px"><div class="m-deck m-odeck" id="m-odeck" data-y0="' + y0 + '" style="height:' + (y0 + 142) + 'px;top:' + (PT + 38 - (y0 + 142)) + 'px">' + cards + '</div>' + peekHTML() + pocketHTML(false) +
+  var cl = src.cloneNode(true); $$('[data-m]', cl).forEach(function (e) { e.removeAttribute('data-m'); }); $$('.m-eye', cl).forEach(function (e) { e.remove(); });
+  var pk = $('.m-pk', cl); if (pk) pk.setAttribute('data-m', 'nwrev'); var bg = $('.m-big', cl); if (bg) bg.textContent = rp(DATA.aset - DATA.utang);
+  $('#m-ovl2').innerHTML = '<div class="m-nwo" id="m-nwo" data-m="nwclose"><div class="m-owl ' + src.className + '" id="m-owl" style="' + (src.getAttribute('style') || '') + ';left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px"><div class="m-deck m-odeck" id="m-odeck" data-y0="' + y0 + '" style="height:' + (y0 + 142) + 'px;top:' + (PT + 38 - (y0 + 142)) + 'px">' + cards + '</div>' + cl.innerHTML +
     '<button class="m-ogo" data-m="nwgo">' + T('open') + IC.chev + '</button></div></div>';
-  w.style.visibility = 'hidden'; var mn = $('#m-scr'); if (mn) mn.classList.add('m-push'); M.od = 0; M.nw = true;
+  nwSrc = src; nwGo = onGo; src.style.visibility = 'hidden'; var mn = $('#m-scr'); if (mn) mn.classList.add('m-push'); M.od = 0; M.nw = true;
   var o = $('#m-owl'), H = window.innerHeight, dy = H * .66 - (PT + BH / 2) - r.top;
   requestAnimationFrame(function () { requestAnimationFrame(function () {
     var n = $('#m-nwo'); if (!n) return; n.classList.add('go'); o.classList.add('go'); o.style.transform = 'translateY(' + dy + 'px) scale(1.04)'; layoutDeckEl($('#m-odeck'), 'od', true);
     setTimeout(function () { var d = $('#m-odeck'); if (d) $$('.m-dc', d).forEach(function (e) { e.style.transitionDelay = ''; }); }, 900);
   }); });
 }
+function nwOpen() {
+  var w = $('#m-nwal'); if (!w || !DATA) return;
+  var its = ['aset', 'liab'].map(function (c) { var ws = catWs(c), tot = ws.reduce(function (a, x) { return a + x.total; }, 0);
+    return {id: c, col: CATC[c], ic: c === 'liab' ? IC.loan : IC.trend, n: c === 'liab' ? T('catL') : T('catA'), v: rp(tot), s: T('nsub', ws.length) + ' · ' + T('nitem', items(ws))}; });
+  wOpen(w, its, function (id) { M.c1 = id === 'liab' ? 1 : 0; M.wk = null; M.wal = null; S.anim = 'fwd'; X.setTab('dompet'); });
+}
+function walkOpen(cat, el) {
+  var ws = catWs(cat);
+  wOpen(el, ws.map(function (w) { return {id: w.id, col: w.col, ic: IC[w.ic], n: wname(w), v: rp(w.total), s: T('sec')[w.sec] + ' · ' + (w.type === 'people' ? T('npl', w.cards.length) : T('ncard', w.cards.length))}; }),
+    function (id) { M.wk = cat; M.c2 = Math.max(0, ws.map(function (w) { return w.id; }).indexOf(id)); S.anim = 'fwd'; X.render(); window.scrollTo(0, 0); });
+}
+function wallOpen(wid, el) {
+  var w = DATA.ws.filter(function (x) { return x.id === wid; })[0]; if (!w) return;
+  wOpen(el, w.cards.map(function (c) { return {id: c.id, col: c.col || w.col, ic: w.type === 'people' ? IC.users : cardIco(c), n: c.n, v: rp(c.b), s: w.type === 'people' ? '' : (CSTY[c.id] && CSTY[c.id].num ? '•••• ' + CSTY[c.id].num : (c.kel || wname(w)))}; }),
+    function (id) { M.wal = wid; M.q = ''; var i = w.cards.map(function (c) { return c.id; }).indexOf(id); M.di = i < 0 ? 0 : i; S.anim = 'fwd'; X.render(); window.scrollTo(0, 0); });
+}
 function nwClose(cb) {
   var o = $('#m-owl'), n = $('#m-nwo'); if (!n) { if (cb) cb(); return; }
   n.classList.remove('go'); o.classList.remove('go'); o.style.transform = 'none'; var mn = $('#m-scr'); if (mn) mn.classList.remove('m-push');
   var d = $('#m-odeck'); if (d) { var y0 = +d.dataset.y0; $$('.m-dc', d).forEach(function (e) { e.style.transitionDelay = ''; e.style.transform = 'translateY(' + (y0 + 110) + 'px) scale(.85)'; e.style.opacity = 0; }); }
-  setTimeout(function () { var h = $('#m-ovl2'); if (h) h.innerHTML = ''; var w = $('#m-nwal'); if (w) w.style.visibility = ''; M.nw = false; if (cb) cb(); }, 430);
+  setTimeout(function () { var h = $('#m-ovl2'); if (h) h.innerHTML = ''; if (nwSrc) nwSrc.style.visibility = ''; nwSrc = null; M.nw = false; if (cb) cb(); }, 430);
 }
+
+/* ---- carousel (geser kiri-kanan) ---- */
+var carDn = null;
+function initCar() {
+  var c = $('#m-car'); if (!c) return; var key = c.dataset.k, sl = $$('.m-slide', c);
+  function fx() {
+    var cr = c.getBoundingClientRect(), mid = cr.left + cr.width / 2, best = 0, bd = 1e9;
+    sl.forEach(function (s, i) { var r = s.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid), k = Math.min(d / r.width, 1); s.style.transform = 'scale(' + (1 - .09 * k) + ')'; s.style.opacity = 1 - .5 * k; if (d < bd) { bd = d; best = i; } });
+    if (M[key] !== best) { M[key] = best; $$('#m-dots button').forEach(function (b, i) { b.classList.toggle('on', i === best); }); }
+  }
+  c._to = function (i, beh) { var s = sl[i]; if (!s) return; c.scrollTo({left: s.offsetLeft - (c.clientWidth - s.offsetWidth) / 2, behavior: beh || 'smooth'}); };
+  c.addEventListener('scroll', fx, {passive: true}); c._to(M[key], 'auto'); fx();
+}
+document.addEventListener('pointerdown', function (e) { var c = e.target.closest && e.target.closest('.m-car'); if (!c || e.pointerType !== 'mouse') return; carDn = {x: e.clientX, l: c.scrollLeft, m: false, c: c}; c.style.scrollSnapType = 'none'; });
+window.addEventListener('pointermove', function (e) { if (!carDn) return; var dx = e.clientX - carDn.x; if (Math.abs(dx) > 5) carDn.m = true; carDn.c.scrollLeft = carDn.l - dx; });
+window.addEventListener('pointerup', function () { if (!carDn) return; var d = carDn; carDn = null; d.c.style.scrollSnapType = ''; if (d.m) { window._mcd = Date.now(); if (d.c._to) d.c._to(M[d.c.dataset.k]); } });
+
+/* geser kiri di area kosong = kembali satu tingkat */
+var bsw = null;
+document.addEventListener('pointerdown', function (e) {
+  bsw = null; if (!on() || S.tab !== 'dompet' || S.page || M.sheet || M.nw || !(e.target.closest && e.target.closest('#m-scr'))) return;
+  if (e.target.closest('.m-car,.m-deck,.m-dnav,.m-cact,button,input,select,.m-sheet,.m-plist')) return; bsw = {x: e.clientX, y: e.clientY, t: Date.now()};
+});
+document.addEventListener('pointerup', function (e) {
+  if (!bsw) return; var b = bsw, dx = e.clientX - b.x, dy = e.clientY - b.y; bsw = null;
+  if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - b.t < 800) { if (M.wal || M.wk) back(); else X.setTab('beranda'); }
+});
+/* pill bawah sembunyi saat menggulir */
+(function () {
+  var t = 0, away = function () { var b = document.getElementById('m-bar'); if (b) b.classList.toggle('away', !!M.scrolling || (!!M.sheet && M.sheet !== 'catat')); };
+  window.addEventListener('scroll', function () { M.scrolling = true; away(); clearTimeout(t); t = setTimeout(function () { M.scrolling = false; away(); }, 520); }, {passive: true});
+  X.m4away = away;
+})();
 
 /* ---- sheet ---- */
 function sheetHTML(n) {
@@ -342,6 +463,15 @@ function sheetHTML(n) {
   }
   if (n === 'add') return g + '<h3>' + T('addt') + '</h3><div style="margin-top:12px">' +
     [['w', 'wal', T('addw'), T('addws')], ['Piutang', 'down', T('addp'), T('addps')], ['Utang', 'up', T('addu'), T('addus')]].map(function (o) { return '<button class="m-opt m-panel" data-m="addgo" data-v="' + o[0] + '"><span class="oi">' + IC[o[1]] + '</span><span class="om"><b>' + o[2] + '</b><small>' + o[3] + '</small></span></button>'; }).join('') + '</div>';
+  if (n === 'cstyle') {
+    var st = f.st, sw = SWATCH.map(function (c) { return '<button data-m="cst-col" data-v="' + c + '" class="' + (st.col === c ? 'on' : '') + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join(''),
+      sg = [['auto', T('sty0')], ['kredit', T('sty1')], ['min', T('sty2')], ['logo', T('sty3')]].map(function (o) { return '<button data-m="cst-face" data-v="' + o[0] + '" class="' + ((st.face || 'auto') === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('');
+    return g + '<h3>' + T('ctitle') + '</h3><div class="m-sub">' + esc(f.c.n) + '</div><div class="m-pvw" id="m-pvw">' + cardHTML(f.c, f.w, 'pv', st) + '</div>' +
+      '<div class="m-fld"><label>' + T('numf') + '</label><input id="m-f-num" inputmode="numeric" maxlength="4" value="' + esc(st.num || '') + '" placeholder="2695"></div>' +
+      '<div class="m-fld"><label>' + T('sty') + '</label><span class="m-fseg" id="m-fsty">' + sg + '</span></div>' +
+      '<div class="m-fld"><label>' + T('colr') + '</label><div class="m-sw" id="m-fcol">' + sw + '</div></div>' +
+      '<div class="m-pbtn"><button class="m-panel" data-m="cst-data">' + IC.edit + T('edata') + '</button><button class="m-panel" data-m="cst-save" style="color:var(--accent)">' + IC.check + T('save') + '</button></div>';
+  }
   if (n === 'person') {
     var p = f.p, tp = p ? p.tp : 0, tu = p ? p.tu : 0;
     return g + '<div class="m-pav m-pbig">' + esc(initial(f.nama)) + '</div><h3 style="text-align:center">' + esc(f.nama) + '</h3><div class="m-sub" style="text-align:center">' + (tp ? T('wn').pi + ' ' + rp(tp) : '') + (tp && tu ? ' · ' : '') + (tu ? T('wn').ups + ' ' + rp(tu) : '') + (!tp && !tu ? T('lunas') : '') + '</div>' +
@@ -349,10 +479,10 @@ function sheetHTML(n) {
   }
   return g;
 }
-function openSheet(n, d) { M.sheet = n; M.sd = d || null; $('#m-ovl').innerHTML = '<div class="m-ov" data-m="sclose"><div class="m-sheet">' + sheetHTML(n) + '</div></div>'; barUpdate(); }
+function openSheet(n, d) { M.sheet = n; M.sd = d || null; $('#m-ovl').innerHTML = '<div class="m-ov" data-m="sclose"><div class="m-sheet">' + sheetHTML(n) + '</div></div>'; barUpdate(); if (X.m4away) X.m4away(); }
 function closeSheet(after) {
-  var ov = $('.m-ov'); if (!ov) { M.sheet = null; if (after) after(); return; } ov.classList.add('out');
-  setTimeout(function () { M.sheet = null; $('#m-ovl').innerHTML = ''; barUpdate(); if (after) after(); }, 240);
+  var ov = $('.m-ov'); if (!ov) { M.sheet = null; if (X.m4away) X.m4away(); if (after) after(); return; } ov.classList.add('out');
+  setTimeout(function () { M.sheet = null; $('#m-ovl').innerHTML = ''; barUpdate(); if (X.m4away) X.m4away(); if (after) after(); }, 240);
 }
 
 /* ---- bar bawah (tetap, di luar #app) ---- */
@@ -379,13 +509,12 @@ function countUp(el, to, dur) {
 }
 function after() {
   var mn = $('#app main'); if (mn) mn.id = 'm-scr';
-  var q = $('#m-q'); if (q) q.oninput = function (e) { M.q = e.target.value; $('#m-wl').innerHTML = secList(DATA.ws, M.q.trim().toLowerCase()); };
   var q2 = $('#m-q2'); if (q2) q2.oninput = function (e) {
     M.q = e.target.value; M.di = 0; var w = DATA.ws.filter(function (x) { return x.id === M.wal; })[0], cs = deckCards(w);
-    $('#m-dwrap').innerHTML = w.type === 'people' ? peopleHTML(w, cs) : (cs.length ? deckHTML(w, cs) + '<div class="m-dnav"><button data-m="dprev">' + IC.cu + '</button><span id="m-dcnt"></span><button data-m="dnext">' + IC.cd + '</button></div>' : '<div class="m-empty">' + T('empty') + '</div>'); layoutDeck();
+    $('#m-dwrap').innerHTML = w.type === 'people' ? peopleHTML(w, cs) : (cs.length ? deckHTML(w, cs) + '<div class="m-dnav"><button data-m="dprev">' + IC.cu + '</button><span id="m-dcnt"></span><button data-m="dnext">' + IC.cd + '</button></div><div class="m-cact"><button class="m-panel" data-m="hist">' + IC.hist + T('hist') + '</button><button class="m-panel" data-m="trf">' + IC.trf + T('trf') + '</button><button class="m-panel" id="m-dedit" data-m="edit">' + IC.edit + T('edit') + '</button></div>' : '<div class="m-empty">' + T('empty') + '</div>'); layoutDeck();
   };
   $$('#app .m-tx, #app .m-dg').forEach(function (e, i) { e.style.setProperty('--i', i); });
-  layoutDeck();
+  layoutDeck(); initCar();
   if (M.cu && S.tab === 'beranda' && !S.page && DATA && $('#m-nwal')) { M.cu = false; countUp($('#m-nwal .m-big'), DATA.aset - DATA.utang, 750); }
   clearInterval(bellT); bellT = 0;
   if (S.tab === 'beranda' && !S.page && $('#m-bell.has')) {
@@ -395,7 +524,8 @@ function after() {
 }
 function back() {
   if (M.nw) { nwClose(); return true; } if (M.sheet) { closeSheet(); return true; }
-  if (on() && S.tab === 'dompet' && M.wal) { M.wal = null; M.q = ''; M.di = 0; S.anim = 'back'; X.render(); return true; }
+  if (on() && S.tab === 'dompet' && !S.page && M.wal) { M.wal = null; M.q = ''; M.di = 0; S.anim = 'back'; X.render(); return true; }
+  if (on() && S.tab === 'dompet' && !S.page && M.wk) { M.wk = null; S.anim = 'back'; X.render(); return true; }
   return false;
 }
 
@@ -411,7 +541,7 @@ document.addEventListener('pointermove', function (e) {
     var dy = e.clientY - st.y; st.dy = dy; if (Math.abs(dy) > 6) st.drag = true; if (!st.drag) return;
     var els = $$('.m-dc', st.d), y0 = +st.d.dataset.y0, f = els.filter(function (x) { return x.dataset.off === '0'; })[0], nx = els.filter(function (x) { return x.dataset.off === '1'; })[0];
     if (f) { f.style.transition = 'none'; f.style.transitionDelay = ''; f.style.transform = 'translateY(' + (y0 + Math.max(-60, Math.min(150, dy))) + 'px) rotateX(' + (Math.max(0, dy) / 9) + 'deg)'; }
-    if (nx && dy > 0) { var p = Math.min(dy / 110, 1); nx.style.transition = 'none'; nx.style.transitionDelay = ''; nx.style.transform = 'translateY(' + (y0 - 40 * (1 - p)) + 'px) scale(' + (1 - .05 * (1 - p)) + ')'; }
+    if (nx && dy > 0) { var p = Math.min(dy / 110, 1); nx.style.transition = 'none'; nx.style.transitionDelay = ''; nx.style.transform = 'translateY(' + (y0 - (+st.d.dataset.sp || 40) * (1 - p)) + 'px) scale(' + (1 - .045 * (1 - p)) + ')'; }
     return;
   }
   if (sd) { var d2 = Math.max(0, e.clientY - sd.y); sd.dy = d2; sd.g.style.animation = 'none'; sd.g.style.transition = 'none'; sd.g.style.transform = 'translateY(' + d2 + 'px)'; }
@@ -422,8 +552,8 @@ document.addEventListener('pointerup', function () {
     if (s.drag) { if (s.dy > 55) step(s.d, s.key, 1); else if (s.dy < -55) step(s.d, s.key, -1); else { layoutDeckEl(s.d, s.key); if (s.key === 'di') layoutDeck(); } }
     else if (s.c) {
       var off = +s.c.dataset.off;
-      if (off === 0 && s.key === 'od') { var id = s.c.dataset.id; nwClose(function () { openWallet(id); }); }
-      else if (off > 0 && off <= 4) { M[s.key] += off; layoutDeckEl(s.d, s.key); if (s.key === 'di') layoutDeck(); }
+      if (off === 0 && s.key === 'od') { var id = s.c.dataset.id, g = nwGo; nwClose(function () { if (g) g(id); }); }
+      else if (off > 0 && off <= (+s.d.dataset.mx || 2)) { M[s.key] += off; layoutDeckEl(s.d, s.key); if (s.key === 'di') layoutDeck(); }
     }
     return;
   }
@@ -432,16 +562,35 @@ document.addEventListener('pointerup', function () {
 document.addEventListener('wheel', function (e) { var d = e.target.closest && e.target.closest('.m-deck'); if (!d) return; e.preventDefault(); if (Date.now() - lw < 330) return; lw = Date.now(); step(d, d.id === 'm-odeck' ? 'od' : 'di', e.deltaY > 0 ? 1 : -1); }, {passive: false});
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') back(); });
 
+function cstSync() { var e = $('#m-f-num'); if (e && M.sd && M.sd.st) M.sd.st.num = String(e.value).replace(/\D/g, '').slice(-4); }
+function cstUpd() {
+  var d = M.sd, pv = $('#m-pvw'); if (!d || !pv) return; pv.innerHTML = cardHTML(d.c, d.w, 'pv', d.st);
+  $$('#m-fsty button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === (d.st.face || 'auto')); });
+  $$('#m-fcol button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === d.st.col); });
+}
+document.addEventListener('input', function (e) { if (M.sheet === 'cstyle' && e.target && e.target.id === 'm-f-num') { cstSync(); cstUpd(); } });
 function openWallet(id) { M.wal = id; M.q = ''; M.di = 0; S.anim = 'fwd'; if (S.tab !== 'dompet') { S.tab = 'dompet'; S.page = null; S.stack = []; } X.render(); window.scrollTo(0, 0); }
 function toggleHide() { M.hide = !M.hide; try { localStorage.setItem('doit_hide', M.hide ? '1' : '0'); } catch (e) {} X.render(); var mn = $('#m-scr'); if (mn) { mn.classList.add('m-bl'); setTimeout(function () { mn.classList.remove('m-bl'); }, 520); } }
 document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-m]'); if (!el || !on()) return;
   var a = el.dataset.m, v = el.dataset.v;
-  if ((a === 'sclose' || a === 'nwclose') && e.target !== el) return;
+  if (el.closest('.m-car') && Date.now() - (window._mcd || 0) < 320) return;
+  if (a === 'sclose' && e.target !== el) return;
+  if (a === 'nwclose' && e.target.closest('.m-owl')) return;
+  var slOf = function () { var sl = el.closest('.m-slide'), c = $('#m-car'); return sl && c ? [].indexOf.call(c.children, sl) : -1; };
   if (a === 'nw') nwOpen();
   else if (a === 'nwclose') nwClose();
-  else if (a === 'nwgo') nwClose(function () { M.wal = null; S.anim = 'fwd'; X.setTab('dompet'); });
-  else if (a === 'wal') openWallet(v);
+  else if (a === 'nwrev') nwClose();
+  else if (a === 'nwgo') { var fo = $('#m-odeck .m-dc[data-off="0"]'), g2 = nwGo, id2 = fo && fo.dataset.id; nwClose(function () { if (g2) g2(id2); }); }
+  else if (a === 'walcat') { M.c1 = v === 'liab' ? 1 : 0; M.wk = null; M.wal = null; S.anim = 'fwd'; X.setTab('dompet'); }
+  else if (a === 'walk') { var i1 = slOf(); if (i1 >= 0 && i1 !== M.c1) $('#m-car')._to(i1); else walkOpen(v, el); }
+  else if (a === 'wal') { var i2 = slOf(); if (i2 >= 0 && i2 !== M.c2) $('#m-car')._to(i2); else wallOpen(v, el); }
+  else if (a === 'cgo') { var cc = $('#m-car'); if (cc && cc._to) cc._to(+v); }
+  else if (a === 'crumb') { M.wk = null; S.anim = 'back'; X.render(); }
+  else if (a === 'soon') X.toast(T('soon') + v);
+  else if (a === 'cst-face' || a === 'cst-col') { cstSync(); if (a === 'cst-face') M.sd.st.face = v; else M.sd.st.col = v; cstUpd(); }
+  else if (a === 'cst-save') { cstSync(); var s0 = M.sd.st; CSTY[M.sd.c.id] = {face: s0.face || 'auto', col: s0.col || '', num: s0.num || ''}; cstSave(); closeSheet(function () { X.render(); }); }
+  else if (a === 'cst-data') { var kd = M.sd && M.sd.c && M.sd.c.kode; closeSheet(function () { if (kd) X.openPage('asset', kd); }); }
   else if (a === 'back') back();
   else if (a === 'sec') { M.cl[v] = !M.cl[v]; el.classList.toggle('cl'); }
   else if (a === 'eye') { e.stopPropagation(); toggleHide(); }
@@ -458,7 +607,8 @@ document.addEventListener('click', function (e) {
   else if (a === 'person') { var w = DATA.ws.filter(function (x) { return x.id === M.wal; })[0], c = w && w.cards.filter(function (x) { return x.n === v; })[0]; openSheet('person', {nama: v, p: c && c.p || (DATA.D.people.filter(function (p) { return p.nama === v; })[0])}); }
   else if (a === 'phist') closeSheet(function () { X.openPage('debts'); });
   else if (a === 'ppay') { var p = M.sd && M.sd.p, l = p && (p.piutang[0] || p.utang[0]); closeSheet(function () { if (l) X.A['loan-pay']({dataset: {id: l.id}}); else X.toast(T('noloan')); }); }
-  else if (a === 'hist' || a === 'edit') { var c2 = curCard(); if (c2 && c2.kode) X.openPage('asset', c2.kode); }
+  else if (a === 'hist') { var c2 = curCard(); if (c2 && c2.kode) X.openPage('asset', c2.kode); }
+  else if (a === 'edit') { var c4 = curCard(), w4 = DATA.ws.filter(function (x) { return x.id === M.wal; })[0]; if (c4 && w4) { var s4 = CSTY[c4.id] || {}; openSheet('cstyle', {c: c4, w: w4, st: {face: s4.face || 'auto', col: s4.col || c4.col, num: s4.num || ''}}); } }
   else if (a === 'trf') { var c3 = curCard(); X.openForm({jenis: 'Transfer', dompet: c3 && c3.n}); }
 });
 
