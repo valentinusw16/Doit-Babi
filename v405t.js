@@ -110,7 +110,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function toast(t) { ensure(); var e = $s('t5t'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2600); }
   function sync() {
     ensure(); var on = S.tab === 'transaksi' && !S.page && isMob(), f = $s('t5f');
-    f.classList.toggle('on', on); f.classList.toggle('fd', !!(psOn() || T.sheet));
+    f.classList.toggle('on', on); f.classList.toggle('fd', !!(psOn() || T.sheet || T.ext));
     var n = nflt(), fb = $s('t5fb'); fb.classList.toggle('on', !!n); var i = fb.querySelector('i'); i.textContent = n || ''; i.style.display = n ? 'block' : 'none';
     var q = $s('t5q'); if (q.value !== T.q) q.value = T.q; $s('t5x').style.display = T.q ? 'grid' : 'none';
     if (X.m4away) X.m4away();
@@ -201,5 +201,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   new MutationObserver(function () { var on = psOn(); if (on !== T._ps) { T._ps = on; if (SH) sync(); } }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
   var oa = X.m4.after; X.m4.after = function () { var r = oa.apply(this, arguments); try { sync(); } catch (e) { } return r; };
   var ob = X.m4.back; X.m4.back = function () { if (T.sheet) { shx(); return true; } if (psOn() && S.tab === 'transaksi') { X.pilih.exit(); sync(); return true; } return ob ? ob.apply(this, arguments) : false; };
-  X.m5t = {view: view, title: title, hold: hold, state: T};
+  X.m5t = {view: view, title: title, hold: hold, state: T, ext: function (on) { T.ext = !!on; if (SH) sync(); }};
 })();

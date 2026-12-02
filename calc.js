@@ -7,7 +7,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['calc'] = '3.4.0';
   if (!X || !X.exprEval || !X.C) return;
   var C = X.C, I = window.I18N, S = X.S;
   var SEL = 'input[inputmode="numeric"], input[inputmode="decimal"]';
-  function isMoney(el) { return !!(el && el.matches && el.matches(SEL) && !(el.closest && el.closest('#pal'))); }
+  function isMoney(el) { return !!(el && el.matches && el.matches(SEL) && !el.hasAttribute('data-nocalc') && !(el.closest && el.closest('#pal'))); }
   function hasOp(v) { return /[+×÷*\/()xX−]|\d\s*-|\)\s*-/.test(v || ''); }
   function normalize(v, dec) {
     var en = S && S.pref && S.pref.lang === 'en'; v = String(v).replace(/\s+/g, '');

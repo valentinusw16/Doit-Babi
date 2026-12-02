@@ -6,7 +6,7 @@ html[data-theme="navy"][data-dark="1"]{--wal1:#3b546c;--wal2:#223446}
 html[data-theme="mono"]{--wal1:#2b2b2b;--wal2:#0e0e0e}
 html[data-theme="mono"][data-dark="1"]{--wal1:#3a3a3a;--wal2:#1b1b1b}
 html[data-gaya="kaca"]{--pan:var(--glass);--bd:var(--glass-b);--blur:16px;--sh:0 6px 22px rgba(0,0,0,.07)}
-@media (max-width:819px){
+@media all{
 
 
 /* tema (palet sama dengan app v3.x) */
@@ -273,7 +273,7 @@ html[data-gaya="kaca"]{--pan:var(--glass);--bd:var(--glass-b);--blur:16px;--sh:0
 
 }
 
-@media (max-width:819px){
+@media all{
 /* Maroon malam dibuat lebih terang */
 html[data-theme="rose"][data-dark="1"]{--bg:#2c141c;--card:#3c1e29;--ink:#fdeef2;--muted:#e8cdd4;--line:#5b2e3b;--accent:#f79ab4;--accent-ink:#3a0716;--accent-soft:#5e2837}
 body.m4{font-family:'Poppins','Plus Jakarta Sans',system-ui,sans-serif;font-size:13px}
@@ -285,11 +285,11 @@ body.m4on .app>header.m-top{display:flex}
 .m-toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom))}
 .m-dpage{min-height:calc(100vh - 150px)}
 }
-@media (min-width:820px){.m-top,.m-bar,.m-ov,.m-nwo{display:none!important}}
+@media not all{.m-top,.m-bar,.m-ov,.m-nwo{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* v4.0.4: penyesuaian ke struktur app */
-@media (max-width:819px){
+@media all{
 body.m4 nav.bottom,body.m4 .fab{display:none!important}
 body.m4top .app>header.top{display:none!important}
 body.m4 main{padding:0 16px 130px!important;max-width:none}
@@ -338,7 +338,7 @@ body.m4 .app{max-width:none}
 .m-pav{overflow:hidden}
 }
 
-@media (max-width:819px){
+@media all{
 .m-wal.m-hm{--w1:var(--wal1);--w2:var(--wal2)}
 .m-sh h2,.m-gr h1,.m-ph h1,.m-pt{text-transform:none;letter-spacing:0;color:var(--ink)}
 .m-sh h2{font-size:14px;font-weight:600}
@@ -347,7 +347,7 @@ body.m4 .m-qk button,body.m4 .m-tab{font-size:10px}
 .m-tab{font-size:11px!important}
 .m-eye,.m-addb{color:#fff}
 }
-@media (max-width:819px){
+@media all{
 .m-tg button,.m-qk button,.m-pbtn button,.m-mk button,.m-cact button{text-align:center}
 .m-opt,.m-prow{text-align:left}
 }

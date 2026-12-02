@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = window.Core, C2 = window.Core2, L = window.I18N, t = L.t;
-  var VERSION = '4.0.5', APP_NAME = 'Do it';
+  var VERSION = '4.2.0', APP_NAME = 'Do it';
   var X = window.DoIt = {hooks: {}, pages: {}, repKinds: {}};
 
   // ---------------------------------------------------------------- util
@@ -820,7 +820,7 @@
       title = pageTitle(p);
       view = pg ? pg.render(p) : p.name === 'flow' ? vFlow(S.flowK) : p.name === 'debts' ? vDebts() : p.name === 'notif' ? vNotif() :
         p.name === 'asset' ? vAsset(p.arg) : p.name === 'parties' ? vParties() : p.name === 'categories' ? vCategories() : vSettings();
-    } else { view = {beranda: mob ? X.m4.home : vBeranda, transaksi: mob && X.m5t ? X.m5t.view : vTransaksi, laporan: vLaporan, dompet: function () { return X.m4 ? X.m4.dompet() : ''; }}[S.tab](); if (X.hooks.tabTitle) title = X.hooks.tabTitle(S.tab) || title; }
+    } else { view = {beranda: mob ? X.m4.home : vBeranda, transaksi: mob && X.m5t ? X.m5t.view : vTransaksi, laporan: mob && X.m42 && X.m42.report ? X.m42.report : vLaporan, dompet: function () { return X.m4 ? X.m4.dompet() : ''; }}[S.tab](); if (X.hooks.tabTitle) title = X.hooks.tabTitle(S.tab) || title; }
     var mode = S.pref.mode, mIco = mode === 'light' ? ICON.sun : (mode === 'dark' ? ICON.moon : ICON.auto);
     var cur = p ? 'menu' : S.tab, unread = unreadCount();
     var nav = [['beranda', 'nav.home', ICON.home], ['transaksi', 'nav.tx', ICON.list], ['add'], ['laporan', 'nav.report', ICON.chart], ['menu', 'nav.menu', ICON.grid]];

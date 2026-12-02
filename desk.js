@@ -45,12 +45,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['desk'] = '3.3.0';
   }
 
   // ---------------------------------------------------------------- ukuran layar
-  function bucket() { var w = window.innerWidth; return w >= 1100 ? 'd' : (w >= 820 ? 't' : 'm'); }
-  function wide() { return window.innerWidth >= 1100; }
+  function bucket() { return 'm'; } /* v4.2.0: desain HP di semua layar */
+  function wide() { return false; }
   X.wide = wide;
   function sbState() {
+    return 'none';
     var w = window.innerWidth, p = S.pref.sb || 'auto';
-    if (w < 820) return 'none';
     if (p === 'open') return 'open';
     if (p === 'rail') return 'rail';
     return w >= 1100 ? 'open' : 'rail';

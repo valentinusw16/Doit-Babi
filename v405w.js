@@ -11,7 +11,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   function LG() { return S.pref && S.pref.lang === 'en' ? 'en' : 'id'; }
   function L(a, b) { return LG() === 'en' ? b : a; }
   function D() { return I.data(); }
-  function on() { return I.barUpdate && window.innerWidth < 820; }
+  function on() { return !!I.barUpdate; }
   var CHIPW = ['bank', 'ew'], SK = {}, SKC = {ch: 184, p: 34, h: 76}, skMoved = false;
   function pair(c) { return [c, 'color-mix(in srgb,' + c + ' 55%,#000)']; }
   function wsByCat(c) { return D().ws.filter(function (w) { return I.inCat(w, c); }); }
@@ -51,7 +51,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   }
   function accItem(c, w) {
     var o = w.type !== 'people' && OBMODE !== 'card' ? objFor(c, w) : null, st = sty(c);
-    return {id: c.id, kind: 'acc', w: o ? obCols(o) : [st.col || c.col || w.col, st.col || c.col || w.col], ic: I.cardIco(c), n: c.n, s: I.wname(w), tl: w.sec === 'liab' ? T('totu') : T('tot'), tot: rp(c.b), num: CHIPW.indexOf(w.id) >= 0 && st.num ? st.num : '', own: w.type === 'people' ? '' : (c.o || ''), chip: CHIPW.indexOf(w.id) >= 0, ppl: w.type === 'people', om: o || ''};
+    return {cc: c, ww: w, op: o && st.pal != null && OBJ.PALS[st.pal] ? (function (P) { return {a: P.a, b: P.b, c: P.c, d: P.d}; })(OBJ.PALS[st.pal]) : null, id: c.id, kind: 'acc', w: o ? (st.pal != null && OBJ.PALS[st.pal] ? [OBJ.mix(OBJ.M[o].g === 'Emas' ? OBJ.PALS[st.pal].b : OBJ.PALS[st.pal].a, '#000000', .3), OBJ.mix(OBJ.M[o].g === 'Emas' ? OBJ.PALS[st.pal].b : OBJ.PALS[st.pal].a, '#000000', .52)] : obCols(o)) : [st.col || c.col || w.col, st.col || c.col || w.col], ic: I.cardIco(c), n: c.n, s: I.wname(w), tl: w.sec === 'liab' ? T('totu') : T('tot'), tot: rp(c.b), num: CHIPW.indexOf(w.id) >= 0 && st.num ? st.num : '', own: w.type === 'people' ? '' : (c.o || ''), chip: CHIPW.indexOf(w.id) >= 0, ppl: w.type === 'people', om: o || ''};
   }
   function itemsL2(w) { return w.cards.map(function (c) { return accItem(c, w); }); }
   function itemsFor(key) { return key === 'home' ? itemsHome() : key.indexOf('L1:') === 0 ? itemsL1(key.slice(3)) : itemsL2(wById(key.slice(3))); }
@@ -62,11 +62,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
     return {top: top, ins: ins, op: op, z: 50 - r, fl: r === 0 ? 1 : 1 - .1 * (1 - x)};
   }
   function skH(n, x) { var p = SKC.p, h = SKC.h, ch = SKC.ch, k = Math.min(n - 1, 2), c = k * p + ch, e = (n - 1) * h + ch; return c + (e - c) * x; }
-  function chFor(key) { if (key === 'home') return 184; var m = $('#m-scr'); return Math.round(((m ? m.clientWidth : 360) - 32) / 1.586); }
+  function chFor(key) { var m = $('#m-scr'), w = (m ? m.clientWidth : 360) - 32; return Math.round(w / (key === 'home' ? 1.75 : 1.586)); }
   var CLS = '<svg class="w4cl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>';
   function face(c) {
-    if (c.kind === 'nw') return '<div class="hfc"><div class="hr"><div class="ht"><div class="w4lb">' + c.n + '</div></div><button class="eye" data-m="eye" aria-label="Mata">' + (M.hide ? IC.eyeoff : IC.eye) + '</button></div><div class="w4big">' + c.tot + '</div>' + I.ytdPill() + I.clkRow() + '</div>';
-    if (c.om) { var v = OBMODE === 'flat' ? '<div class="obv fl">' + OBJ.flat(c.om) + '</div>' : '<div class="obv">' + OBJ.svg(c.om) + '</div>'; return '<div class="hfc ob"><div class="obt"><div class="w4pn">' + esc(c.n) + '</div><div class="w4ps">' + esc(c.s) + '</div></div>' + v + '<div class="rb2"><div><small>' + c.tl + '</small><b>' + c.tot + '</b></div></div></div>'; }
+    if (X.m4w && X.m4w.faceX) { var fx = X.m4w.faceX(c); if (fx) return fx; }
+    if (c.kind === 'nw') return '<div class="hfc"><div class="hr"><div class="ht"><div class="w4lb">' + c.n + '</div></div><button class="eye" data-m="eye" aria-label="Mata">' + (M.hide ? IC.eyeoff : IC.eye) + '</button></div><div class="w4big">' + c.tot + '</div>' + I.ytdPill() + '</div>';
+    if (c.om) { var v = OBMODE === 'flat' ? '<div class="obv fl">' + OBJ.flat(c.om) + '</div>' : '<div class="obv">' + OBJ.svg(c.om, c.op || undefined) + '</div>'; return '<div class="hfc ob"><div class="obt"><div class="w4pn">' + esc(c.n) + '</div><div class="w4ps">' + esc(c.s) + '</div></div>' + v + '<div class="rb2"><div><small>' + c.tl + '</small><b>' + c.tot + '</b></div></div></div>'; }
     if (c.kind === 'cat' || c.kind === 'sub' && !c.chip && !c.ppl) return '<div class="hfc"><div class="hr"><span class="hgi">' + c.ic + '</span><div class="ht"><div class="w4pn">' + esc(c.n) + '</div><div class="w4ps">' + esc(c.s) + '</div></div><span class="w4pe">' + IC.chev + '</span></div><div class="w4hb"><small>' + c.tl + '</small><b>' + c.tot + '</b></div></div>';
     return '<div class="hfc rc ' + (c.ppl ? 'pl' : '') + '"><div class="w4rt"><span class="hgi">' + c.ic + '</span><div class="ht"><div class="w4pn">' + esc(c.n) + '</div><div class="w4ps">' + esc(c.s) + '</div></div>' + (c.chip ? CLS : '<span class="w4pe">' + IC.chev + '</span>') + '</div><div class="rm">' + (c.chip ? '<i class="chp"></i>' : '') + (c.num ? '<div class="rn">•••• •••• •••• ' + esc(c.num) + '</div>' : '') + '</div><div class="rb2"><div><small>' + c.tl + '</small><b>' + c.tot + '</b></div>' + (c.own ? '<div class="rh"><small>' + L('Pemilik', 'Owner') + '</small>' + esc(c.own) + '</div>' : '') + '</div></div>';
   }
@@ -243,7 +244,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   var DKG = 10, DKB = 14, DKP = 68, probe = null;
   function sab() { if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(probe); } return parseFloat(getComputedStyle(probe).paddingBottom) || 0; }
   function dkLayout() {
-    var bar = document.getElementById('m-bar'); if (!bar) return; var sb = sab(), away = bar.classList.contains('away'), mob = window.innerWidth < 820;
+    var bar = document.getElementById('m-bar'); if (!bar) return; var sb = sab(), away = bar.classList.contains('away'), mob = true;
     var yi = DKB + sb + DKP + DKG, y = away ? 20 + sb : yi;
     ['w4dft', 'w4a4'].forEach(function (id) { var e = document.getElementById(id); if (!e) return; var h = e.offsetHeight || 54; e.style.bottom = y + 'px'; y += h + DKG; yi += h + DKG; });
     var onTx = S.tab === 'transaksi' && !S.page, fb = 46;
@@ -282,10 +283,24 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   X.m4.home0 = X.m4.home; X.m4.home = home;
   X.m4.dompet = dompet;
   var hd0 = X.m4.header; X.m4.header = function (t) { return S.tab === 'beranda' ? hd0.apply(this, arguments) : topbar(); };
-  var nv0 = X.m4.nav; X.m4.nav = function (cur) { return nv0.call(this, cur === 'dompet' ? 'beranda' : cur); };
+  var nv0 = X.m4.nav; X.m4.nav = function (cur) { return nv0.call(this, cur); };
   var af0 = X.m4.after; X.m4.after = function () { var r = af0.apply(this, arguments); try { afterW(); } catch (e) {} return r; };
   var bk0 = X.m4.back; X.m4.back = function () { if (M.sheet || M.nw) return bk0.apply(this, arguments); if (up()) return true; return bk0.apply(this, arguments); };
-  X.m4w = {dock: {layout: dkLayout, sab: sab}, draft: {set: dftSet}, back: up, topbar: topbar, state: SK, setObjMode: function (m) { OBMODE = m; try { localStorage.setItem('doit_ob', m); } catch (e) {} X.render(); }, objFor: objFor};
+  
+  /* ---------- kunci gulir latar belakang saat ada overlay (form Catat, sheet) ---------- */
+  var LK = false;
+  function ovlOpen() {
+    return !!((X.m5c && X.m5c.isOpen && X.m5c.isOpen()) || document.querySelector('#m-ovl .m-ov') || (X.m5t && X.m5t.state && X.m5t.state.sheet) || (X.pilih && X.pilih.isOn && X.pilih.isOn()));
+  }
+  function lock() {
+    var on = ovlOpen(); if (on === LK) return; LK = on; document.documentElement.classList.toggle('w4lock', on);
+    if (X.m5t && X.m5t.ext) X.m5t.ext(on);
+  }
+  function canScroll(el) { for (; el && el !== document.body && el.nodeType === 1; el = el.parentNode || el.host) { var cs = getComputedStyle(el), o = cs.overflowY, ox = cs.overflowX; if (((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) || ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 1)) return true; } return false; }
+  document.addEventListener('touchmove', function (e) { if (!LK || e.touches.length > 1) return; var path = e.composedPath ? e.composedPath() : [e.target]; for (var i = 0; i < path.length; i++) { var el = path[i]; if (el === document.body || el === document) break; if (el.nodeType === 1 && canScroll(el)) return; } if (e.cancelable) e.preventDefault(); }, {passive: false, capture: true});
+  new MutationObserver(function () { lock(); }).observe(document.body, {childList: true, subtree: true});
+  setInterval(lock, 400);
+  X.m4w = {int: {skHTML: skHTML, itemsFor: itemsFor, itemsHome: itemsHome, accItem: accItem, face: face, wById: wById, wsByCat: wsByCat, catInfo: catInfo, peopleList: peopleList, objFor: objFor, chFor: chFor, detail: detail, dkLayout: dkLayout, up: up, sty: sty}, lock: lock, dock: {layout: dkLayout, sab: sab}, draft: {set: dftSet}, back: up, topbar: topbar, state: SK, setObjMode: function (m) { OBMODE = m; try { localStorage.setItem('doit_ob', m); } catch (e) {} X.render(); }, objFor: objFor};
   function afterW() {
     crmClose(); var o = document.getElementById('w4a4'); if (o) o.remove();
     if (S.tab === 'dompet' && M.wal && !S.page && on()) document.body.insertAdjacentHTML('beforeend', a4barHTML());

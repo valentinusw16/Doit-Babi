@@ -68,7 +68,7 @@ var L4 = {id: {
   nw: 'Net Worth', aset: 'Aset', utang: 'Utang', add: 'Dompet / kartu', qin: 'Pendapatan', qout: 'Pengeluaran', qas: 'Portofolio', qdb: 'Utang & Piutang', qmore: 'Lainnya',
   jt: function (n) { return n + ' JT jatuh tempo'; }, bg: function (n) { return n + ' anggaran perlu perhatian'; },
   rec: 'Transaksi terbaru', all: 'Lihat semua', min: 'Masuk bulan ini', mout: 'Keluar bulan ini',
-  tabs: ['Beranda', 'Transaksi', 'Catat', 'Dompet', 'Laporan'],
+  tabs: ['Beranda', 'Transaksi', 'Catat', 'Portofolio', 'Report'],
   wal: 'Dompet', walsub: function (a, b) { return a + ' dompet · ' + b + ' item'; }, srch: 'Cari dompet atau kartu…', srchc: 'Cari…', srchp: 'Cari nama…',
   tot: 'Total saldo', totu: 'Total utang', ncard: function (n) { return n + ' kartu'; }, npl: function (n) { return n + ' orang'; }, hist: 'Riwayat', trf: 'Transfer', edit: 'Edit',
   sec: {lancar: 'Aset Lancar', tl: 'Aset Tidak Lancar', tetap: 'Aset Tetap', liab: 'Liabilitas'},
@@ -85,7 +85,7 @@ var L4 = {id: {
   nw: 'Net Worth', aset: 'Assets', utang: 'Debts', add: 'Wallet / card', qin: 'Income', qout: 'Expenses', qas: 'Portfolio', qdb: 'Debts & Loans', qmore: 'More',
   jt: function (n) { return n + ' recurring due'; }, bg: function (n) { return n + ' budgets need attention'; },
   rec: 'Recent transactions', all: 'See all', min: 'Income this month', mout: 'Spent this month',
-  tabs: ['Home', 'Transactions', 'Log', 'Wallet', 'Reports'],
+  tabs: ['Home', 'Transactions', 'Log', 'Portfolio', 'Report'],
   wal: 'Wallet', walsub: function (a, b) { return a + ' wallets · ' + b + ' items'; }, srch: 'Search wallets or cards…', srchc: 'Search…', srchp: 'Search name…',
   tot: 'Total balance', totu: 'Total debt', ncard: function (n) { return n + ' cards'; }, npl: function (n) { return n + ' people'; }, hist: 'History', trf: 'Transfer', edit: 'Edit',
   sec: {lancar: 'Current Assets', tl: 'Non-current Assets', tetap: 'Fixed Assets', liab: 'Liabilities'},
@@ -106,7 +106,7 @@ try { M.hide = localStorage.getItem('doit_hide') === '1'; } catch (e) {}
 var DATA = null;
 /* 'doit.legacy' hanya untuk uji regresi tampilan lama; pengguna tidak punya pengaturan ini */
 var LEGACY = false; try { LEGACY = localStorage.getItem('doit.legacy') === '1'; } catch (e) {}
-function on() { return window.innerWidth < 820 && !LEGACY; }
+function on() { return !LEGACY; }
 function rp(n) { return M.hide ? 'Rp ••••••' : C.fmtRp(n); }
 function nm(n) { return M.hide ? '••••' : C.fmtNum(Math.round(n)); }
 function sn(n) { return M.hide ? '••••' : X.shortRp(n); }
@@ -492,7 +492,7 @@ var CUR = '';
 function barInit() {
   var b = document.getElementById('m-bar'); if (b) return;
   b = document.createElement('nav'); b.id = 'm-bar'; b.className = 'm-bar';
-  var keys = [['beranda', 'home'], ['transaksi', 'rec'], ['catat', 'catat'], ['dompet', 'wal'], ['laporan', 'chart']];
+  var keys = [['beranda', 'home'], ['transaksi', 'rec'], ['catat', 'catat'], ['dompet', 'pie'], ['laporan', 'chart']];
   b.innerHTML = keys.map(function (k) { return '<button class="m-tab" ' + (k[0] === 'catat' ? 'data-m="catat"' : 'data-act="tab" data-v="' + k[0] + '"') + '>' + IC[k[1]] + '<span></span></button>'; }).join('');
   document.body.appendChild(b);
   ['m-ovl2', 'm-ovl'].forEach(function (id) { if (!document.getElementById(id)) { var d = document.createElement('div'); d.id = id; document.body.appendChild(d); } });
@@ -617,7 +617,7 @@ document.addEventListener('click', function (e) {
 
 /* ---- ekspor ---- */
 X.m4 = {on: on, header: header, home: home, dompet: dompet, nav: nav, after: after, back: back, state: M,
-  int: {build: build, data: function () { return DATA; }, setData: function (d) { DATA = d; }, T: T, IC: IC, rp: rp, nm: nm, wname: wname, inCat: inCat, items: items, avp: avp, curUser: curUser, ytdPill: ytdPill, clkRow: clkRow, initial: initial, openSheet: openSheet, closeSheet: closeSheet, barUpdate: barUpdate, CSTY: CSTY, cardIco: cardIco, toggleHide: toggleHide, dayLabel: dayLabel}};
+  int: {build: build, data: function () { return DATA; }, setData: function (d) { DATA = d; }, T: T, IC: IC, rp: rp, nm: nm, wname: wname, inCat: inCat, items: items, avp: avp, curUser: curUser, ytdPill: ytdPill, clkRow: clkRow, initial: initial, openSheet: openSheet, closeSheet: closeSheet, barUpdate: barUpdate, CSTY: CSTY, cardIco: cardIco, toggleHide: toggleHide, dayLabel: dayLabel, recent: recent, tod: tod, sheetHTML: sheetHTML}};
 window.addEventListener('resize', (function () { var was = on(); return function () { var n = on(); if (n !== was) { was = n; if (S.cfg) X.render(); barUpdate(); } }; })());
 
 })();

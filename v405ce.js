@@ -13,3 +13,15 @@ function trDom(root){if(!root)return;
  root.querySelectorAll('[placeholder]').forEach(function(e){var p=e.getAttribute('placeholder');if(EX[p])e.setAttribute('placeholder',EX[p])})}
 X.m5en={tr:trDom,dn:function(k){return X.dn?X.dn(k):k}};
 })();
+
+/* ---- terjemahan layar Transaksi + pengamat otomatis (hanya saat bahasa Inggris) ---- */
+(function(){var X=window.DoIt;if(!X||!X.m5en)return;
+var MON={Januari:'January',Februari:'February',Maret:'March',April:'April',Mei:'May',Juni:'June',Juli:'July',Agustus:'August',September:'September',Oktober:'October',November:'November',Desember:'December'};
+var EXT={'Masuk':'In','Keluar':'Out','Selisih':'Net','Catat sekarang':'Log now','Mulai catat, atau lihat bulan sebelumnya.':'Start logging, or view an earlier month.','Hari ini':'Today','Kemarin':'Yesterday','Cari transaksi…':'Search transactions…','Utang / Piutang':'Debt / Loan','Pengeluaran':'Expense','Pemasukan':'Income','Transfer':'Transfer','Filter':'Filter','Atur ulang':'Reset','Pencatat':'Logged by','Semua':'All','Terapkan':'Apply','Batal':'Cancel','Hapus':'Delete','Ubah':'Edit','Duplikat':'Duplicate','Catatan':'Note','Tanggal':'Date','Jam':'Time','Akun':'Account','Kategori':'Category','Toko':'Store','Lokasi':'Location','Tag':'Tag','Bulan ini':'This month','Pilih':'Select','Belum ada data.':'No data yet.','Tidak ada transaksi.':'No transactions.','Batalkan':'Cancel','Tutup':'Close','Simpan':'Save','Kembali':'Back'};
+function en(){return X.S&&X.S.pref&&X.S.pref.lang==='en'}
+function walk(root){if(!root||!en())return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(function(n){var v=n.nodeValue,t=v.trim();if(!t)return;if(EXT[t]){n.nodeValue=v.replace(t,EXT[t]);return}var m;if(m=/^Belum ada transaksi di (\w+)$/.exec(t))n.nodeValue=v.replace(t,'No transactions in '+(MON[m[1]]||m[1]));else if(m=/^Lihat (\w+)$/.exec(t))n.nodeValue=v.replace(t,'View '+(MON[m[1]]||m[1]));else if(m=/^(\w+) (\d{4})$/.exec(t)){if(MON[m[1]])n.nodeValue=v.replace(t,MON[m[1]]+' '+m[2])}});
+ if(root.querySelectorAll)root.querySelectorAll('[placeholder]').forEach(function(e){var p=e.getAttribute('placeholder');if(EXT[p])e.setAttribute('placeholder',EXT[p])})}
+var q=false,obs=[];function run(){q=false;if(!en())return;walk(document.body);['t5h','m5h'].forEach(function(id){var h=document.getElementById(id);if(h&&h.shadowRoot){walk(h.shadowRoot);if(!h._w4o){h._w4o=1;new MutationObserver(sch).observe(h.shadowRoot,{childList:true,subtree:true,characterData:true})}}})}
+function sch(){if(q)return;q=true;requestAnimationFrame(run)}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(sch,1200);sch();})();

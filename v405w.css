@@ -61,7 +61,7 @@
 .a4 .hcd.st.ob{overflow:visible;margin-top:46px}.a4 .hcd.st.ob .hfc.ob .obv{bottom:auto;top:-50px}
 .a4h{margin:20px 4px 8px}.a4h h2{font-size:15px;font-weight:600;margin:0}
 /* pill: tab Dompet disembunyikan (masuk lewat Beranda) */
-.m-bar .m-tab:nth-child(4){display:none}
+
 /* ruang bawah mengikuti dok */
 #m-scr{padding-bottom:calc(var(--w4dock,124px) + 14px)!important}
 
@@ -80,3 +80,5 @@
 .w4dft .dxb{width:44px;height:44px;margin-right:5px;border-radius:50%;font-size:24px;line-height:1;color:var(--muted);background:none;border:0}
 .w4dft.cf{padding:0 8px 0 20px;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}.w4dft.cf span{flex:1}
 .w4dft.cf button{height:36px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:600;color:var(--ink);background:var(--soft);border:0;font-family:inherit}.w4dft.cf button[data-w4d=yes]{background:var(--out);color:#fff}
+
+html.w4lock,html.w4lock body{overflow:hidden!important;overscroll-behavior:none}

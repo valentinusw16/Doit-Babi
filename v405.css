@@ -157,3 +157,20 @@
 #m5c #m5cg .row .dt svg{width:19px;height:19px}
 #m5c .xcf{display:grid;gap:8px;padding:2px 2px 6px}#m5c .xcf .btn{padding:13px;width:100%}
 #m5c .m5ci svg{color:#fff;stroke:#fff;fill:none}
+/* ---- v4.2.0: saran akun + kalender ---- */
+#m5c #m5p .lst .sech{margin-top:4px}#m5c #m5p .lst .sech:first-child{margin-top:0}
+#m5c #m5p .why{color:var(--tc,var(--accent));font-weight:600}
+#m5c .qcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 10px}#m5c .qcs::-webkit-scrollbar{display:none}
+#m5c .qc{flex:none;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);font:inherit;font-size:12.5px;font-weight:600;color:var(--ink)}
+#m5c .qc.g{color:var(--muted)}
+#m5c .cal{background:var(--card,#fff);border:1px solid var(--line);border-radius:20px;padding:10px 10px 12px}
+#m5c .cal .ch{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px}#m5c .cal .ch b{font-size:15px}
+#m5c .cal .cn{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;padding:0}#m5c .cal .cn:disabled{opacity:.3}
+#m5c .cal .cw,#m5c .cal .cg2{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#m5c .cal .cw span{font-size:10.5px;font-weight:600;color:var(--muted);padding:4px 0}
+#m5c .cal .cw .sun,#m5c .cal .cd.sun{color:var(--out)}
+#m5c .cal .cd{position:relative;height:42px;width:42px;margin:1px auto;border:0;background:none;font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);border-radius:50%}
+#m5c .cal .cd i{position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--tc,var(--accent));opacity:.7}
+#m5c .cal .cd.tdy{box-shadow:inset 0 0 0 1.5px var(--tc,var(--accent));font-weight:700}
+#m5c .cal .cd.sel{background:var(--tc,var(--accent));color:#fff;font-weight:700}#m5c .cal .cd.sel i{background:#fff}
+#m5c .cal .cd.off{opacity:.25}#m5c .cal .cd:active{transform:scale(.9)}
