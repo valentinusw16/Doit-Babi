@@ -137,3 +137,23 @@
 #m5c .m5ci svg,#m5c .m5ci img{width:18px;height:18px;border-radius:0}
 #m5c .m5ci .ico{background:none!important;width:auto;height:auto;color:#fff;display:grid}
 #m5c .cgrid .row .dt{width:38px;height:38px}
+
+/* ---- Rev 13 ---- */
+#m5c .form{height:min(792px,100%)}
+#m5c .gh{position:absolute;top:6px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;z-index:2}
+#m5c .gh i{width:40px;height:4px;border-radius:3px;background:var(--line);display:block}
+#m5c .gh small{font-size:10px;color:var(--muted);animation:m5ghh 4.2s forwards}
+@keyframes m5ghh{0%,70%{opacity:1}100%{opacity:0}}
+#m5c .fh,#m5c .gh,#m5c .amt{touch-action:none}
+#m5c .kp .sv.nx{flex-direction:column;gap:1px;line-height:1.1}
+#m5c .kp .sv.nx .lj{display:flex;gap:6px;align-items:center}
+#m5c .kp .sv.nx .lj svg{width:18px;height:18px}
+#m5c .kp .sv.nx small{font-size:10.5px;font-weight:500;opacity:.9}
+#m5c .tk.nxt{box-shadow:0 0 0 2px var(--tc);animation:m5nxp 1.6s ease-in-out infinite}
+@keyframes m5nxp{0%,100%{box-shadow:0 0 0 2px var(--tc)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--tc) 28%,transparent)}}
+#m5c .sech{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:8px 4px 2px}
+#m5c #m5cg{max-height:330px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#m5c #m5cg .row{flex-direction:row;text-align:left;padding:10px 12px;gap:11px}
+#m5c #m5cg .row .dt svg{width:19px;height:19px}
+#m5c .xcf{display:grid;gap:8px;padding:2px 2px 6px}#m5c .xcf .btn{padding:13px;width:100%}
+#m5c .m5ci svg{color:#fff;stroke:#fff;fill:none}

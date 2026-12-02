@@ -10,7 +10,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
   function $(s, r) { return (r || SH || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || SH || document).querySelectorAll(s)); }
   var P = function (d, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
-  var I = {x: P('<path d="M6 6l12 12M18 6L6 18"/>'), dn: P('<path d="M6 9l6 6 6-6"/>', 2.2), bk: P('<path d="M20 5H9l-6 7 6 7h11z"/><path d="M13 9.5l4 5M17 9.5l-4 5"/>', 1.9), ok: P('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6)};
+  var I = {nxt: P('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.4), x: P('<path d="M6 6l12 12M18 6L6 18"/>'), dn: P('<path d="M6 9l6 6 6-6"/>', 2.2), bk: P('<path d="M20 5H9l-6 7 6 7h11z"/><path d="M13 9.5l4 5M17 9.5l-4 5"/>', 1.9), ok: P('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6)};
   var JEN = {out: 'Expense', 'in': 'Income', trf: 'Transfer', debt: 'Utang/Piutang'};
   var TYPES = {out: {n: 'Pengeluaran', c: 'var(--out)'}, 'in': {n: 'Pendapatan', c: 'var(--in)'}, trf: {n: 'Transfer', c: 'var(--trf)'}, debt: {n: 'Utang / Piutang', c: 'var(--warn)'}};
   var ARAH = {lend: 'meminjamkan', borrow: 'meminjam', recv: 'menerima pelunasan', pay: 'membayar utang'};
@@ -84,6 +84,51 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     if (!Q.expr) { Q.expr = String(r.jumlah); Q.fill = 1; } Q.auto = r;
   }
 
+
+  /* ---------- bahasa, urutan isian, draf (Rev 13) ---------- */
+  function en() { return S.pref && S.pref.lang === 'en'; }
+  function Lx(a, b) { return en() ? b : a; }
+  function tr(root) { if (en() && X.m5en) X.m5en.tr(root); }
+  var FORD = {out: ['cat', 'barang', 'toko', 'acc'], 'in': ['toko', 'cat', 'acc'], trf: ['acc', 'acc2'], debt: ['pihak', 'ref', 'acc']};
+  function rawFilled(k) {
+    if (k === 'acc') return !!Q.ac || Q.acc !== Q.acc0; if (k === 'acc2') return !!Q.ac2 || Q.acc2 !== Q.acc20;
+    if (k === 'ref') return !(Q.t === 'debt' && (Q.arah === 'recv' || Q.arah === 'pay')) || !!Q.ref;
+    if (k === 'pihak') return !!Q.pihak; return !!Q[k];
+  }
+  function nextField() { if (!amt()) return 'amt'; var sk = Q.skip || {}; return (FORD[Q.t] || []).filter(function (k) { return !rawFilled(k) && !sk[k]; })[0] || null; }
+  function fname(k) {
+    var t = Q.t;
+    if (k === 'cat') return t === 'in' ? Lx('Sumber', 'Source') : Lx('Kategori', 'Category');
+    if (k === 'barang') return Lx('Nama barang', 'Item name');
+    if (k === 'toko') return t === 'in' ? Lx('Pihak / toko', 'Party / store') : Lx('Toko', 'Store');
+    if (k === 'acc') return t === 'trf' ? Lx('Akun asal', 'From account') : Lx('Akun', 'Account');
+    if (k === 'acc2') return Lx('Akun tujuan', 'To account');
+    if (k === 'pihak') return Lx('Pihak', 'Party');
+    if (k === 'ref') return Q.arah === 'recv' ? Lx('Piutang', 'Receivable') : Lx('Utang', 'Debt'); return '';
+  }
+  var DK = 'doit_draft';
+  function hasContent() { return !!(Q && (Q.expr || Q.barang || Q.toko || Q.cat || Q.note || Q.pihak || Q.tags.length)); }
+  function dsum() {
+    var v = amt(); return {c: Q.t, n: rp(v), s: Q.t === 'trf' ? (Q.acc || '') + ' → ' + (Q.acc2 || '') : Q.t === 'debt' ? (Q.pihak || '') : [Q.cat ? catName(Q.cat) : '', Q.barang].filter(Boolean).join(' · ')};
+  }
+  var DRAFT = null;
+  function dLoad() { try { var j = JSON.parse(localStorage.getItem(DK) || 'null'); if (j && j.q) { j.q.dt = new Date(j.q.dt); if (j.q.due) j.q.due = new Date(j.q.due); return j; } } catch (e) {} return null; }
+  function dSave() { try { if (DRAFT) localStorage.setItem(DK, JSON.stringify(DRAFT)); else localStorage.removeItem(DK); } catch (e) {} }
+  function dShow() { if (X.m4w && X.m4w.draft) X.m4w.draft.set(DRAFT ? DRAFT.s : null); }
+  function mini() {
+    var q = Object.assign({}, Q, {open: null, field: null, _days: null, prev: null, auto: null, viaNext: null, _tn: null});
+    DRAFT = {q: q, s: dsum()}; dSave(); closeForm(); dShow();
+  }
+  function dClear() { DRAFT = null; dSave(); dShow(); }
+  function resume() { if (!DRAFT) return; ensure(); Q = DRAFT.q; Q.open = null; Q.field = null; Q.skip = Q.skip || {}; DRAFT = null; dSave(); dShow(); $('#m5c').classList.add('on'); SH.host.style.pointerEvents = 'auto'; var b = $('#m-bar'); if (b) b.classList.add('away'); render(); if (SH._fit) SH._fit(); }
+  function xConfirm() {
+    Q.open = 'xc'; var p = $('#m5p');
+    p.innerHTML = '<div class="gr"></div><h4>' + Lx('Simpan isian ini?', 'Keep what you entered?') + ' <small>' + Lx('belum disimpan', 'not saved yet') + '</small></h4><div class="xcf"><button class="btn" data-a="dmini">' + Lx('Simpan sebagai draf', 'Save as draft') + '</button><button class="btn g" data-a="ddiscard">' + Lx('Buang', 'Discard') + '</button><button class="btn g" data-a="dkeep">' + Lx('Lanjut mengisi', 'Keep editing') + '</button></div>';
+    p.classList.add('on'); tr(p);
+  }
+  function shake() { var b = $('#m5f .kp .sv'); if (!b) return; b.classList.remove('err'); void b.offsetWidth; b.classList.add('err'); }
+  var GH = 0;
+
   /* ---------- kalimat ---------- */
   function tk(k, v, ph, cls) { return '<button class="tk ' + (v ? '' : 'ph') + ' ' + (cls || '') + '" data-a="pick" data-v="' + k + '">' + esc(v || ph) + '</button>'; }
   function sentence(v) {
@@ -99,7 +144,24 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     if (Q.arah === 'recv') return 'Aku ' + ar + ' ' + amtT + ' dari ' + tk('pihak', Q.pihak, 'pihak') + ', masuk ke ' + tk('acc', accName(Q.acc), 'akun') + ', untuk piutang ' + ref + ' ' + wk + tail;
     return 'Aku ' + ar + ' ' + amtT + ' kepada ' + tk('pihak', Q.pihak, 'pihak') + ', dari ' + tk('acc', accName(Q.acc), 'akun') + ', untuk utang ' + ref + ' ' + wk + tail;
   }
-  function render() {
+
+  var sentence0 = sentence;
+  sentence = function (v) {
+    if (!en()) return sentence0(v);
+    var t = Q.t, amtT = '<button class="tk amt" data-a="kp">' + esc(rp(v)) + '</button>', tg = tk('tag', Q.tags.map(function (x) { return '#' + x; }).join(' '), 'tag'), nt = tk('note', Q.note, 'note'),
+      wk = 'on ' + tk('tgl', dOnly(Q.dt), 'date') + ' at ' + tk('jam', t12(Q.dt), 'time'), tail = ', with note ' + nt + ' and tag ' + tg + '.';
+    if (t === 'out') return 'I spent ' + amtT + ' on ' + tk('barang', Q.barang, 'item name') + ' at ' + tk('toko', Q.toko, 'store') + ', ' + tk('lokasi', Q.lokasi, 'location') + ', category ' + tk('cat', catName(Q.cat), 'category') + ', paid from ' + tk('acc', accName(Q.acc), 'account') + ' ' + wk + tail;
+    if (t === 'in') return 'I received ' + amtT + ' from ' + tk('toko', Q.toko, 'party / store') + ' as ' + tk('cat', catName(Q.cat), 'source') + ', into ' + tk('acc', accName(Q.acc), 'account') + ' ' + wk + tail;
+    if (t === 'trf') return 'I transferred ' + amtT + ' from ' + tk('acc', accName(Q.acc), 'from account') + ' <button class="swp" data-a="swap" aria-label="Swap">⇄</button> to ' + tk('acc2', accName(Q.acc2), 'to account') + ', admin fee ' + tk('fee', Q.fee ? rp(Q.fee) : '', 'optional') + ' ' + wk + tail;
+    var AE = {lend: 'lent', borrow: 'borrowed', recv: 'received repayment of', pay: 'repaid'}, ar = tk('arah', AE[Q.arah], 'type'), o = refO(), ref = tk('ref', o ? C.fmtTgl(o.tanggal) + ' · remaining ' + rp(o.sisa) : '', Q.arah === 'recv' ? 'pick a receivable' : 'pick a debt'), pi = tk('pihak', Q.pihak, 'party'), due = ', due ' + tk('due', Q.due ? dOnly(Q.due) : '', 'optional');
+    if (Q.arah === 'lend') return 'I ' + ar + ' ' + amtT + ' to ' + pi + ' from ' + tk('acc', accName(Q.acc), 'account') + ' ' + wk + due + tail;
+    if (Q.arah === 'borrow') return 'I ' + ar + ' ' + amtT + ' from ' + pi + ', into ' + tk('acc', accName(Q.acc), 'account') + ' ' + wk + due + tail;
+    if (Q.arah === 'recv') return 'I ' + ar + ' ' + amtT + ' from ' + pi + ', into ' + tk('acc', accName(Q.acc), 'account') + ', for receivable ' + ref + ' ' + wk + tail;
+    return 'I ' + ar + ' ' + amtT + ' to ' + pi + ', from ' + tk('acc', accName(Q.acc), 'account') + ', for debt ' + ref + ' ' + wk + tail;
+  };
+
+  function render() { render0(); postRender(); }
+  function render0() {
     var t = Q.t, root = $('#m5c'), f = $('#m5f'), v = amt(); root.dataset.t = t;
     var o = refO(), hint = (t === 'debt' && o && (Q.arah === 'recv' || Q.arah === 'pay')) ? '<div class="sum ' + (v > o.sisa ? 'bad' : 'auto') + '">' + (v > o.sisa ? 'Melebihi sisa ' + rp(o.sisa) : (v && v === o.sisa ? 'Lunas ✓' : (v ? 'Sisa setelah ini ' + rp(o.sisa - v) : 'Sisa saat ini ' + rp(o.sisa)))) + ' · <u data-a="full">' + (Q.arah === 'recv' ? 'terima' : 'bayar') + ' penuh</u></div>' : '';
     var qs = ''; if (!Q.expr && !Q.barang && !Q.toko && (t === 'out' || t === 'in')) { var tn = topNow(); if (tn.length) qs = '<div class="qs"><span class="lab">Biasanya<br>jam ini</span>' + tn.map(function (r, i) { return '<button class="qb" data-a="quick" data-v="' + i + '"><b>' + esc(r.barang || r.toko) + '</b><em>' + esc(r.toko && r.barang ? r.toko + ' · ' : '') + '±' + esc(rp(r.jumlah).replace('Rp ', 'Rp')) + '</em></button>'; }).join('') + '</div>'; Q._tn = tn; }
@@ -111,6 +173,19 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
       '<div class="sent" id="m5s">' + sentence(v) + '</div><div class="sp"></div>' +
       '<div class="adv"><button class="fxk ' + (Q.adv ? 'on' : '') + '" data-a="adv" aria-label="Kalkulator lanjutan">ƒ</button>' + (Q.adv ? ['(', ')', '×', '÷', ','].map(function (k) { return '<button data-a="adv2" data-v="' + k + '">' + k + '</button>'; }).join('') : '<span class="advh">Lanjutan: ( ) × ÷ ,</span>') + '</div>' +
       '<div class="kp">' + keys.map(function (k) { return k === 'bk' ? '<button class="bk" data-a="key" data-v="bk" aria-label="Hapus">' + I.bk + '</button>' : (k === '+' || k === '-') ? '<button class="op" data-a="op" data-v="' + k + '">' + (k === '+' ? '+' : '−') + '</button>' : '<button data-a="key" data-v="' + k + '">' + k + '</button>'; }).join('') + '<button class="sv" data-a="save">' + I.ok + 'Simpan</button></div>';
+  }
+
+
+  function postRender() {
+    var f = $('#m5f'); if (!f) return;
+    if (!f.querySelector('.gh')) { GH++; f.insertAdjacentHTML('afterbegin', '<div class="gh"><i></i>' + (GH <= 2 ? '<small>' + Lx('Geser ke bawah untuk menutup sementara', 'Swipe down to minimize') + '</small>' : '') + '</div>'); }
+    var sv = $('.kp .sv', f);
+    if (sv) {
+      var nx = nextField(); sv.dataset.a = nx ? 'next' : 'save'; sv.classList.toggle('nx', !!nx);
+      sv.innerHTML = nx ? '<span class="lj">' + Lx('Lanjut', 'Next') + I.nxt + '</span>' + (nx === 'amt' ? '' : '<small>' + fname(nx) + '</small>') : I.ok + Lx('Simpan', 'Save');
+      $$('#m5s .tk', f).forEach(function (e) { e.classList.toggle('nxt', !!nx && nx !== 'amt' && e.dataset.v === nx); });
+    }
+    tr(f);
   }
 
   /* ---------- roda tanggal / jam ---------- */
@@ -136,7 +211,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
       var cur = kind === 'acc' ? Q.acc : Q.acc2;
       h += '<h4>' + (kind === 'acc' ? (t === 'trf' ? 'Dari akun' : 'Pilih akun') : 'Ke akun') + ' <small>saldo ditampilkan</small></h4><div class="lst">' + accs().map(function (a) { return row(a.id === cur ? 'cur' : '', esc(a.n.charAt(0)), a.c, esc(a.n), esc(a.s), a.b == null ? '' : esc(rp(a.b)), 'data-a="setacc" data-k="' + kind + '" data-v="' + esc(a.id) + '"'); }).join('') + '</div>';
     } else if (kind === 'cat') {
-      h += '<h4>' + (t === 'in' ? 'Sumber pendapatan' : 'Kategori') + ' <small>diurut dari yang paling sering</small></h4><div class="inrow" style="margin-bottom:8px"><input class="inp" id="m5cq" autocomplete="off" placeholder="Cari kategori…"></div><div class="lst"><div class="cgrid" id="m5cg">' + catGrid('') + '</div></div>';
+      h += '<h4>' + (t === 'in' ? Lx('Sumber pendapatan', 'Income source') : Lx('Kategori', 'Category')) + ' <small>' + Lx('ketuk untuk memilih', 'tap to choose') + '</small></h4><div class="inrow" style="margin-bottom:8px"><input class="inp" id="m5cq" autocomplete="off" placeholder="' + Lx('Cari kategori…', 'Search categories…') + '"></div><div class="lst" id="m5cg">' + catGrid('') + '</div>';
     } else if (kind === 'tgl') {
       var days = dateDays(60, 7), sd = new Date(Q.dt); sd.setHours(0, 0, 0, 0); var di = days.findIndex(function (d) { return d.getTime() === sd.getTime(); }); if (di < 0) di = 60;
       var tdy = new Date().toDateString(), yd = new Date(Date.now() - 864e5).toDateString();
@@ -169,15 +244,20 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     }
     p.innerHTML = h; p.classList.add('on');
     if (Q.field) { var i = $('#m5in'); setTimeout(function () { i.focus(); i.select(); }, 320); i.oninput = sug; sug(); i.onkeydown = function (e) { if (e.key === 'Enter') { var r = $('#m5sg .row'); if (r) r.click(); else fieldDone(); } }; }
-    if (kind === 'cat') { var cq = $('#m5cq'); cq.oninput = function () { $('#m5cg').innerHTML = catGrid(cq.value); }; }
+    if (kind === 'cat') { var cq = $('#m5cq'); cq.oninput = function () { $('#m5cg').innerHTML = catGrid(cq.value); tr($('#m5cg')); }; }
+    tr(p);
     if ($('.wcol', p)) setTimeout(wInit, 30);
   }
   function catGrid(q) {
     q = q.toLowerCase().trim();
-    return cats().filter(function (k) { return !q || (dn(k.SubKategori) + ' ' + dn(k.Kategori)).toLowerCase().indexOf(q) >= 0; }).map(function (k) {
-      var ic = X.catIcon ? X.catIcon(k.Kategori, k.SubKategori, k.KodeAkun) : '';
-      return '<button class="row ' + (k.KodeAkun === Q.cat ? 'cur' : '') + '" data-a="setcat" data-v="' + esc(k.KodeAkun) + '"><span class="dt m5ci" style="background:' + colOf(k.Kategori) + '">' + ic + '</span><span class="tx"><b>' + esc(dn(k.SubKategori)) + '</b></span></button>';
-    }).join('') || '<div class="ins" style="grid-column:1/4">Tidak ada kategori yang cocok.</div>';
+    var all = cats(), fr = {}; C.recent(S.tx, function (x) { return x.Jenis === JEN[Q.t]; }, 800).forEach(function (x) { fr[x.KodeAkun] = (fr[x.KodeAkun] || 0) + 1; });
+    function row1(k) {
+      var ic = X.catIcon ? X.catIcon(k.Kategori, k.SubKategori, k.KodeAkun) : '', n = fr[k.KodeAkun] || 0, cur = k.KodeAkun === Q.cat;
+      return '<button class="row ' + (cur ? 'cur' : '') + '" data-a="setcat" data-v="' + esc(k.KodeAkun) + '"><span class="dt m5ci" style="background:' + colOf(k.Kategori) + '">' + ic + '</span><span class="tx"><b>' + hl(dn(k.SubKategori), q) + '</b><small>' + (Q.t !== 'in' && k.Kategori !== k.SubKategori ? esc(dn(k.Kategori)) + ' · ' : '') + (n ? n + '× ' + Lx('dicatat', 'recorded') : Lx('belum pernah dipakai', 'not used yet')) + '</small></span>' + (cur ? '<span class="rt">✓</span>' : '') + '</button>';
+    }
+    if (q) { var m = all.filter(function (k) { return (dn(k.SubKategori) + ' ' + dn(k.Kategori)).toLowerCase().indexOf(q) >= 0; }); return m.length ? m.map(row1).join('') : '<div class="ins">' + Lx('Tidak ada kategori yang cocok.', 'No matching category.') + '</div>'; }
+    var top = all.filter(function (k) { return fr[k.KodeAkun]; }).slice(0, 4);
+    return (top.length ? '<div class="sech">' + Lx('Sering dipakai', 'Most used') + '</div>' + top.map(row1).join('') : '') + '<div class="sech">' + Lx('Semua kategori', 'All categories') + '</div>' + all.map(row1).join('');
   }
   function hl(t, q) { if (!q) return esc(t); var i = t.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); }
   function sug() {
@@ -193,8 +273,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     if (q && !L.some(function (m) { return m.k.toLowerCase() === q.toLowerCase(); })) out += '<button class="row" data-a="pickrow" data-k="' + k + '" data-v="' + esc(q) + '"><span class="dt" style="background:var(--tc)">＋</span><span class="tx"><b>Gunakan “' + esc(q) + '”</b><small>Baru, akan dipelajari setelah disimpan</small></span></button>';
     box.innerHTML = out || '<div class="ins">Belum ada riwayat. Ketik untuk mulai.</div>';
   }
-  function fieldDone() { var v = $('#m5in') ? $('#m5in').value.trim() : ''; if (Q.field === 'fee') Q.fee = Math.max(0, Math.round(+String(v).replace(/\D/g, '')) || 0); else if (Q.field) Q[Q.field] = v; closePanel(); }
-  function closePanel() { $('#m5p').classList.remove('on'); Q.open = null; Q.field = null; try { if (SH.activeElement) SH.activeElement.blur(); } catch (e) {} render(); }
+  function fieldDone() { var v = $('#m5in') ? $('#m5in').value.trim() : ''; if (Q.field && !v && Q.skip) Q.skip[Q.field] = 1; if (Q.field === 'fee') Q.fee = Math.max(0, Math.round(+String(v).replace(/\D/g, '')) || 0); else if (Q.field) Q[Q.field] = v; closePanel(); }
+  function closePanel() { var vk = Q && Q.viaNext; if (Q) Q.viaNext = null; if (vk && Q.open && Q.skip && !rawFilled(vk) && Q.open !== 'xc') Q.skip[vk] = 1; $('#m5p').classList.remove('on'); Q.open = null; Q.field = null; try { if (SH.activeElement) SH.activeElement.blur(); } catch (e) {} render(); }
 
   /* ---------- buka / tutup / simpan ---------- */
   function ensure() {
@@ -209,6 +289,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
   function isOpen() { var c = $('#m5c'); return !!(c && c.classList.contains('on')); }
   function open(init) {
     init = init || {}; ensure();
+    if (DRAFT && !init.keepDraft) {
+      var t0 = {Expense: 'out', Income: 'in', Transfer: 'trf', 'Utang/Piutang': 'debt'}[init.jenis] || 'out', pend = Object.assign({}, init, {keepDraft: 1});
+      fresh(t0, init); var pq = Q; pq.open = 'dq'; Q = pq; $('#m5c').classList.add('on'); SH.host.style.pointerEvents = 'auto'; var bb = $('#m-bar'); if (bb) bb.classList.add('away'); render();
+      var p0 = $('#m5p'); p0.innerHTML = '<div class="gr"></div><h4>' + Lx('Ada draf tersimpan', 'You have a saved draft') + ' <small>' + esc(DRAFT.s.n + (DRAFT.s.s ? ' · ' + DRAFT.s.s : '')) + '</small></h4><div class="xcf"><button class="btn" data-a="dresume">' + Lx('Lanjutkan draf', 'Continue draft') + '</button><button class="btn g" data-a="dnew">' + Lx('Mulai yang baru', 'Start new') + '</button></div>';
+      Q.pending = pq; p0.classList.add('on'); tr(p0); if (SH._fit) SH._fit(); return;
+    }
     var t = {Expense: 'out', Income: 'in', Transfer: 'trf', 'Utang/Piutang': 'debt'}[init.jenis] || 'out';
     fresh(t, init); $('#m5c').classList.add('on'); SH.host.style.pointerEvents = 'auto'; SH.host.style.setProperty('--trf', document.documentElement.getAttribute('data-dark') === '1' ? '#8db8ff' : '#2a62b0'); try { X.pushSentinelOnce && X.pushSentinelOnce(); } catch (e) {}
     var b = $('#m-bar'); if (b) b.classList.add('away'); render();
@@ -217,12 +303,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
   function fresh(t, init) {
     var now = parseW(C.nowLocal());
     Q = {t: t, expr: init.jumlah > 0 ? String(init.jumlah) : '', fill: init.jumlah > 0 ? 1 : 0, adv: false, acc: '', acc2: '', cat: init.kodeAkun || '', dt: now, dtSet: false, barang: init.barang || '', toko: init.toko || '', lokasi: init.lokasi || '', note: init.catatan || '',
-      tags: init.tag ? String(init.tag).split(/[\s,]+/).map(function (x) { return x.replace(/^#/, ''); }).filter(Boolean) : [], pihak: init.pihak || '', arah: 'lend', ref: init.referensi || null, due: null, fee: 0, open: null, field: null, auto: null, prev: null};
+      tags: init.tag ? String(init.tag).split(/[\s,]+/).map(function (x) { return x.replace(/^#/, ''); }).filter(Boolean) : [], pihak: init.pihak || '', arah: 'lend', ref: init.referensi || null, due: null, fee: 0, open: null, field: null, auto: null, prev: null, skip: {}, ac: 0, ac2: 0, viaNext: null};
+    Q.acc0 = ''; Q.acc20 = '';
     var sj = init.subJenis; if (t === 'debt') Q.arah = sj === 'Pinjam' ? 'borrow' : sj === 'Terima pelunasan' ? 'recv' : sj === 'Bayar utang' ? 'pay' : 'lend';
     Q.acc = init.dompet || X.defaultWallet(JEN[t]) || '';
     if (t === 'trf') {
       Q.acc2 = init.dompetTujuan || ''; if (!Q.acc2) { var tj = C.freq(C.recent(S.tx, function (x) { return x.Jenis === 'Transfer' && x.Dompet === Q.acc && x.DompetTujuan; }, 100).map(function (x) { return x.DompetTujuan; }), 1)[0]; if (tj && S.M.dompet[tj] && S.M.dompet[tj].Aktif) Q.acc2 = tj; }
     }
+    Q.acc0 = Q.acc; Q.acc20 = Q.acc2;
   }
   function closeForm() { var c = $('#m5c'); if (!c) return; SH.host.style.pointerEvents = 'none'; c.classList.remove('on'); $('#m5p').classList.remove('on'); c.style.top = ''; c.style.height = ''; c.style.bottom = ''; Q && (Q.open = null); var b = $('#m-bar'); if (b && X.m4 && X.m4.state && !X.m4.state.sheet) b.classList.remove('away'); }
   function toast(h, ms) { var t = $('#m5t'); if (!t) return; t.innerHTML = h; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); UNDO = null; }, ms || 5200); }
@@ -248,7 +336,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
       ins = esc(catName(x.KodeAkun)) + ' bulan ini ' + esc(rp(cur)) + (avg > 0 ? ' · ' + Math.abs(Math.round((cur / avg - 1) * 100)) + '% ' + (cur >= avg ? 'di atas' : 'di bawah') + ' rata-rata 2 bulan' : ''); }
     if (x.Jenis === 'Utang/Piutang' && x.Referensi) { var rest = C.sisa(S.tx, x.Referensi); ins = (x.SubJenis === 'Terima pelunasan' ? 'Piutang ' : 'Utang ') + esc(x.Pihak) + (rest > 0 ? ': sisa ' + esc(rp(rest)) : ' lunas ✓'); }
     var nm = x.Jenis === 'Transfer' ? esc(x.Dompet + ' → ' + x.DompetTujuan) : x.Jenis === 'Utang/Piutang' ? esc(x.Pihak) : esc(x.Barang || catName(x.KodeAkun) || TYPES[Q.t].n), lbl = Q.t === 'debt' ? ARAH[Q.arah].charAt(0).toUpperCase() + ARAH[Q.arah].slice(1) : TYPES[Q.t].n;
-    var id = x.ID, wasEmpty = false; closeForm(); X.touch(); X.render();
+    var id = x.ID, wasEmpty = false; dClear(); closeForm(); X.touch(); X.render();
     UNDO = id; toast('<div><b>' + esc(lbl) + ' · ' + esc(rp(v)) + '</b><small>' + nm + (ins ? '<br>' + ins : '') + '</small></div><button data-a="undo-save">Urungkan</button>');
     X.syncNow(); try { if (X.hooks.afterSave) X.hooks.afterSave(x); } catch (e) {}
   }
@@ -260,8 +348,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     if (tm && tm.classList.contains('on') && a !== 'type' && a !== 'tmenu') tm.classList.remove('on');
     if (!el) { if (Q && Q.open && !e.target.closest('#m5p')) closePanel(); return; }
     var v = el.dataset.v;
-    if (a === 'scrim') { if (Q.open) closePanel(); else closeForm(); return; }
-    if (a === 'close') { if (Q.open) closePanel(); else closeForm(); }
+    if (a === 'next') { var nx = nextField(); if (nx === 'amt') { shake(); return; } Q.viaNext = nx; openPanel(nx); return; }
+    if (a === 'setacc') Q[el.dataset.k === 'acc' ? 'ac' : 'ac2'] = 1;
+    if (a === 'dmini') { closePanel(); mini(); return; }
+    if (a === 'ddiscard') { closePanel(); closeForm(); dClear(); return; }
+    if (a === 'dkeep') { closePanel(); return; }
+    if (a === 'dresume') { closePanel(); resume(); return; }
+    if (a === 'dnew') { dClear(); Q.open = null; $('#m5p').classList.remove('on'); render(); return; }
+    if (a === 'scrim' || a === 'close') { if (Q.open === 'xc' || Q.open === 'dq') { return; } if (Q.open) closePanel(); else if (hasContent()) xConfirm(); else closeForm(); return; }
+    if (a === 'close-never') { if (Q.open) closePanel(); else closeForm(); }
     else if (a === 'tmenu') tm.classList.toggle('on');
     else if (a === 'type') { var keep = Q.expr; fresh(v, {}); Q.expr = keep; render(); }
     else if (a === 'key') { if (Q.fill && v !== 'bk') Q.expr = ''; Q.fill = 0; if (v === 'bk') Q.expr = Q.expr.slice(0, -1); else if (v === '000') { if (/\d$/.test(Q.expr)) Q.expr += '000'; } else Q.expr += v; if (Q.expr.length > 40) Q.expr = Q.expr.slice(0, 40); Q.auto = null; render(); }
@@ -292,7 +387,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     else if (a === 'fdone') fieldDone();
     else if (a === 'quick') { applyRow(Q._tn[+v]); render(); }
     else if (a === 'undo') { if (Q.prev) { Object.assign(Q, Q.prev); Q.auto = null; Q.prev = null; render(); } }
-    else if (a === 'save') save();
+    else if (a === 'save') { save(); }
     else if (a === 'undo-save') { if (UNDO) { X.cancelTx(UNDO); UNDO = null; var t = $('#m5t'); if (t) t.classList.remove('on'); } }
   }
 
@@ -302,5 +397,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405c'] = '4.0.5';
     X.m4.back = function () { if (isOpen()) { if (Q && Q.open) closePanel(); else closeForm(); return true; } return ob ? ob.apply(this, arguments) : false; };
   }
   hookBack(); setTimeout(hookBack, 0);
-  X.m5c = {open: open, close: closeForm, isOpen: isOpen, state: function () { return Q; }};
+  /* geser ke bawah untuk menutup sementara */
+  function swipeInit() {
+    var f = $('#m5f'); if (!f || f._sw) return; f._sw = 1; var y0 = 0, dy = 0, drag = false, t0 = 0, sc = $('.scrim');
+    f.addEventListener('pointerdown', function (e) { if (!e.target.closest('.fh,.amt,.gh') || e.target.closest('button,.tmenu')) return; drag = true; y0 = e.clientY; dy = 0; t0 = performance.now(); f.style.transition = 'none'; });
+    window.addEventListener('pointermove', function (e) { if (!drag) return; dy = Math.max(0, e.clientY - y0); f.style.transform = 'translateY(' + dy + 'px)'; if (sc) sc.style.opacity = String(Math.max(0, 1 - dy / 500)); });
+    function end() { if (!drag) return; drag = false; f.style.transition = ''; if (sc) sc.style.opacity = ''; var v = dy / Math.max(1, performance.now() - t0); f.style.transform = ''; if (dy > 110 || (dy > 50 && v > .5)) { if (hasContent()) mini(); else closeForm(); } }
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  var ens0 = ensure; ensure = function () { var first = !SH; ens0(); if (first) swipeInit(); };
+  DRAFT = dLoad(); setTimeout(dShow, 400); setTimeout(dShow, 1500);
+  X.m5c = {open: open, close: closeForm, isOpen: isOpen, state: function () { return Q; }, resume: resume, discard: dClear, draft: function () { return DRAFT; }};
 })();

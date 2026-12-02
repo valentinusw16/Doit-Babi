@@ -526,6 +526,7 @@ function after() {
 }
 function back() {
   if (M.nw) { nwClose(); return true; } if (M.sheet) { closeSheet(); return true; }
+  if (X.m4w && X.m4w.back()) return true;
   if (on() && S.tab === 'dompet' && !S.page && M.wal) { M.wal = null; M.q = ''; M.di = 0; S.anim = 'back'; X.render(); return true; }
   if (on() && S.tab === 'dompet' && !S.page && M.wk) { M.wk = null; S.anim = 'back'; X.render(); return true; }
   return false;
@@ -606,7 +607,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'photo') closeSheet(function () { X.A['av-open'](); });
   else if (a === 'log') closeSheet(function () { var ini = v === 'Utang/Piutang' ? {jenis: v, subJenis: 'Beri pinjaman'} : {jenis: v}; if (X.m5c) X.m5c.open(ini); else X.openForm(ini); });
   else if (a === 'addgo') closeSheet(function () { if (v === 'w') X.A['w-open'](); else X.A['loan-new']({dataset: {v: v}}); });
-  else if (a === 'person') { var w = DATA.ws.filter(function (x) { return x.id === M.wal; })[0], c = w && w.cards.filter(function (x) { return x.n === v; })[0]; openSheet('person', {nama: v, p: c && c.p || (DATA.D.people.filter(function (p) { return p.nama === v; })[0])}); }
+  else if (a === 'person') { var w = DATA.ws.filter(function (x) { return x.id === (M.wl2 || M.wal); })[0], c = w && w.cards.filter(function (x) { return x.n === v; })[0]; openSheet('person', {nama: v, p: c && c.p || (DATA.D.people.filter(function (p) { return p.nama === v; })[0])}); }
   else if (a === 'phist') closeSheet(function () { X.openPage('debts'); });
   else if (a === 'ppay') { var p = M.sd && M.sd.p, l = p && (p.piutang[0] || p.utang[0]); closeSheet(function () { if (l) X.A['loan-pay']({dataset: {id: l.id}}); else X.toast(T('noloan')); }); }
   else if (a === 'hist') { var c2 = curCard(); if (c2 && c2.kode) X.openPage('asset', c2.kode); }
@@ -615,7 +616,8 @@ document.addEventListener('click', function (e) {
 });
 
 /* ---- ekspor ---- */
-X.m4 = {on: on, header: header, home: home, dompet: dompet, nav: nav, after: after, back: back, state: M};
+X.m4 = {on: on, header: header, home: home, dompet: dompet, nav: nav, after: after, back: back, state: M,
+  int: {build: build, data: function () { return DATA; }, setData: function (d) { DATA = d; }, T: T, IC: IC, rp: rp, nm: nm, wname: wname, inCat: inCat, items: items, avp: avp, curUser: curUser, ytdPill: ytdPill, clkRow: clkRow, initial: initial, openSheet: openSheet, closeSheet: closeSheet, barUpdate: barUpdate, CSTY: CSTY, cardIco: cardIco, toggleHide: toggleHide, dayLabel: dayLabel}};
 window.addEventListener('resize', (function () { var was = on(); return function () { var n = on(); if (n !== was) { was = n; if (S.cfg) X.render(); barUpdate(); } }; })());
 
 })();

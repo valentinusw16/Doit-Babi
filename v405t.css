@@ -12,7 +12,7 @@
 .t5ty{display:flex;gap:8px;padding:0 16px;margin-bottom:10px}
 .t5c{flex:1;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--c,var(--ink));display:grid;place-items:center;cursor:pointer;font-family:inherit}
 .t5c svg{width:20px;height:20px}
-.t5c.on{background:color-mix(in srgb,var(--c,var(--ink)) 16%,var(--card));border-color:var(--c,var(--ink))}
+.t5c.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .t5sm{display:flex;justify-content:space-between;margin:0 16px 8px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .t5sm div{display:flex;flex-direction:column;gap:2px}.t5sm small{font-size:10.5px;color:var(--muted)}.t5sm b{font-size:13px;font-weight:600}
 .t5sm .in,.t5in{color:var(--in)}.t5sm .out,.t5out{color:var(--out)}
@@ -74,5 +74,5 @@
 @keyframes t5sl{from{transform:translateX(36px);opacity:.3}}@keyframes t5sr{from{transform:translateX(-36px);opacity:.3}}
 .t5.t5sl #t5l{animation:t5sl .28s}.t5.t5sr #t5l{animation:t5sr .28s}
 
-@media (max-width:819px){main>.pbtn,main .pbtn{display:none!important}#psbar{bottom:calc(14px + env(safe-area-inset-bottom))!important}}
+@media (max-width:819px){main>.pbtn,main .pbtn{display:none!important}#psbar{left:12px!important;right:12px!important;transform:none!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;justify-content:space-between;padding:8px!important;border-radius:28px!important}#psbar b{padding:0 2px!important;font-size:11px!important}#psbar{gap:4px!important}#psbar button{flex:1 1 auto;height:38px;padding:0 3px!important;border-radius:19px!important;font-size:11px!important;min-width:0;overflow:hidden;text-overflow:clip}#psbar b{flex:none}}
 .t5r .pcb{align-self:center;margin:0 8px 0 0}.t5r.pmode .tm{display:none}.t5r.psel{background:none!important}.t5r.psel .t5tc{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
