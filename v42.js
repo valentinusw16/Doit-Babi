@@ -108,8 +108,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
 
   /* ---------- Beranda ---------- */
   function quick() {
-    var q = [['io', L('Masuk & Keluar', 'Cash flow'), IX.flow], ['dp', L('Utang & Piutang', 'Debts & Loans'), IX.hand], ['more', 'More', IX.grid]];
-    return '<div class="x-qk">' + q.map(function (x) { return (x[0] === 'more' ? '<button class="m-panel x-qm" data-x="more" data-v="more" aria-label="' + x[1] + '" title="' + x[1] + '">' + x[2] + '</button>' : '<button class="m-panel" data-x="go" data-v="' + x[0] + '"><span class="x-qi">' + x[2] + '</span><span>' + x[1] + '</span></button>'); }).join('') + '</div>';
+    var id = S.pref && S.pref.lang !== 'en', sv = function (d) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+    var q = [['go', 'io', id ? 'Masuk dan Keluar' : 'Cash in and out', sv('<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 4v15M12.5 15.5 16 19l3.5-3.5"/>'), 'q-io'],
+      ['go', 'dp', id ? 'Utang dan Piutang' : 'Debts and receivables', sv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4M10.4 7.3c0-.7.7-1 1.6-1s1.6.3 1.6 1"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>'), 'q-dp'],
+      ['more', 'more', 'More', sv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'), 'q-mo'],
+      ['mgo', 'set', id ? 'Pengaturan' : 'Settings', IC.gear, 'q-st']];
+    return '<div class="m-panel x-qk q422">' + q.map(function (x) { return '<button class="' + x[4] + '" data-x="' + x[0] + '" data-v="' + x[1] + '" aria-label="' + x[2] + '" title="' + x[2] + '">' + x[3] + '</button>'; }).join('') + '</div>';
   }
   function lastAdjust() {
     var last = {}, kat = {}; S.M.kategori.forEach(function (k) { if (k.SubKategori === 'Adjust Gain' || k.SubKategori === 'Adjust Loss') kat[k.KodeAkun] = 1; });
@@ -236,7 +240,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   }
   function mgo(v) {
     if (v === 'kat') { close(function () { X.openPage('categories'); }); return; }
-    if (v === 'set') { close(function () { X.openPage('settings'); }); return; }
+    if (v === 'set') { if (M.sheet) close(function () { X.openPage('settings'); }); else X.openPage('settings'); return; }
     go(v);
   }
 
