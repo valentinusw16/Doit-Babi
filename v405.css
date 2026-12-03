@@ -139,7 +139,7 @@
 #m5c .cgrid .row .dt{width:38px;height:38px}
 
 /* ---- Rev 13 ---- */
-#m5c .form{height:min(792px,100%)}
+#m5c .form{height:auto;top:max(46px,calc(100% - 792px));bottom:0}
 #m5c .gh{position:absolute;top:6px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;z-index:2}
 #m5c .gh i{width:40px;height:4px;border-radius:3px;background:var(--line);display:block}
 #m5c .gh small{font-size:10px;color:var(--muted);animation:m5ghh 4.2s forwards}

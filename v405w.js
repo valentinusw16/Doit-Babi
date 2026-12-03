@@ -134,8 +134,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
     if (e.target.closest('[data-m]')) return; var c = e.target.closest && e.target.closest('[data-skc]'); if (!c) return; if (skMoved) { skMoved = false; return; }
     var w = c.closest('[data-sk]'), key = w.dataset.sk, st = SK[key], id = c.dataset.skc, r = st.ord.indexOf(id);
     if (key === 'home') { if (id === 'nw') { st.x = st.x ? 0 : 1; skApply(key, st.x, true); } else skOpen(key, id); return; }
-    if (st.x) { if (r !== 0) st.ord = [id].concat(st.ord.filter(function (i) { return i !== id; })); st.x = 0; skApply(key, 0, true); return; }
-    if (r !== 0) { st.ord = [id].concat(st.ord.filter(function (i) { return i !== id; })); skApply(key, 0, true); return; }
+    if (st.x) { if (r > 0) st.ord = st.ord.slice(r).concat(st.ord.slice(0, r)); st.x = 0; skApply(key, 0, true); skCnt(key); return; }
+    if (r !== 0) return;
     if (c.dataset.kind === 'nw') { st.x = 1; skApply(key, 1, true); return; }
     skOpen(key, id);
   });

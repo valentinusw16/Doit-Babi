@@ -109,7 +109,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   /* ---------- Beranda ---------- */
   function quick() {
     var q = [['io', L('Masuk & Keluar', 'Cash flow'), IX.flow], ['dp', L('Utang & Piutang', 'Debts & Loans'), IX.hand], ['more', 'More', IX.grid]];
-    return '<div class="x-qk">' + q.map(function (x) { return '<button class="m-panel" data-x="' + (x[0] === 'more' ? 'more' : 'go') + '" data-v="' + x[0] + '"><span class="x-qi">' + x[2] + '</span><span>' + x[1] + '</span></button>'; }).join('') + '</div>';
+    return '<div class="x-qk">' + q.map(function (x) { return (x[0] === 'more' ? '<button class="m-panel x-qm" data-x="more" data-v="more" aria-label="' + x[1] + '" title="' + x[1] + '">' + x[2] + '</button>' : '<button class="m-panel" data-x="go" data-v="' + x[0] + '"><span class="x-qi">' + x[2] + '</span><span>' + x[1] + '</span></button>'); }).join('') + '</div>';
   }
   function lastAdjust() {
     var last = {}, kat = {}; S.M.kategori.forEach(function (k) { if (k.SubKategori === 'Adjust Gain' || k.SubKategori === 'Adjust Loss') kat[k.KodeAkun] = 1; });

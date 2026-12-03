@@ -278,3 +278,19 @@ body.m4 #overlay .btn.primary,body.m4 #overlay2 .btn.primary{border-radius:24px}
 .x-sh.cf41 .pv41 .hcd .hfc,.hcd.st .hfc.f41{opacity:1;pointer-events:auto}
 .hcd .hfc.f41 .rb2 .rh{color:inherit}
 .f41 .w4cl{width:30px;height:30px;flex:none;color:rgba(255,255,255,.88)}
+/* v4.2.1 — Transaksi memakai lebar penuh */
+#m-scr>.t5{margin-left:-16px;margin-right:-16px}
+.t5r .tm{width:38px;font-size:11px}
+/* v4.2.1 — kapsul jam + lonceng */
+.x-cap{gap:10px;padding:5px 5px 5px 16px!important;overflow:visible}
+.x-cap .x-vd{width:1.5px;height:30px;border-radius:1px;background:color-mix(in srgb,var(--ink) 22%,transparent);flex:none}
+.x-cap .x-bell{width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink)!important;color:var(--bg)!important;border:0;padding:0;display:grid;place-items:center}
+.x-cap .x-bell svg{width:22px;height:22px;color:inherit!important}
+.x-cap .x-bell .m-bd{position:absolute;top:-1px;right:-1px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:9.5px;font-weight:700;line-height:1;display:grid;place-items:center;border:2px solid var(--card,#fff);box-sizing:border-box}
+/* v4.2.1 — ikon cepat: More hanya ikon */
+.x-qk{grid-template-columns:1fr 1fr auto;align-items:stretch}
+.x-qk button{min-height:52px}
+.x-qk .x-qm{width:52px;height:52px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:var(--ink)!important;color:var(--bg)}
+.x-qk .x-qm svg{width:26px;height:26px}
+.x-qi{width:34px;height:34px}.x-qi svg{width:18px;height:18px}
+.x-qk{margin:12px 0 16px}
