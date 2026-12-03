@@ -76,3 +76,20 @@
 
 @media all{main>.pbtn,main .pbtn{display:none!important}#psbar{left:12px!important;right:12px!important;transform:none!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;justify-content:space-between;padding:8px!important;border-radius:28px!important}#psbar b{padding:0 2px!important;font-size:11px!important}#psbar{gap:4px!important}#psbar button{flex:1 1 auto;height:38px;padding:0 3px!important;border-radius:19px!important;font-size:11px!important;min-width:0;overflow:hidden;text-overflow:clip}#psbar b{flex:none}}
 .t5r .pcb{align-self:center;margin:0 8px 0 0}.t5r.pmode .tm{display:none}.t5r.psel{background:none!important}.t5r.psel .t5tc{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+
+/* rincian transaksi: kotak baca-saja (selaras form Catat v4.2.2) */
+.t5dtl{margin:14px 0 6px}.t5fd{margin:0 0 10px}.t5fd .cx{font-size:12px;font-weight:500;color:var(--muted);margin:0 0 5px 4px}
+.t5bx{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,var(--soft))}
+.t5bx .v{font-size:15px;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.t5bx.hero{padding:16px}.t5bx.hero .v{font-size:26px;font-weight:700;letter-spacing:-.4px}.t5bx.hero.ho .v{color:var(--out)}.t5bx.hero.hi .v{color:var(--in)}
+.t5bx.col{flex-direction:column;align-items:stretch;gap:6px}.t5bx .rw{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}.t5bx .rw span{color:var(--muted)}.t5bx .rw b{font-weight:600;text-align:right}.t5bx .rw.k b,.t5bx .rw.k span{padding-left:14px}
+.t5nt{font-size:12.5px;color:var(--muted);margin:4px 2px 10px}
+.t5lk{border:0;background:none;color:var(--accent);font:600 13px/1 inherit;font-family:inherit;padding:8px 2px;cursor:pointer}
+.t5jr{margin:6px 0 12px}.t5jr summary{font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;padding:6px 2px;list-style:none}.t5jr summary::-webkit-details-marker{display:none}.t5jr summary:before{content:"▸ "}.t5jr[open] summary:before{content:"▾ "}
+.t5jr .t5bx{margin-bottom:8px}
+.t5ac{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 4px;margin-top:6px}
+
+@media (min-width:1000px) and (pointer:fine){
+  #t5s{left:auto;right:24px;bottom:24px;width:460px;max-height:calc(100vh - 48px);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.28);transform:translateY(30px);opacity:0;transition:transform .3s cubic-bezier(.22,.8,.24,1),opacity .2s;pointer-events:none}
+  #t5s.on{transform:none;opacity:1;pointer-events:auto}#t5s .gr{display:none}
+}

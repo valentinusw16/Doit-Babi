@@ -177,3 +177,26 @@
 #m5c[data-dk="1"] .cfb .y{color:#141414}
 #m5c .form{top:46px}
 @media (max-height:640px){#m5c .form{top:12px}}
+
+#m5c .fh .edt{font-size:13px;font-weight:600;color:var(--muted);margin-left:10px;flex:1}
+#m5c .tsw.ed{pointer-events:none}
+
+/* keyboard sendiri (HP) */
+#m5c .osk{display:flex;flex-direction:column;gap:7px;padding:2px 0 4px}
+#m5c .or{display:flex;gap:5px;justify-content:center}
+#m5c .or.m{padding:0 4.5%}
+#m5c .ok{flex:1;min-width:0;height:44px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:500;display:grid;place-items:center;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#m5c .ok:active{background:var(--soft)}
+#m5c .ok.w{flex:1.45;background:color-mix(in srgb,var(--soft) 80%,var(--card));font-size:14px;font-weight:600}
+#m5c .ok.w.on{background:var(--tc);color:#fff;border-color:var(--tc)}
+#m5c .ok.s{flex:4;font-size:13px;color:var(--muted)}
+#m5c .or .nx{flex:2.3;height:44px;border-radius:11px;font-size:14px}
+#m5c .ok svg{width:21px;height:21px}
+/* ===== laptop / monitor: form Catat melayang di kanan bawah (tekan N), rincian jadi panel kanan ===== */
+@media (min-width:1000px) and (pointer:fine){
+  #m5c .scrim{background:rgba(0,0,0,.14)}
+  #m5c .form{left:auto;right:24px;bottom:24px;top:auto;width:480px;height:min(820px,calc(100% - 48px));border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.28);transform:translateY(28px) scale(.97);opacity:0;transition:transform .3s cubic-bezier(.22,.8,.24,1),opacity .2s}
+  #m5c.on .form{transform:none;opacity:1}
+  #m5c .gr{display:none}
+  #m5t{left:auto;right:24px;bottom:24px;width:420px}
+}

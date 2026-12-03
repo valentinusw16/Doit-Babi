@@ -1,7 +1,7 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.3.0';
 /* Do it v4.2.2 - Catat transaksi kotak berurutan (HP). Dasar lama (4.0.5): bentuk kalimat: 4 jenis (Pengeluaran, Pendapatan, Transfer, Utang/Piutang), kalkulator mode lanjutan,
    roda tanggal/jam, saran dari kebiasaan 2 bulan terakhir, pelunasan utang/piutang. Memakai jalur simpan yang sama dengan formulir lama
-   (C.makeTx + antrean sinkron), tanpa perubahan server. Mengedit transaksi tetap memakai formulir lama. */
+   (C.makeTx + antrean sinkron), tanpa perubahan server. Mengubah transaksi (v4.3.0) memakai form yang sama: semua kotak terisi, ketuk untuk mengubah, Simpan = koreksi (batalkan lama + catat baru). */
 (function () {
   'use strict';
   var X = window.DoIt; if (!X || !X.S || !X.C) return;
@@ -244,7 +244,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
 
   /* ---------- draf (satu), bisa dibuka lagi dari bar di atas pill ---------- */
   var DK = 'doit_draft';
-  function hasContent() { return !!(Q && (Q.expr || Q.barang || Q.toko || Q.lokasi || Q.cat || Q.note || Q.pihak || Q.tags.length)); }
+  function hasContent() { return !!(Q && !Q.edit && (Q.expr || Q.barang || Q.toko || Q.lokasi || Q.cat || Q.note || Q.pihak || Q.tags.length)); }
   function dsum() {
     var v = amt(); return {c: Q.t, n: rp(v), s: Q.t === 'trf' ? (Q.acc || '') + ' → ' + (Q.acc2 || '') : Q.t === 'debt' ? (Q.pihak || '') : [Q.cat ? catLabel(Q.cat) : '', Q.barang].filter(Boolean).join(' · ')};
   }
@@ -387,7 +387,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     var root = $('#m5c'), f = $('#m5f'); root.dataset.t = Q.t; root.dataset.dk = document.documentElement.getAttribute('data-dark') === '1' ? '1' : '0';
     if (!f.querySelector('#m5l')) f.innerHTML = '<div class="gr"></div><div class="fh"></div><div class="ls" id="m5l"></div><div class="dk" id="m5d"></div>';
     var tk = tkey();
-    f.querySelector('.fh').innerHTML = '<button class="tsw" data-a="tmenu">' + Ic(TI[tk], 15) + esc(TLb(tk)) + Ic('chev', 14) + '</button><div class="hb"><button class="xb mn" data-a="mini" aria-label="' + Lx('Simpan sebagai draf', 'Save as draft') + '">' + Ic('chev', 18) + '</button><button class="xb" data-a="close" aria-label="' + Lx('Tutup', 'Close') + '">' + Ic('x', 18) + '</button></div>' +
+    f.querySelector('.fh').innerHTML = (Q.edit ? '<span class="tsw ed" style="--tc:' + TCOL[tk] + '">' + Ic(TI[tk], 15) + esc(TLb(tk)) + '</span><span class="edt">' + Lx('Ubah transaksi', 'Edit transaction') + '</span>' : '<button class="tsw" data-a="tmenu">' + Ic(TI[tk], 15) + esc(TLb(tk)) + Ic('chev', 14) + '</button>') + '<div class="hb"><button class="xb mn" data-a="mini" aria-label="' + Lx('Simpan sebagai draf', 'Save as draft') + '">' + Ic('chev', 18) + '</button><button class="xb" data-a="close" aria-label="' + Lx('Tutup', 'Close') + '">' + Ic('x', 18) + '</button></div>' +
       '<div class="tmenu" id="m5tm">' + ['out', 'in', 'trf', 'pi', 'ut'].map(function (k) { return '<button class="' + (k === tk ? 'cur' : '') + '" data-a="type" data-v="' + k + '" style="color:' + TCOL[k] + '">' + Ic(TI[k], 17) + '<span>' + esc(TLb(k)) + '</span></button>'; }).join('') + '</div>';
   }
   function render(keep) { head(); renderList(keep); }
@@ -402,10 +402,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
       if (k === 'amt') {
         h += '<div class="bxx hero" data-a="go" data-v="' + n + '"><div class="v ' + (val ? '' : 'e') + '">' + (hasOp() && act ? '<span class="xp">' + esc(fmtX(Q.expr)) + ' =</span>' : '') + '<small>Rp</small>' + (amt() ? esc(fmtN(amt())) : '0') + '</div>' + ck + '</div>';
       } else if (act && k === 'cat') {
-        h += '<div class="bxx sb">' + Ic('srch', 18) + '<input class="ti" id="m5in" autocomplete="off" enterkeyhint="search" placeholder="' + esc(Q.browse ? Lx('Cari di ', 'Search in ') + (groups().filter(function (g) { return g.key === Q.browse; })[0] || {name: ''}).name : Lx('Ketik untuk cari kategori atau subkategori', 'Type to search category or subcategory')) + '" value="' + esc(Q.qs || '') + '">' + (Q.qs ? '<span class="qx" data-a="qx">×</span>' : '') + '</div>';
+        h += '<div class="bxx sb" data-a="catkb">' + Ic('srch', 18) + '<input class="ti" id="m5in" autocomplete="off"' + (oskOn() ? ' inputmode="none"' : '') + ' enterkeyhint="search" placeholder=""' + esc(Q.browse ? Lx('Cari di ', 'Search in ') + (groups().filter(function (g) { return g.key === Q.browse; })[0] || {name: ''}).name : Lx('Ketik untuk cari kategori atau subkategori', 'Type to search category or subcategory')) + '" value="' + esc(Q.qs || '') + '">' + (Q.qs ? '<span class="qx" data-a="qx">×</span>' : '') + '</div>';
       } else if (act && isTxt(k)) {
         var tv = k === 'tag' ? (Q.tbuf || '') : k === 'fee' ? (Q.fee || '') : (Q[k] || '');
-        h += '<div class="bxx"><input class="ti" id="m5in" autocomplete="off"' + (k === 'fee' ? ' inputmode="numeric"' : '') + ' enterkeyhint="next" placeholder="' + esc(PHD(k)) + '" value="' + esc(tv) + '"></div>';
+        h += '<div class="bxx"><input class="ti" id="m5in" autocomplete="off"' + (oskOn() ? ' inputmode="none"' : k === 'fee' ? ' inputmode="numeric"' : '') + ' enterkeyhint="next" placeholder="' + esc(PHD(k)) + '" value="' + esc(tv) + '"></div>';
       } else {
         var shown = val ? vi(k, val) + '<div class="v">' + esc(val) + '</div>' : '<div class="v e">' + (Q.conf[k] ? Lx('Kosong', 'Empty') : (k === 'arah' ? Lx('Pilih jenis', 'Choose type') : Lx('Pilih', 'Choose'))) + '</div>';
         h += '<div class="bxx" data-a="go" data-v="' + n + '">' + shown + (!Q.conf[k] && AUTO[k] && val ? '<span class="au">' + Lx('otomatis', 'auto') + '</span>' : '') + (done ? ck : act ? '' : Ic('chev', 16).replace('<svg', '<svg class="ch"')) + '</div>';
@@ -437,6 +437,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
   function dock() {
     var d = $('#m5d'), k = FL()[Q.i], last = !remaining();
     var nxt = '<button class="nx" data-a="next">' + (last ? Lx('Simpan', 'Save') : Lx('Lanjut', 'Next')) + (last ? Ic('check', 19) : Ic('arr', 19)) + '</button>';
+    if (oskOn() && (isTxt(k) || (k === 'cat' && Q.catKb))) { d.innerHTML = oskHTML(k, nxt); return; }
     if (k === 'amt') {
       var fx = Q.adv ? '<div class="kp k5" style="margin-bottom:6px">' + ['(', ')', '×', '÷', ','].map(function (x) { return '<button class="o" data-a="adv2" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' : '';
       d.innerHTML = '<div class="fx"><button class="fb ' + (Q.adv ? 'on' : '') + '" data-a="adv" aria-label="' + Lx('Kalkulator', 'Calculator') + '">ƒ</button><span>' + Lx('Kalkulator: ketuk + − × ÷ untuk menghitung', 'Calculator: tap + − × ÷ to calculate') + '</span></div>' + fx +
@@ -445,7 +446,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
       d.innerHTML = '<div class="cp"><button class="ac" data-a="go" data-v="0"><span>' + (amt() ? rp(amt()) : 'Rp 0') + '</span><small>' + Lx('ubah jumlah', 'edit amount') + '</small></button>' + nxt + '</div>';
     }
   }
-  function go(n) { Q.i = n; Q.err = ''; Q.qs = ''; Q.browse = null; renderList(); }
+  function go(n) { Q.i = n; Q.catKb = 0; Q.err = ''; Q.qs = ''; Q.browse = null; renderList(); }
   function next() {
     var f = FL(), k = f[Q.i], inp = $('#m5in');
     if (k === 'amt' && !amt()) { Q.err = Lx('Isi jumlahnya dulu', 'Enter the amount first'); renderList(true); shake(); return; }
@@ -458,6 +459,65 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     if (n < 0) return save();
     Q.i = n; Q.qs = ''; Q.browse = null; renderList();
   }
+
+  /* ---------- keyboard sendiri (HP) ---------- */
+  var OSK = {sh: 0, sym: 0};
+  function oskOn() { var o = null; try { o = localStorage.getItem('doit_osk'); } catch (e) {} if (o === '1') return true; if (o === '0') return false; return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); }
+  function oskCap(k, val) { if (k === 'tag' || k === 'cat' || k === 'fee') return false; if (k === 'note') return !val || /[.!?]\s$/.test(val); return !val || /\s$/.test(val); }
+  function oskHTML(k, nxt) {
+    var inp = $('#m5in'), val = inp ? inp.value : (k === 'tag' ? Q.tbuf : k === 'fee' ? String(Q.fee || '') : Q[k] || ''), sh = !!OSK.sh || oskCap(k, val);
+    var key = function (v, lbl, cls) { return '<button class="ok ' + (cls || '') + '" data-a="osk" data-v="' + esc(v) + '">' + (lbl || esc(v)) + '</button>'; };
+    var row = function (arr) { return '<div class="or">' + arr.join('') + '</div>'; };
+    var bk = key('bk', Ic('bs', 21), 'w'), h;
+    if (k === 'fee') {
+      h = row(['1', '2', '3'].map(function (x) { return key(x); })) + row(['4', '5', '6'].map(function (x) { return key(x); })) + row(['7', '8', '9'].map(function (x) { return key(x); })) + '<div class="or">' + key('000') + key('0') + bk + '</div><div class="or">' + nxt + '</div>';
+    } else if (OSK.sym) {
+      h = row('1234567890'.split('').map(function (x) { return key(x); })) + row('-/:;()&@"#'.split('').map(function (x) { return key(x); })) +
+        '<div class="or">' + key('sy', 'abc', 'w') + '.,?!\''.split('').map(function (x) { return key(x); }).join('') + bk + '</div><div class="or">' + key('sy', 'abc', 'w') + key('sp', Lx('spasi', 'space'), 's') + nxt + '</div>';
+    } else {
+      var L = function (str) { return str.split('').map(function (x) { return key(x, sh ? x.toUpperCase() : x); }).join(''); };
+      h = '<div class="or">' + L('qwertyuiop') + '</div><div class="or m">' + L('asdfghjkl') + '</div><div class="or">' + key('sh', '⇧', 'w' + (sh ? ' on' : '')) + L('zxcvbnm') + bk + '</div>' +
+        '<div class="or">' + key('sy', '?123', 'w') + key('sp', Lx('spasi', 'space'), 's') + key('.', '.', '') + nxt + '</div>';
+    }
+    return '<div class="osk">' + h + '</div>';
+  }
+  function oskPress(v) {
+    var i = $('#m5in'), k = FL()[Q.i]; if (!i) return; var val = i.value, sh = !!OSK.sh || oskCap(k, val);
+    if (v === 'sh') { OSK.sh = OSK.sh ? 0 : 1; dock(); return; }
+    if (v === 'sy') { OSK.sym = OSK.sym ? 0 : 1; dock(); return; }
+    if (v === 'bk') val = val.slice(0, -1);
+    else if (v === 'sp') { if (k === 'fee') return; val += ' '; }
+    else { var ch = (sh && v.length === 1) ? v.toUpperCase() : v; if (k === 'fee' && !/^\d+$/.test(v)) return; val += ch; OSK.sh = 0; }
+    i.value = val; i.dispatchEvent(new Event('input')); dock();
+  }
+  /* ---------- keyboard fisik (laptop/monitor) ---------- */
+  function typingIn(e) { var t = (e.composedPath && e.composedPath()[0]) || e.target; if (!t || !t.tagName) return false; var n = t.tagName; return n === 'INPUT' || n === 'TEXTAREA' || n === 'SELECT' || !!t.isContentEditable; }
+  function kKey(v) { if (Q.fill && v !== 'bk') Q.expr = ''; Q.fill = 0; if (v === 'bk') Q.expr = Q.expr.slice(0, -1); else Q.expr += v; if (Q.expr.length > 40) Q.expr = Q.expr.slice(0, 40); Q.err = ''; renderList(true); }
+  function sheetOpen() { var t = document.getElementById('t5h'); return !!(t && t.shadowRoot && t.shadowRoot.querySelector('#t5s.on')) || !!document.querySelector('#overlay .sheet'); }
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    var typing = typingIn(e), key = e.key;
+    if (!isOpen() || !Q) {
+      if ((key === 'n' || key === 'N') && !typing && !sheetOpen() && S.cfg && S.cfg.user && !document.querySelector('.splash')) { e.preventDefault(); if (DRAFT) resume(); else open({jenis: 'Expense'}); }
+      return;
+    }
+    if (key === 'Escape') { e.preventDefault(); if (Q.ov) ovClose(); else if (Q.browse) { Q.browse = null; Q.qs = ''; renderList(true); } else if (hasContent()) mini(); else closeForm(); return; }
+    if (Q.ov) return;
+    if ((key === 'n' || key === 'N') && !typing) { e.preventDefault(); if (hasContent()) mini(); else closeForm(); return; }
+    var k = FL()[Q.i];
+    if (key === 'Enter' && e.shiftKey) { e.preventDefault(); e.stopPropagation(); if (Q.i > 0) go(Q.i - 1); return; }
+    if (key === 'Enter' && !typing) { e.preventDefault(); if (e.shiftKey) { if (Q.i > 0) go(Q.i - 1); } else next(); return; }
+    if (k === 'amt' && !typing) {
+      if (/^[0-9]$/.test(key)) { e.preventDefault(); kKey(key); return; }
+      if (key === 'Backspace') { e.preventDefault(); kKey('bk'); return; }
+      if (key === '+') { e.preventDefault(); Q.fill = 0; opKey('+'); renderList(true); return; }
+      if (key === '-') { e.preventDefault(); Q.fill = 0; opKey('−'); renderList(true); return; }
+      if (key === '*' || key === 'x' || key === 'X') { e.preventDefault(); Q.fill = 0; opKey('×'); renderList(true); return; }
+      if (key === '/') { e.preventDefault(); Q.fill = 0; opKey('÷'); renderList(true); return; }
+      if (key === ',' || key === '.') { e.preventDefault(); Q.fill = 0; var last = Q.expr.split(/[+−×÷()]/).pop(); if (/\d$/.test(Q.expr) && last.indexOf('.') < 0) Q.expr += '.'; renderList(true); return; }
+      if (key === '(' || key === ')') { e.preventDefault(); Q.fill = 0; Q.adv = true; if (key === '(') Q.expr += /[\d)]$/.test(Q.expr) ? '×(' : '('; else if ((Q.expr.match(/\(/g) || []).length > (Q.expr.match(/\)/g) || []).length && /[\d)]$/.test(Q.expr)) Q.expr += ')'; renderList(true); return; }
+    }
+  }, true);
   function addTag() { var x = (Q.tbuf || '').trim().replace(/^#/, ''); if (x && Q.tags.indexOf(x) < 0) Q.tags.push(x); Q.tbuf = ''; }
   function setPihak(v) {
     Q.pihak = v; var kd = kindOf(Q.arah);
@@ -469,7 +529,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     if (SH) return;
     var host = document.createElement('div'); host.id = 'm5h'; host.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none;font-family:inherit;color:var(--ink)';
     SH = host.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=4.2.2"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=4.3.0"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
     document.body.appendChild(host);
     SH.addEventListener('click', onClick);
     if (window.visualViewport) { var fit = function () { var v = window.visualViewport, c = $('#m5c'); if (!c || !c.classList.contains('on')) return; var lh = document.documentElement.clientHeight || v.height, h = Math.min(v.height, lh - v.offsetTop); c.style.top = v.offsetTop + 'px'; c.style.height = h + 'px'; c.style.bottom = 'auto'; }; window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); SH._fit = fit; }
@@ -481,12 +541,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     SH.host.style.setProperty('--trf', document.documentElement.getAttribute('data-dark') === '1' ? '#8db8ff' : '#2a62b0'); try { X.pushSentinelOnce && X.pushSentinelOnce(); } catch (e) {}
     var b = $('#m-bar'); if (b) b.classList.add('away'); render(); if (SH._fit) SH._fit();
   }
-  function open(init) {
-    init = init || {}; ensure();
+  function open(init, ex) {
+    init = init || {}; ex = ex || {}; ensure();
     var t = {Expense: 'out', Income: 'in', Transfer: 'trf', 'Utang/Piutang': 'debt'}[init.jenis] || 'out';
     fresh(t, init); var f0 = $('#m5f'); if (f0) f0.innerHTML = '';
+    if (ex.edit) {   /* ubah transaksi: semua kotak sudah terisi (tercentang), ketuk kotak mana pun untuk mengubah, lalu Simpan */
+      Q.edit = ex.edit; Q.fill = 1; if (init.waktu) { Q.dt = parseW(init.waktu); Q.dtSet = true; }
+      Q.fee = Math.round(+init.biayaAdmin) || 0; if (init.jatuhTempo) Q.due = parseW(init.jatuhTempo);
+      Q.conf = {}; FL().forEach(function (k) { Q.conf[k] = 1; }); Q.i = 0;
+    }
     showForm();
-    if (DRAFT && !init.keepDraft) {
+    if (DRAFT && !init.keepDraft && !ex.edit) {
       Q.ov = 'dq';
       ovShow('<div class="cfo" id="m5o"><div class="cfb"><h3>' + Lx('Ada draf tersimpan', 'You have a saved draft') + '</h3><p>' + esc(DRAFT.s.n + (DRAFT.s.s ? ' · ' + DRAFT.s.s : '')) + '</p><button class="y" data-a="dresume">' + Lx('Lanjutkan draf', 'Continue draft') + '</button><button class="d" data-a="dnew">' + Lx('Buang draf, mulai baru', 'Discard draft, start new') + '</button></div></div>');
     }
@@ -521,8 +586,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     var x;
     try {
       if ((Q.arah === 'lend' || Q.arah === 'borrow') && Q.t === 'debt') { if (!C.clean(Q.pihak)) throw new Error('Pilih pihak dari daftar atau tambahkan dulu'); F.pihak = X.addPihak(Q.pihak); }
-      x = C.makeTx(F, S.cfg.user, S.M, S.tx, {});
+      x = C.makeTx(F, S.cfg.user, S.M, S.tx, {ignoreId: Q.edit || null});
     } catch (e) { return bad(X.L && X.L.tErr ? X.L.tErr(e.message) : e.message); }
+    if (Q.edit) {
+      var old = S.tx[Q.edit]; if (!old || old.Status !== 'Aktif') return bad('Transaksi yang dikoreksi sudah dibatalkan');
+      old.Status = 'Dibatalkan'; old._pendingBatal = true; var oldKid = S.tx[old.ID + '-F']; if (oldKid && oldKid.Status === 'Aktif') { oldKid.Status = 'Dibatalkan'; oldKid._pendingBatal = true; }
+      x._pending = true; S.tx[x.ID] = x; X.enqueue({action: 'koreksi', body: {id: Q.edit, tx: C.toPayload(F)}});
+      var kid0 = C.feeTx(x, S.M); if (kid0) { kid0._pending = true; S.tx[kid0.ID] = kid0; }
+      closeForm(); X.touch(); X.render(); toast('<div>' + Lx('Perubahan disimpan', 'Changes saved') + '</div>', 2400); X.syncNow(); return;
+    }
     x._pending = true; S.tx[x.ID] = x; X.enqueue({action: 'tambah', body: {tx: C.toPayload(F)}});
     var kid = C.feeTx(x, S.M); if (kid) { kid._pending = true; S.tx[kid.ID] = kid; }
     if (x.Dompet) { S.prefs.lastDompet = S.prefs.lastDompet || {}; S.prefs.lastDompet[x.Jenis] = x.Dompet; }
@@ -553,8 +625,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     if (Q.ov) return;
     if (a === 'scrim' || a === 'mini') { mini(); return; }
     if (a === 'close') { if (hasContent()) xConfirm(); else closeForm(); return; }
-    if (a === 'tmenu') { tm.classList.toggle('on'); return; }
+    if (a === 'tmenu') { if (!Q.edit) tm.classList.toggle('on'); return; }
     if (a === 'type') { var keep = Q.expr; if (v === 'pi' || v === 'ut') fresh('debt', {side: v, subJenis: v === 'ut' ? 'Pinjam' : 'Beri pinjaman'}); else fresh(v, {}); Q.expr = keep; render(); return; }
+    if (a === 'osk') { oskPress(v); return; }
+    if (a === 'catkb') { if (oskOn() && !Q.catKb) { Q.catKb = 1; dock(); } return; }
     if (a === 'next') { next(); return; }
     if (a === 'go') { if (+v !== Q.i) go(+v); return; }
     if (a === 'key') { if (Q.fill && v !== 'bk') Q.expr = ''; Q.fill = 0; if (v === 'bk') Q.expr = Q.expr.slice(0, -1); else if (v === '000') { if (/\d$/.test(Q.expr)) Q.expr += '000'; } else Q.expr += v; if (Q.expr.length > 40) Q.expr = Q.expr.slice(0, 40); Q.err = ''; renderList(true); return; }
@@ -572,7 +646,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
     if (a === 'setarah') { Q.arah = v; Q.ref = null; Q.pihak = ''; Q.due = null; Q.conf.pihak = 0; Q.conf.ref = 0; Q.conf.due = 0; Q.acc = X.defaultWallet('Utang/Piutang') || Q.acc; renderList(true); return; }
     if (a === 'setref') { Q.ref = v; var o = refO(); if (o) { Q.pihak = o.pihak; if (!Q.expr) { Q.expr = String(o.sisa); Q.fill = 1; } } renderList(true); return; }
     if (a === 'cat') { var g = groups().filter(function (x) { return x.key === v; })[0]; if (!g) return; Q.qs = ''; if (g.single) { Q.cat = g.items[0].kode; Q.browse = null; } else Q.browse = v; Q.err = ''; renderList(true); var fc = $('.fd.c'); if (fc) $('#m5l').scrollTop = Math.max(0, fc.offsetTop - 8); return; }
-    if (a === 'cs') { Q.cat = v; Q.browse = null; Q.qs = ''; Q.err = ''; try { if (SH.activeElement) SH.activeElement.blur(); } catch (x) {} renderList(true); return; }
+    if (a === 'cs') { Q.catKb = 0; Q.cat = v; Q.browse = null; Q.qs = ''; Q.err = ''; try { if (SH.activeElement) SH.activeElement.blur(); } catch (x) {} renderList(true); return; }
     if (a === 'cb') { Q.browse = null; Q.qs = ''; renderList(true); return; }
     if (a === 'qx') { Q.qs = ''; Q.focusCat = 1; renderList(true); return; }
     if (a === 'calm') { var cm = Q._cm; Q._cm = new Date(cm.getFullYear(), cm.getMonth() + (+v), 1); renderList(true); return; }
@@ -601,5 +675,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.2.2';
   }
   var ens0 = ensure; ensure = function () { var first = !SH; ens0(); if (first) swipeInit(); };
   DRAFT = dLoad(); setTimeout(dShow, 400); setTimeout(dShow, 1500);
+  var of0 = X.openForm;
+  X.openForm = function (init, ex) {
+    if (ex && ex.edit && !ex.replaceOp && !ex.planCb && init && init.jenis && init.jenis !== 'Saldo awal') return open(init, {edit: ex.edit});
+    return of0.apply(this, arguments);
+  };
   X.m5c = {open: open, close: closeForm, isOpen: isOpen, state: function () { return Q; }, resume: resume, discard: dClear, draft: function () { return DRAFT; }};
 })();

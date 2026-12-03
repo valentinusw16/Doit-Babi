@@ -99,7 +99,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=4.0.5"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=4.3.0"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     var q = SH.getElementById('t5q'); q.addEventListener('input', function () { T.q = q.value; SH.getElementById('t5x').style.display = T.q ? 'grid' : 'none'; upd(); });
@@ -120,20 +120,42 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
 
   /* ---------- sheet isi ---------- */
   function tk(t, c) { return '<span class="t5tk' + (c ? ' ' + c : '') + '">' + esc(t) + '</span>'; }
+  /* rincian: kotak-kotak baca-saja dengan urutan & label yang sama dengan form Catat (v4.2.2+) */
+  function hasRepay(id) { return Object.keys(S.tx).some(function (k) { var r = S.tx[k]; return r.Referensi === id && r.Status === 'Aktif' && C.isRepay(r); }); }
   function openDetail(id) {
-    var x = S.tx[id]; if (!x) return; var v = vw(x), D = new Date(x.Waktu.substr(0, 10) + 'T00:00'), am = tk(C.fmtRp(+x.Jumlah), 'am'), acc = tk(x.Dompet || '—'), s;
-    var dt = 'pada tgl ' + tk(DAY[D.getDay()] + ', ' + D.getDate() + ' ' + MS[D.getMonth()] + ' ' + D.getFullYear()) + ' jam ' + tk(t12(x.Waktu.substr(11, 5)));
-    var tg = String(x.Tag || '').split(/[\s,]+/).filter(Boolean).map(function (t) { return '#' + t.replace(/^#/, ''); }).join(' '), nt = x.Catatan ? ', dengan catatan ' + tk(x.Catatan) + (tg ? ' dan tag ' + tk(tg) : '') : (tg ? ', dengan tag ' + tk(tg) : '');
-    if (x.Jenis === 'Expense') s = 'Aku mengeluarkan ' + am + (x.Barang ? ' untuk ' + tk(x.Barang) : '') + (x.Toko ? ' di ' + tk(x.Toko) : '') + (x.Lokasi ? ', ' + tk(x.Lokasi) : '') + ', kategori ' + tk(v.cat) + ', dibayar dari ' + acc + ' ' + dt + nt + '.';
-    else if (x.Jenis === 'Income') s = 'Aku menerima ' + am + (x.Toko ? ' dari ' + tk(x.Toko) : '') + ' sebagai ' + tk(v.cat) + ', masuk ke ' + acc + ' ' + dt + nt + '.';
-    else if (x.Jenis === 'Transfer') s = 'Aku transfer ' + am + ' dari ' + acc + ' ke ' + tk(x.DompetTujuan || '—') + (+x.BiayaAdmin ? ', biaya admin ' + tk(C.fmtRp(+x.BiayaAdmin)) : '') + ' ' + dt + nt + '.';
-    else if (x.Jenis === 'Utang/Piutang') {
-      var sj = x.SubJenis; s = sj === 'Beri pinjaman' ? 'Aku meminjamkan ' + am + ' kepada ' + tk(x.Pihak) + ' dari ' + acc : sj === 'Pinjam' ? 'Aku meminjam ' + am + ' dari ' + tk(x.Pihak) + ', masuk ke ' + acc : sj === 'Terima pelunasan' ? 'Aku menerima pelunasan ' + am + ' dari ' + tk(x.Pihak) + ', masuk ke ' + acc : 'Aku membayar utang ' + am + ' kepada ' + tk(x.Pihak) + ', dari ' + acc;
-      s += ' ' + dt + (x.JatuhTempo ? ', jatuh tempo ' + tk(x.JatuhTempo) : '') + nt + '.';
-    } else s = 'Saldo awal ' + am + ' untuk ' + acc + ' ' + dt + '.';
-    var jl = {Expense: 'Pengeluaran', Income: 'Pendapatan', Transfer: 'Transfer', 'Utang/Piutang': 'Utang / Piutang'}[x.Jenis] || x.Jenis, can = x.Jenis !== 'Saldo awal' && x.Status === 'Aktif';
-    sheet('<div class="t5dty"><span class="t5ti" style="background:' + ucol(v.who) + '">' + v.ico + '</span><span>' + jl + (x.Status !== 'Aktif' ? ' · dibatalkan' : '') + '</span><span class="who">dicatat ' + esc(v.who) + '</span></div><div class="t5stn">' + s + '</div>' +
-      (can ? '<div class="t5ac"><button class="t5bt p" data-t5="edit" data-id="' + esc(id) + '">Ubah</button><button class="t5bt" data-t5="dup" data-id="' + esc(id) + '">Duplikat</button><button class="t5bt d" data-t5="void" data-id="' + esc(id) + '">Batalkan</button></div>' : ''));
+    var x = S.tx[id]; if (!x) return;
+    if (x._error && X.A && X.A._tx0) { X.A._tx0({dataset: {id: id}}); return; }
+    var v = vw(x), D = new Date(x.Waktu.substr(0, 10) + 'T00:00'), j = x.Jenis, sj = x.SubJenis, inc = j === 'Income' || sj === 'Pinjam' || sj === 'Terima pelunasan';
+    function bx(l, val, cls) { return val ? '<div class="t5fd"><div class="cx">' + esc(l) + '</div><div class="t5bx' + (cls ? ' ' + cls : '') + '"><div class="v">' + esc(val) + '</div></div></div>' : ''; }
+    var amtL = j === 'Expense' ? 'Jumlah keluar' : j === 'Income' ? 'Jumlah masuk' : j === 'Transfer' ? 'Jumlah dipindah' : 'Jumlah';
+    var cat = x.Kategori ? dn(x.Kategori) + (x.SubKategori && dn(x.SubKategori) !== dn(x.Kategori) ? ' › ' + dn(x.SubKategori) : '') : '';
+    var tg = String(x.Tag || '').split(/[\s,]+/).filter(Boolean).map(function (t) { return '#' + t.replace(/^#/, ''); }).join(' ');
+    var tgl = bx('Tanggal', DAY[D.getDay()] + ', ' + D.getDate() + ' ' + MS[D.getMonth()] + ' ' + D.getFullYear()) + bx('Jam', t12(x.Waktu.substr(11, 5)));
+    var ac = bx(inc ? 'Masuk ke' : 'Dibayar dari', x.Dompet), h = bx(amtL, (v.sign > 0 ? '+' : v.sign < 0 ? '−' : '') + C.fmtRp(+x.Jumlah), 'hero ' + (v.sign > 0 ? 'hi' : v.sign < 0 ? 'ho' : ''));
+    if (j === 'Expense') h += bx('Beli apa', x.Barang) + bx('Di toko mana', x.Toko) + bx('Lokasi', x.Lokasi) + bx('Kategori', cat) + ac + tgl;
+    else if (j === 'Income') h += bx('Dari mana', x.Toko) + bx('Kategori pendapatan', cat) + ac + tgl;
+    else if (j === 'Transfer') h += bx('Dari akun', x.Dompet) + bx('Ke akun', x.DompetTujuan) + bx('Biaya admin', +x.BiayaAdmin ? C.fmtRp(+x.BiayaAdmin) : '') + tgl;
+    else if (j === 'Utang/Piutang') {
+      var ref = x.Referensi && S.tx[x.Referensi] ? S.tx[x.Referensi] : null;
+      h += bx('Jenis catatan', sj) + bx('Dengan siapa', x.Pihak) + ac + (ref ? bx('Pelunasan untuk', C.fmtTgl(ref.Waktu.substr(0, 10)) + ' · ' + C.fmtRp(+ref.Jumlah)) : '') + tgl + bx('Jatuh tempo', x.JatuhTempo ? C.fmtTgl(x.JatuhTempo) : '');
+    } else h += bx('Akun', x.Dompet || x.Pihak) + tgl;
+    h += bx('Catatan', x.Catatan) + bx('Tag', tg);
+    var loan = '', blocked = false;
+    if (C.loanKind && C.loanKind(x)) {
+      var reps = Object.keys(S.tx).map(function (k) { return S.tx[k]; }).filter(function (r) { return r.Referensi === x.ID && r.Status === 'Aktif' && C.isRepay(r); }).sort(function (a, b) { return a.Waktu < b.Waktu ? 1 : -1; });
+      blocked = reps.length > 0; var left = +x.Jumlah - reps.reduce(function (a, r) { return a + (+r.Jumlah); }, 0);
+      loan = '<div class="t5fd"><div class="cx">Pelunasan</div><div class="t5bx col"><div class="rw"><span>Sisa</span><b>' + esc(C.fmtRp(left)) + '</b></div>' + (reps.length ? reps.map(function (r) { return '<div class="rw"><span>' + esc(C.fmtTgl(r.Waktu.substr(0, 10))) + '</span><b>' + esc(C.fmtRp(+r.Jumlah)) + '</b></div>'; }).join('') : '<div class="rw"><span>Belum ada pelunasan</span></div>') + '</div></div>';
+    }
+    var jl = {Expense: 'Pengeluaran', Income: 'Pendapatan', Transfer: 'Transfer', 'Utang/Piutang': sj || 'Utang / Piutang'}[j] || j, act = x.Status === 'Aktif' && !x._pendingBatal;
+    var st = (x.Status !== 'Aktif' ? ' · dibatalkan' : '') + (x._pending ? ' · menunggu sinkron' : '');
+    var jr = '', lines = []; try { lines = C.deriveLines(x, S.M, j === 'Transfer' && !S.tx[x.ID + '-F']); } catch (e) {}
+    jr = '<details class="t5jr"><summary>Detail akuntansi</summary>' + (lines.length ? '<div class="t5bx col">' + lines.map(function (l) { var nm = dn(S.M.akun[l.kode] ? S.M.akun[l.kode].Nama : l.kode); return '<div class="rw' + (l.debit ? '' : ' k') + '"><span>' + esc(nm) + '</span><b>' + esc(C.fmtNum(l.debit || l.kredit)) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<div class="t5bx col">' + [['Pemilik akun', x.PemilikDompet], ['Mengoreksi', x.Mengoreksi], ['ID', x.ID]].filter(function (r) { return r[1]; }).map(function (r) { return '<div class="rw"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div></details>';
+    var can = j !== 'Saldo awal' && act && !blocked;
+    sheet('<div class="t5dty"><span class="t5ti" style="background:' + ucol(v.who) + '">' + v.ico + '</span><span>' + esc(jl) + st + '</span><span class="who">dicatat ' + esc(v.who) + '</span></div><div class="t5dtl">' + h + loan + '</div>' +
+      (blocked && act ? '<div class="t5nt">' + esc(X.t ? X.t('d.blocked') : 'Pinjaman ini sudah punya pelunasan. Batalkan pelunasannya dulu.') + '</div>' : '') +
+      (act && (j === 'Income' || j === 'Expense') && X.plan ? '<button class="t5lk" data-t5="recur" data-id="' + esc(id) + '">↻ Jadikan rutin</button>' : '') + jr +
+      '<div class="t5ac">' + (can ? '<button class="t5bt p" data-t5="edit" data-id="' + esc(id) + '">Ubah</button>' : '') + (j !== 'Saldo awal' ? '<button class="t5bt" data-t5="dup" data-id="' + esc(id) + '">Duplikat</button>' : '') + (can ? '<button class="t5bt d" data-t5="void" data-id="' + esc(id) + '">Batalkan</button>' : '') + '</div>');
   }
   function openCal() {
     var first = new Date(T.y, T.m, 1), nd = new Date(T.y, T.m + 1, 0).getDate(), off = (first.getDay() + 6) % 7, by = {}, td = C.todayLocal();
@@ -177,6 +199,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     else if (a === 'fapply') { shx(); rerender(); }
     else if (a === 'clr') { T.own = 'all'; T.cats = []; T.accs = []; T.tags = []; T.vd = false; T.q = ''; T.type = 'all'; rerender(); sync(); }
     else if (a === 'edit') { var x = S.tx[id]; shx(); if (x) X.openForm(X.txRowToForm(x), {edit: x.ID}); }
+    else if (a === 'recur') { var x3 = S.tx[id]; shx(); if (x3 && X.plan) X.plan.rutinFromTx(x3); }
     else if (a === 'dup') { var x2 = S.tx[id]; shx(); if (x2) X.copyTx(x2); }
     else if (a === 'void') { shx(); X.cancelTx(id); }
     else if (a === 'catat') { if (X.m5c) X.m5c.open({jenis: 'Expense'}); }
@@ -202,4 +225,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   var oa = X.m4.after; X.m4.after = function () { var r = oa.apply(this, arguments); try { sync(); } catch (e) { } return r; };
   var ob = X.m4.back; X.m4.back = function () { if (T.sheet) { shx(); return true; } if (psOn() && S.tab === 'transaksi') { X.pilih.exit(); sync(); return true; } return ob ? ob.apply(this, arguments) : false; };
   X.m5t = {view: view, title: title, hold: hold, state: T, ext: function (on) { T.ext = !!on; if (SH) sync(); }};
+
+  /* semua jalan masuk ke rincian transaksi (Portofolio, Beranda, cari, notifikasi) memakai rincian ini */
+  if (X.A && X.A['tx-open']) { X.A._tx0 = X.A['tx-open']; X.A['tx-open'] = function (el) { var x = S.tx[el.dataset.id]; if (!x) return; openDetail(el.dataset.id); }; }
+  X.openDetail = openDetail;
 })();
