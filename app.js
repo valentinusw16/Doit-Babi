@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = window.Core, C2 = window.Core2, L = window.I18N, t = L.t;
-  var VERSION = '4.3.0', APP_NAME = 'Do it';
+  var VERSION = '4.4.0', APP_NAME = 'Do it';
   var X = window.DoIt = {hooks: {}, pages: {}, repKinds: {}};
 
   // ---------------------------------------------------------------- util
@@ -573,12 +573,12 @@
   }
   function vCategories() {
     var j = S.katJenis, groups = {}, order = [];
-    S.M.kategori.filter(function (k) { return k.Jenis === j; }).forEach(function (k) { if (!groups[k.Kategori]) { groups[k.Kategori] = []; order.push(k.Kategori); } groups[k.Kategori].push(k); });
+    Object.keys(S.M.katByKode).map(function (c) { return S.M.katByKode[c]; }).filter(function (k) { return k.Jenis === j; }).forEach(function (k) { if (!groups[k.Kategori]) { groups[k.Kategori] = []; order.push(k.Kategori); } groups[k.Kategori].push(k); });
     var h = '<div class="seg">' + [['Expense', 'pg.expense'], ['Income', 'pg.income']].map(function (s) { return '<button class="' + (j === s[0] ? 'on' : '') + '" data-act="kat-jenis" data-v="' + s[0] + '">' + t(s[1]) + '</button>'; }).join('') + '</div>';
     h += '<div class="btnrow"><button class="btn" data-act="k-open">' + ICON.plus + t('k.add') + '</button></div>';
     h += order.map(function (g) {
       return '<div class="card grp"><div class="ah"><span class="gi">' + catIcon(g) + '</span><span>' + esc(dn(g)) + '</span><b class="muted">' + groups[g].length + '</b>' + (X.A['ub-grp'] ? '<button class="hb sm" data-act="ub-grp" data-g="' + esc(g) + '" title="' + esc(t('ub.ren')) + '" aria-label="' + esc(t('ub.ren')) + '">' + ICON.edit + '</button>' : '') + '</div><div class="chips">' +
-        groups[g].map(function (k) { return X.A['ik-open'] ? '<button class="chip sm ci" data-act="ik-open" data-k="' + esc(k.KodeAkun) + '" title="' + esc(t('ik.t', dn(k.SubKategori))) + '">' + catIcon(g, k.SubKategori, k.KodeAkun) + esc(dn(k.SubKategori)) + '</button>' : '<span class="chip sm static">' + esc(dn(k.SubKategori)) + '</span>'; }).join('') + '</div></div>';
+        groups[g].map(function (k) { return X.A['ik-open'] ? '<button class="chip sm ci' + (k.Aktif ? '' : ' dim') + '" data-act="ik-open" data-k="' + esc(k.KodeAkun) + '" title="' + esc(t('ik.t', dn(k.SubKategori))) + '">' + catIcon(g, k.SubKategori, k.KodeAkun) + esc(dn(k.SubKategori)) + '</button>' : '<span class="chip sm static">' + esc(dn(k.SubKategori)) + '</span>'; }).join('') + '</div></div>';
     }).join('');
     return h;
   }

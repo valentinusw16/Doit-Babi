@@ -1362,3 +1362,5 @@ html[data-dark="1"] { --dc0: #f6c6d8; --dc1: #b9f0cf; --dc2: #ffe0a3; --dc3: #c3
 
 .bento.v371 .sankey .ah > .muted { margin-left: auto; }
 html[data-dark="1"] .bento.v371 .sankey svg path { opacity: .55; }
+
+.chip.dim{opacity:.5;text-decoration:line-through}

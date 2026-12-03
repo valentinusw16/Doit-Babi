@@ -77,7 +77,7 @@ var L4 = {id: {
   addt: 'Tambah', addw: 'Tambah dompet / rekening', addws: 'Rekening, e-wallet, atau investasi baru', addp: 'Catat piutang', addps: 'Orang berutang kepadamu', addu: 'Catat utang', addus: 'Kamu berutang kepada orang',
   ct: 'Catat transaksi', cout: 'Pengeluaran', cin: 'Pendapatan', ctr: 'Transfer', cdb: 'Utang / Piutang',
   open: 'Buka Dompet', eqa: 'Aset', equ: 'Utang', eqn: 'Net Worth', lunas: 'Lunas', pay: 'Catat pelunasan', phist: 'Riwayat', empty: 'Belum ada data.', noloan: 'Tidak ada pinjaman terbuka.',
-  pal: 'Otomatis (ikut pengguna)', catA: 'Aset', catL: 'Liabilitas', nsub: function (n) { return n + ' SubKategori'; }, nitem: function (n) { return n + ' akun'; }, soon: 'Segera hadir: ', addsub: 'Tambah SubKategori',
+  pal: 'Otomatis (ikut pengguna)', catA: 'Aset', catL: 'Liabilitas', nsub: function (n) { return n + ' SubKategori'; }, nitem: function (n) { return n + ' akun'; }, soon: 'Segera hadir: ', addsub: 'Tambah SubKategori', eren: 'Nama & grup',
   ctitle: 'Tampilan kartu', sty: 'Gaya kartu', sty0: 'Otomatis', sty1: 'Kartu kredit', sty2: 'Minimal', sty3: 'Logo', colr: 'Warna', numf: '4 digit terakhir nomor', edata: 'Ubah data akun', save: 'Simpan', since: function (y) { return 'sejak 1 Jan ' + y; }, lsync: 'Terakhir sinkron ', back: 'Kembali', fotoa: 'Foto aset', both: 'Piutang & utang', hint: 'Geser untuk memutar kartu', today: 'Hari ini', yday: 'Kemarin'
 }, en: {
   pagi: 'Good Morning', siang: 'Good Afternoon', sore: 'Good Evening', malam: 'Good Night',
@@ -94,7 +94,7 @@ var L4 = {id: {
   addt: 'Add', addw: 'Add wallet / account', addws: 'New account, e-wallet or investment', addp: 'Log a receivable', addps: 'Someone owes you', addu: 'Log a debt', addus: 'You owe someone',
   ct: 'Log a transaction', cout: 'Expense', cin: 'Income', ctr: 'Transfer', cdb: 'Debt / Loan',
   open: 'Open Wallet', eqa: 'Assets', equ: 'Debts', eqn: 'Net Worth', lunas: 'Settled', pay: 'Log settlement', phist: 'History', empty: 'No data yet.', noloan: 'No open loans.',
-  pal: 'Auto (follows user)', catA: 'Assets', catL: 'Liabilities', nsub: function (n) { return n + ' sub-categories'; }, nitem: function (n) { return n + ' accounts'; }, soon: 'Coming soon: ', addsub: 'Add sub-category',
+  pal: 'Auto (follows user)', catA: 'Assets', catL: 'Liabilities', nsub: function (n) { return n + ' sub-categories'; }, nitem: function (n) { return n + ' accounts'; }, soon: 'Coming soon: ', addsub: 'Add sub-category', eren: 'Name & group',
   ctitle: 'Card appearance', sty: 'Card style', sty0: 'Auto', sty1: 'Credit card', sty2: 'Minimal', sty3: 'Logo', colr: 'Color', numf: 'Last 4 digits', edata: 'Edit account data', save: 'Save', since: function (y) { return 'since Jan 1, ' + y; }, lsync: 'Last synced ', back: 'Back', fotoa: 'Asset photo', both: 'Receivable & debt', hint: 'Swipe to rotate the cards', today: 'Today', yday: 'Yesterday'
 }};
 function T(k, a, b) { var d = L4[S.pref.lang] || L4.id, v = d[k]; return typeof v === 'function' ? v(a, b) : v; }
@@ -126,6 +126,18 @@ var WT = {cash: ['lancar', 'wal', '#6a6355'], bank: ['lancar', 'bank', '#3f6aa8'
   inv: ['tl', 'trend', '#2d6e52'], prop: ['tetap', 'land', '#6d5a3a'], veh: ['tetap', 'moto', '#5c5f6b'], ele: ['tetap', 'laptop', '#59547f'], oth: ['tetap', 'coin', '#5a5a5a'],
   ups: ['liab', 'loan', '#8c3b4c'], upj: ['liab', 'loan', '#6d2d3c']};
 var ORDER = ['cash', 'bank', 'ew', 'pi', 'inv', 'prop', 'veh', 'ele', 'oth', 'ups', 'upj'], SECS = ['lancar', 'tl', 'tetap', 'liab'];
+/* v4.4.0: grup akun buatan sendiri + pemindahan akun antar grup (disimpan di Rencana tipe "tampilan", tersinkron) */
+var GID = 'GRUP-AKUN', GCOL = {Kas: '#4f6b7a', Investasi: '#3a7a5a'};
+function gcfg() { var r = ((X.S && X.S.rencana) || []).filter(function (x) { return x.Tipe === 'tampilan' && x.ID === GID; })[0], d = (r && r.Data) || {}; return {g: (d.g || []).slice(), m: Object.assign({}, d.m || {})}; }
+function gsave(c) { return X.rc.save('tampilan', {g: c.g, m: c.m}, GID).then(function () { X.render(); }); }
+function gname(id) { var n = T('wn')[id]; if (n) return n; var g = gcfg().g.filter(function (x) { return 'c:' + x.id === id; })[0]; return g ? g.n : id; }
+function gdyn() { var c = gcfg(); c.g.forEach(function (g) { WT['c:' + g.id] = [g.kel === 'Investasi' ? 'tl' : 'lancar', g.kel === 'Investasi' ? 'trend' : 'wal', GCOL[g.kel] || GCOL.Kas]; }); return c; }
+X.grp = {
+  list: function () { var c = gdyn(); return [['cash', 'Kas'], ['bank', 'Kas'], ['ew', 'Kas'], ['inv', 'Investasi']].map(function (a) { return {id: a[0], n: gname(a[0]), kel: a[1]}; }).concat(c.g.map(function (g) { return {id: 'c:' + g.id, n: g.n, kel: g.kel}; })); },
+  of: function (kode, kel, nama) { var c = gdyn(), o = c.m[String(kode)]; return o && WT[o] ? o : wkey(kel, nama); },
+  assign: function (kode, id) { var c = gcfg(); if (id === 'inv') delete c.m[String(kode)]; else c.m[String(kode)] = id; return gsave(c); },
+  add: function (n, kel) { var c = gcfg(), id = 'g' + Date.now().toString(36); c.g.push({id: id, n: n, kel: kel === 'Investasi' ? 'Investasi' : 'Kas'}); return gsave(c).then(function () { return 'c:' + id; }); }
+};
 function kasKey(n) {
   var s = String(n).toLowerCase();
   if (/gopay|ovo|dana|shopee|linkaja|emoney|e-money|flazz|brizzi|tapcash|wondr|jenius|isaku|e-?wallet|kartu|kredit/.test(s)) return 'ew';
@@ -141,20 +153,29 @@ function wkey(kel, nama) {
 function shade(col, i) { return i ? 'color-mix(in srgb, ' + col + ' ' + (100 - Math.min(i, 5) * 7) + '%, #000)' : col; }
 function build() {
   var f = X.fObj(S.owner), A = X.assetGroups(f), bs = A.bs, dm = X.kodeToDompet(), W = {}, D = X.debtPeople(f);
+  var G = gdyn(), ord = ORDER.slice(); G.g.forEach(function (g) { var ix = ord.indexOf(g.kel === 'Investasi' ? 'inv' : 'ew'); ord.splice(ix + 1, 0, 'c:' + g.id); });
+  function pick(kel, r) { var o = G.m[String(r.kode)]; return o && WT[o] ? o : wkey(kel, r.nama); }
   function wk(k) { if (!W[k]) { var d = WT[k]; W[k] = {id: k, sec: d[0], ic: d[1], col: d[2], type: 'cards', total: 0, cards: []}; } return W[k]; }
   function card(r, kel, w) { var dd = dm[r.kode] || {}; return {id: String(r.kode), kode: r.kode, n: r.nama, b: r.jumlah, o: dd.Pemilik || '', num: r.kode, kel: kel, col: w.col}; }
-  bs.aset.groups.forEach(function (g) { g.rows.forEach(function (r) { var w = wk(wkey(g.nama, r.nama)); w.total += r.jumlah; w.cards.push(card(r, g.nama, w)); }); });
+  bs.aset.groups.forEach(function (g) { g.rows.forEach(function (r) { var w = wk(pick(g.nama, r)); w.total += r.jumlah; w.cards.push(card(r, g.nama, w)); }); });
+  /* v4.4.0: akun baru/saldo 0 tetap tampil (neraca hanya memuat akun bersaldo) */
+  var seenK = {}; bs.aset.groups.forEach(function (g) { g.rows.forEach(function (r) { seenK[String(r.kode)] = 1; }); }); bs.liabilitas.groups.forEach(function (g) { g.rows.forEach(function (r) { seenK[String(r.kode)] = 1; }); });
+  Object.keys((S.M && S.M.dompet) || {}).forEach(function (nm) {
+    var d = S.M.dompet[nm], kd = String(d.KodeAkun), a = S.M.akun[kd]; if (!d || !d.Aktif || seenK[kd] || !a || a.Tipe !== 'Aset') return;
+    if (S.owner && S.owner !== 'Semua' && d.Pemilik !== S.owner) return;
+    var rr = {kode: kd, nama: nm, jumlah: 0}, w = wk(pick(a.Kelompok, rr)); w.cards.push(card(rr, a.Kelompok, w)); seenK[kd] = 1;
+  });
   bs.liabilitas.groups.forEach(function (g) { g.rows.forEach(function (r) { var w = wk(/panjang/i.test(g.nama) ? 'upj' : 'ups'); w.total += r.jumlah; w.cards.push(card(r, g.nama, w)); }); });
   ['pi', 'ups'].forEach(function (k) {
     var w = W[k]; if (!w) return;
     var ppl = D.people.filter(function (p) { return k === 'pi' ? p.tp > 0 : p.tu > 0; });
     if (ppl.length) { w.type = 'people'; w.cards = ppl.map(function (p) { return {id: 'p:' + p.nama, n: p.nama, b: k === 'pi' ? p.tp : p.tu, kind: k, both: p.tp > 0 && p.tu > 0, p: p}; }); }
   });
-  var ws = ORDER.filter(function (k) { return W[k]; }).map(function (k) { var w = W[k]; w.c0 = w.cards.slice(); w.cards.sort(function (a, b) { return b.b - a.b; }); w.cards.forEach(function (c, i) { c.col = shade(w.col, i); }); return w; });
+  var ws = ord.filter(function (k) { return W[k]; }).map(function (k) { var w = W[k]; w.c0 = w.cards.slice(); w.cards.sort(function (a, b) { return b.b - a.b; }); w.cards.forEach(function (c, i) { c.col = shade(w.col, i); }); return w; });
   var pk2 = []; ws.forEach(function (w) { if (pk2.length < 2 && w.type !== 'people' && (w.c0 || [])[0]) pk2.push({c: w.c0[0], w: w}); });
   return {ws: ws, peek: pk2, aset: bs.aset.total, utang: bs.liabilitas.total, f: f, D: D};
 }
-function wname(w) { return T('wn')[w.id]; }
+function wname(w) { return gname(w.id); }
 function items(ws) { return ws.reduce(function (a, w) { return a + w.cards.length; }, 0); }
 function initial(n) { return String(n || '?').trim().charAt(0).toUpperCase() || '?'; }
 
@@ -472,7 +493,7 @@ function sheetHTML(n) {
       '<div class="m-fld"><label>' + T('numf') + '</label><input id="m-f-num" inputmode="numeric" maxlength="4" value="' + esc(st.num || '') + '" placeholder="2695"></div>' +
       '<div class="m-fld"><label>' + T('sty') + '</label><span class="m-fseg" id="m-fsty">' + sg + '</span></div>' +
       '<div class="m-fld"><label>' + T('colr') + '</label><div class="m-sw" id="m-fcol">' + sw + '</div></div>' +
-      '<div class="m-pbtn"><button class="m-panel" data-m="cst-data">' + IC.edit + T('edata') + '</button><button class="m-panel" data-m="cst-save" style="color:var(--accent)">' + IC.check + T('save') + '</button></div>';
+      '<div class="m-pbtn"><button class="m-panel" data-m="cst-ren">' + IC.edit + T('eren') + '</button><button class="m-panel" data-m="cst-data">' + IC.edit + T('edata') + '</button><button class="m-panel" data-m="cst-save" style="color:var(--accent)">' + IC.check + T('save') + '</button></div>';
   }
   if (n === 'person') {
     var p = f.p, tp = p ? p.tp : 0, tu = p ? p.tu : 0;
@@ -593,6 +614,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'soon') X.toast(T('soon') + v);
   else if (a === 'cst-face' || a === 'cst-col') { cstSync(); if (a === 'cst-face') M.sd.st.face = v; else M.sd.st.col = v; cstUpd(); }
   else if (a === 'cst-save') { cstSync(); var s0 = M.sd.st; CSTY[M.sd.c.id] = {face: s0.face || 'auto', col: s0.col || '', num: s0.num || ''}; cstSave(); closeSheet(function () { X.render(); }); }
+  else if (a === 'cst-ren') { var cc = M.sd && M.sd.c; closeSheet(function () { if (cc && X.openUbahAkun) X.openUbahAkun(cc.n); }); }
   else if (a === 'cst-data') { var kd = M.sd && M.sd.c && M.sd.c.kode; closeSheet(function () { if (kd) X.openPage('asset', kd); }); }
   else if (a === 'back') back();
   else if (a === 'sec') { M.cl[v] = !M.cl[v]; el.classList.toggle('cl'); }
@@ -616,7 +638,7 @@ document.addEventListener('click', function (e) {
 });
 
 /* ---- ekspor ---- */
-X.m4 = {on: on, header: header, home: home, dompet: dompet, nav: nav, after: after, back: back, state: M,
+X.m4 = {data: function () { return build(); }, on: on, header: header, home: home, dompet: dompet, nav: nav, after: after, back: back, state: M,
   int: {build: build, data: function () { return DATA; }, setData: function (d) { DATA = d; }, T: T, IC: IC, rp: rp, nm: nm, wname: wname, inCat: inCat, items: items, avp: avp, curUser: curUser, ytdPill: ytdPill, clkRow: clkRow, initial: initial, openSheet: openSheet, closeSheet: closeSheet, barUpdate: barUpdate, CSTY: CSTY, cardIco: cardIco, toggleHide: toggleHide, dayLabel: dayLabel, recent: recent, tod: tod, sheetHTML: sheetHTML}};
 window.addEventListener('resize', (function () { var was = on(); return function () { var n = on(); if (n !== was) { was = n; if (S.cfg) X.render(); barUpdate(); } }; })());
 
