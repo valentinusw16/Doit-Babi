@@ -5,7 +5,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.1';
 (function () {
   'use strict';
   var X = window.DoIt; if (!X || !X.S || !X.C) return;
-  var S = X.S, C = X.C, esc = X.esc;
+  var S = X.S, C = X.C, C2 = X.C2, esc = X.esc;
   var SH = null;   // shadow root: gaya formulir ini terpisah dari CSS aplikasi (kelas .amt, .kp, .row, dll ada di style.css)
   function $(s, r) { return (r || SH || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || SH || document).querySelectorAll(s)); }
@@ -391,6 +391,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.1';
       '<div class="tmenu" id="m5tm">' + ['out', 'in', 'trf', 'pi', 'ut'].map(function (k) { return '<button class="' + (k === tk ? 'cur' : '') + '" data-a="type" data-v="' + k + '" style="color:' + TCOL[k] + '">' + Ic(TI[k], 17) + '<span>' + esc(TLb(k)) + '</span></button>'; }).join('') + '</div>';
   }
   function render(keep) { head(); renderList(keep); }
+  /* v4.5.3: sisa kuota anggaran subkategori (Budget) tampil di formulir Catat */
+  function quotaLine() {
+    try {
+      if (Q.t !== 'out' || !Q.cat || !X.bu || !X.bu.model) return '';
+      var k = C.todayLocal().substr(0, 7), dtk = ymd(Q.dt).substr(0, 7); k = dtk;
+      var it = X.bu.model('Expense', k).items.filter(function (i) { return i.kode === Q.cat; })[0]; if (!it) return '';
+      var left = it.bud - it.used, a = amt(), old = Q.edit && S.tx[Q.edit] && S.tx[Q.edit].KodeAkun === Q.cat && C2.monthKey(S.tx[Q.edit].Waktu) === k ? (+S.tx[Q.edit].Jumlah || 0) : 0;
+      left += old; var after = left - a, nm = catName(Q.cat);
+      return '<div class="qt' + (after < 0 ? ' neg' : '') + '">' + Lx('Sisa kuota ', 'Budget left ') + '<b>' + esc(nm) + '</b>: ' + rp(left) + (a ? ' → <b>' + (after < 0 ? Lx('Lewat ', 'Over ') + rp(-after) : rp(after)) + '</b>' : '') + '</div>';
+    } catch (e) { return ''; }
+  }
   function er() { return Q.err ? '<div class="er">' + esc(Q.err) + '</div>' : ''; }
   function renderList(keep) {
     var f = FL(), ls = $('#m5l'), st = ls.scrollTop, h = '';
@@ -413,6 +424,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.1';
       if (act) h += er() + '<div id="m5n">' + panel(k) + '</div>';
       h += '</div>';
     });
+    h += quotaLine();
     var bw0 = ls.querySelector('#m5bw'), bwSt = bw0 ? bw0.scrollTop : 0, bwKey = Q.browse || (Q.qs ? '?' : '');
     if (!Q._bk || Q._bk !== bwKey) { bwSt = 0; Q._bk = bwKey; }
     ls.innerHTML = h;
@@ -532,7 +544,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.1';
     if (SH) return;
     var host = document.createElement('div'); host.id = 'm5h'; host.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none;font-family:inherit;color:var(--ink)';
     SH = host.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=4.4.1"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=4.5.3"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
     document.body.appendChild(host);
     SH.addEventListener('click', onClick);
     if (window.visualViewport) { var fit = function () { var v = window.visualViewport, c = $('#m5c'); if (!c || !c.classList.contains('on')) return; var lh = document.documentElement.clientHeight || v.height, h = Math.min(v.height, lh - v.offsetTop); c.style.top = v.offsetTop + 'px'; c.style.height = h + 'px'; c.style.bottom = 'auto'; }; window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); SH._fit = fit; }

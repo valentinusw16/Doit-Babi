@@ -204,3 +204,5 @@
 /* v4.4.1: daftar subkategori / hasil cari = jendela dengan tinggi terbatas, menggulir sendiri */
 #m5c .slst.bw{max-height:clamp(200px,calc(100vh - 430px),460px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px;scrollbar-width:thin;border-radius:14px;mask-image:linear-gradient(#000 calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 #m5c .slst.bw::-webkit-scrollbar{width:4px}#m5c .slst.bw::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+.qt{margin:10px 2px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--in) 14%,transparent);color:var(--in);font-size:13px}.qt.neg{background:color-mix(in srgb,var(--out) 14%,transparent);color:var(--out)}
