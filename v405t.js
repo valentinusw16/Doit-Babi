@@ -99,7 +99,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=4.4.0"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=4.4.1"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     var q = SH.getElementById('t5q'); q.addEventListener('input', function () { T.q = q.value; SH.getElementById('t5x').style.display = T.q ? 'grid' : 'none'; upd(); });

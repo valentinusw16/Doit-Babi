@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['ubah'] = '4.4.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['ubah'] = '4.4.1';
 /* Do it v3.5 - ubah nama dan pindah kategori: dompet, kategori (grup), subkategori. Perlu server v3.5.
    Ditolak bila masih ada antrean sinkron yang belum terkirim (nama lama masih dipakai antrean itu). */
 (function () {

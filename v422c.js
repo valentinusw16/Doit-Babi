@@ -1,7 +1,7 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.1';
 /* Do it v4.2.2 - Catat transaksi kotak berurutan (HP). Dasar lama (4.0.5): bentuk kalimat: 4 jenis (Pengeluaran, Pendapatan, Transfer, Utang/Piutang), kalkulator mode lanjutan,
    roda tanggal/jam, saran dari kebiasaan 2 bulan terakhir, pelunasan utang/piutang. Memakai jalur simpan yang sama dengan formulir lama
-   (C.makeTx + antrean sinkron), tanpa perubahan server. Mengubah transaksi (v4.4.0) memakai form yang sama: semua kotak terisi, ketuk untuk mengubah, Simpan = koreksi (batalkan lama + catat baru). */
+   (C.makeTx + antrean sinkron), tanpa perubahan server. Mengubah transaksi (v4.4.1) memakai form yang sama: semua kotak terisi, ketuk untuk mengubah, Simpan = koreksi (batalkan lama + catat baru). */
 (function () {
   'use strict';
   var X = window.DoIt; if (!X || !X.S || !X.C) return;
@@ -334,12 +334,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.0';
     if (Q.browse) {
       var g = groups().filter(function (x) { return x.key === Q.browse; })[0]; if (!g) { Q.browse = null; return catPanel(); }
       var hits = catHits(Q.qs, g);
-      return '<div class="sbh"><button class="bk" data-a="cb" aria-label="' + Lx('Kembali', 'Back') + '">' + Ic('chl', 18) + '</button><span class="ci">' + g.ic + '</span><div><b>' + esc(g.name) + '</b><small>' + g.items.length + ' ' + Lx('subkategori', 'subcategories') + '</small></div></div><div class="slst">' +
+      return '<div class="sbh"><button class="bk" data-a="cb" aria-label="' + Lx('Kembali', 'Back') + '">' + Ic('chl', 18) + '</button><span class="ci">' + g.ic + '</span><div><b>' + esc(g.name) + '</b><small>' + g.items.length + ' ' + Lx('subkategori', 'subcategories') + '</small></div></div><div class="slst bw" id="m5bw">' +
         (hits.length ? hits.map(function (h) { return '<button class="sr ' + (sel === h.it.kode ? 's' : '') + '" data-a="cs" data-v="' + esc(h.it.kode) + '"><span class="ci2">' + h.it.ic + '</span><span class="tx"><b>' + esc(h.it.sub) + '</b></span>' + (sel === h.it.kode ? Ic('check', 18) : '') + '</button>'; }).join('') : none) + '</div>';
     }
     if (nz(Q.qs).trim()) {
       var hh = catHits(Q.qs).slice(0, 40);
-      return '<div class="slst">' + (hh.length ? hh.map(function (h) { return subRow(h.g, h.it, '', sel === h.it.kode); }).join('') : none) + '</div>';
+      return '<div class="slst bw" id="m5bw">' + (hh.length ? hh.map(function (h) { return subRow(h.g, h.it, '', sel === h.it.kode); }).join('') : none) + '</div>';
     }
     var top = catSug(), gs = groups();
     var tile = function (g) { var n = g.single ? 0 : g.items.length, on = !!sel && g.items.some(function (i) { return i.kode === sel; }); return '<button class="ct ' + (on ? 's' : '') + '" data-a="cat" data-v="' + esc(g.key) + '"><span class="ci2">' + g.ic + '</span><b>' + esc(g.name) + '</b><small>' + (n ? n + ' sub' : Lx('tanpa sub', 'no sub')) + '</small></button>'; };
@@ -413,7 +413,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.0';
       if (act) h += er() + '<div id="m5n">' + panel(k) + '</div>';
       h += '</div>';
     });
+    var bw0 = ls.querySelector('#m5bw'), bwSt = bw0 ? bw0.scrollTop : 0, bwKey = Q.browse || (Q.qs ? '?' : '');
+    if (!Q._bk || Q._bk !== bwKey) { bwSt = 0; Q._bk = bwKey; }
     ls.innerHTML = h;
+    var bw1 = ls.querySelector('#m5bw'); if (bw1) bw1.scrollTop = bwSt;
     var fdc = ls.querySelector('.fd.c'); if (fdc && !keep) { ls.scrollTop = st; ls.scrollTo({top: Math.max(0, fdc.offsetTop - 8), behavior: 'smooth'}); } else ls.scrollTop = st;
     bindInput(f[Q.i]); if ($('.wc')) setTimeout(wInit, 20);
     dock();
@@ -529,7 +532,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.4.0';
     if (SH) return;
     var host = document.createElement('div'); host.id = 'm5h'; host.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none;font-family:inherit;color:var(--ink)';
     SH = host.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=4.4.0"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=4.4.1"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
     document.body.appendChild(host);
     SH.addEventListener('click', onClick);
     if (window.visualViewport) { var fit = function () { var v = window.visualViewport, c = $('#m5c'); if (!c || !c.classList.contains('on')) return; var lh = document.documentElement.clientHeight || v.height, h = Math.min(v.height, lh - v.offsetTop); c.style.top = v.offsetTop + 'px'; c.style.height = h + 'px'; c.style.bottom = 'auto'; }; window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); SH._fit = fit; }
