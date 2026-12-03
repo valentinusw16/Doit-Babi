@@ -89,7 +89,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['ubah'] = '4.4.0';
     'ub-aktif': function () { call({kind: 'subAktif', kode: U.kode, aktif: !U.aktif}); },
     'ub-hapus': function () { if (!U.cdel) { U.cdel = 1; render(); return; } call({kind: 'subHapus', kode: U.kode}); },
     'ub-grp': function (el) { open({kind: 'kategori', title: t('ub.grp'), jenis: S.katJenis, lama: el.dataset.g, nama: el.dataset.g}); },
-    'ub-wal': function (el) { open({kind: 'dompet', title: t('ub.wal'), lama: el.dataset.n, nama: el.dataset.n}); }
+    'ub-wal': function (el) { X.openUbahAkun(el.dataset.n); }
   });
   var origIk = A['ik-open'];
   A['ik-open'] = function (el) {

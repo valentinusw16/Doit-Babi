@@ -79,6 +79,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42k'] = '4.2.0';
       : COLS.map(function (cl) { return '<button data-xk="col" data-v="' + cl + '" class="' + (F.col === cl ? 'on' : '') + '" style="background:' + cl + '" aria-label="' + cl + '"></button>'; }).join('');
     var lgs = [['logo', 'Logo'], ['ins', L('Inisial', 'Initials')], ['ikon', L('Ikon', 'Icon')]], has = !!logoOf(c);
     return '<h3>' + L('Tampilan kartu', 'Card appearance') + '</h3><div class="m-sub">' + esc(cc.n) + ' · ' + esc(I.wname(w)) + '</div>' +
+      (w.type !== 'people' && X.openUbahAkun ? '<button class="x-b2" data-xk="ren" style="width:100%;margin:2px 0 10px">' + IC.edit + L('Ubah nama & pindah grup', 'Rename & change group') + '</button>' : '') +
       '<div class="pv41"><span class="hcd st w4f" style="--ch:' + ch + 'px">' + faceFor(cc, w, F) + '</span></div>' +
       '<div class="x-fld"><label>' + L('Jenis akun', 'Account type') + ' <small class="x-mut">' + L('menentukan pilihan gaya', 'sets the style options') + '</small></label><div class="kj41">' + Object.keys(KJ).map(function (k) { return '<button class="' + (k === F.k ? 'on' : '') + '" data-xk="k" data-v="' + k + '">' + (IC[KJ[k].ic] || IC.wal) + '<span>' + esc(kjn(k)) + '</span></button>'; }).join('') + '</div></div>' +
       '<div class="x-fld"><label>' + L('Gaya', 'Style') + '</label><div class="gt41">' + gs.map(function (g) { return mini(g[0]); }).join('') + '</div></div>' +
@@ -112,6 +113,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42k'] = '4.2.0';
     var ne = $('#x-num'); if (ne) F.num = ne.value.replace(/\D/g, '').slice(-4);
     if (a === 'k') { F.k = v; F.g = KJ[v].g[0][0]; if (KJ[v].o && F.pal == null) F.pal = 0; re(); }
     else if (a === 'g') { F.g = v; re(); } else if (a === 'col') { F.col = v; re(); } else if (a === 'pal') { F.pal = +v; re(); } else if (a === 'lg') { F.lg = v; re(); }
+    else if (a === 'ren') { var rn = F.c.n; Z.close(function () { X.openUbahAkun(rn); }); }
     else if (a === 'save') save();
     else if (a === 'data') { var kd = F.c.kode; Z.close(function () { if (kd) X.openPage('asset', kd); }); }
   }, true);
