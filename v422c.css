@@ -252,3 +252,12 @@
 #m5c .sg.sh{flex-wrap:nowrap;align-items:center}#m5c .sg.sh .lb{width:auto;margin:0 2px}
 #m5c .lg.gen svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #m5c .sr small.qp{color:var(--in);font-weight:600}#m5c .sr small.qn{color:var(--out);font-weight:600}
+
+/* v4.6.1: latar putih bersih (bukan abu), jarak lebih lega di pilihan akun/kategori */
+#m5c .bxx,#m5c .sg button,#m5c .cal .qcs button,#m5c .fx .fb,#m5c .ct,#m5c .ar,#m5c .sbh .bk,#m5c .sq,#m5c .sr,#m5c .gt,#m5c .dd,#m5c .at,#m5c .fd.p .bxx{background:var(--card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 85%,transparent)}
+#m5c .gt.s,#m5c .at.s,#m5c .sr.s,#m5c .ar.s,#m5c .dd.open{background:color-mix(in srgb,var(--tc) 8%,var(--card));box-shadow:inset 0 0 0 2px var(--tc)}
+#m5c .fd.c .bxx{margin-bottom:4px}
+#m5c .ddr{margin:14px 0 14px}
+#m5c .sg{margin-top:12px;margin-bottom:6px}
+#m5c .ag,#m5c .gg{margin-bottom:12px}
+#m5c .alst.lim5,#m5c .slst.lim5{padding:3px 2px 3px 0}
