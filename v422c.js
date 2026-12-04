@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.3';
 /* Do it v4.2.2 - Catat transaksi kotak berurutan (HP). Dasar lama (4.0.5): bentuk kalimat: 4 jenis (Pengeluaran, Pendapatan, Transfer, Utang/Piutang), kalkulator mode lanjutan,
    roda tanggal/jam, saran dari kebiasaan 2 bulan terakhir, pelunasan utang/piutang. Memakai jalur simpan yang sama dengan formulir lama
    (C.makeTx + antrean sinkron), tanpa perubahan server. Mengubah transaksi (v4.4.1) memakai form yang sama: semua kotak terisi, ketuk untuk mengubah, Simpan = koreksi (batalkan lama + catat baru). */
@@ -138,6 +138,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
   function TLb(k) { return {out: Lx('Pengeluaran', 'Expense'), 'in': Lx('Pendapatan', 'Income'), trf: 'Transfer', pi: Lx('Piutang', 'Receivable'), ut: Lx('Utang', 'Debt')}[k]; }
   function esc2(s) { return esc(s); }
   function nz(x) { return String(x || '').toLowerCase(); }
+  /* v4.6.3: pilihan menutup setelah dipilih (Q.pk), kategori & akun cari-dulu (Q.qs) */
+  function PK() { return Q.pk || (Q.pk = {}); }
+  function isSQ(k) { return k === 'cat' || k === 'acc' || k === 'acc2'; }
 
   /* urutan isian (sama dengan mockup) */
   var FORD = {out: ['amt', 'barang', 'toko', 'lokasi', 'cat', 'acc', 'tgl', 'jam', 'note', 'tag'], 'in': ['amt', 'toko', 'cat', 'acc', 'tgl', 'jam', 'note', 'tag'], trf: ['amt', 'acc', 'acc2', 'fee', 'tgl', 'jam', 'note', 'tag']};
@@ -150,7 +153,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
     var t = Q.t, inc = t === 'in' || Q.arah === 'recv' || Q.arah === 'borrow';
     return {
       amt: t === 'out' ? Lx('Jumlah keluar', 'Amount spent') : t === 'in' ? Lx('Jumlah masuk', 'Amount received') : t === 'trf' ? Lx('Jumlah dipindah', 'Amount moved') : Lx('Jumlah', 'Amount'),
-      barang: Lx('Beli apa', 'What did you buy'), toko: t === 'in' ? Lx('Dari mana', 'From whom') : Lx('Di toko mana', 'At which store'), lokasi: Lx('Lokasi', 'Location'),
+      barang: Lx('Barang / untuk apa', 'Item / purpose'), toko: t === 'in' ? Lx('Dari mana / siapa', 'From where / whom') : Lx('Toko / dengan siapa', 'Store / with whom'), lokasi: Lx('Lokasi / dekat mana', 'Place / near where'),
       cat: t === 'in' ? Lx('Kategori pendapatan', 'Income category') : Lx('Kategori', 'Category'),
       acc: t === 'trf' ? Lx('Dari akun', 'From account') : inc ? Lx('Masuk ke', 'Goes into') : Lx('Dibayar dari', 'Paid from'), acc2: Lx('Ke akun', 'To account'),
       fee: Lx('Biaya admin', 'Admin fee'), tgl: Lx('Tanggal', 'Date'), jam: Lx('Jam', 'Time'), note: Lx('Catatan', 'Note'), tag: 'Tag',
@@ -158,7 +161,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
     }[k];
   }
   var ICN = {amt: 'cash', barang: 'bag', toko: 'store', lokasi: 'pin', cat: 'grid', acc: 'wallet', acc2: 'wallet', fee: 'cash', tgl: 'cal', jam: 'clock', note: 'note', tag: 'hash', arah: 'swap', pihak: 'user', ref: 'note', due: 'cal'};
-  function PHD(k) { return {barang: Lx('Nama item', 'Item name'), toko: Lx('Nama toko', 'Store name'), lokasi: Lx('Lokasi', 'Location'), note: Lx('Tulis catatan', 'Write a note'), tag: Lx('Tambah tag', 'Add a tag'), pihak: Lx('Nama orang', 'Person name'), fee: '0'}[k] || ''; }
+  function PHD(k) { return {barang: Lx('Nama barang atau keperluannya', 'Item name or purpose'), toko: Lx('Nama toko atau orangnya', 'Store name or person'), lokasi: Lx('Nama tempat atau patokan', 'Place name or landmark'), note: Lx('Tulis catatan', 'Write a note'), tag: Lx('Tambah tag', 'Add a tag'), pihak: Lx('Nama orang', 'Person name'), fee: '0'}[k] || ''; }
   var OPT = {note: 1, tag: 1, due: 1, fee: 1};
   function reqKeys() { return Q.t === 'out' ? ['barang', 'toko', 'lokasi'] : Q.t === 'in' ? ['toko'] : []; }
   var AUTO = {acc: 1, tgl: 1, jam: 1};
@@ -370,18 +373,23 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
     var owners = [ALL], grps = [ALL]; base.forEach(function (a) { if (a.s && owners.indexOf(a.s) < 0) owners.push(a.s); if (a.g && grps.indexOf(a.g) < 0) grps.push(a.g); });
     var fo = Q.aOwn && owners.indexOf(Q.aOwn) >= 0 ? Q.aOwn : ALL, fg = Q.aGrp && grps.indexOf(Q.aGrp) >= 0 ? Q.aGrp : ALL;
     var list = base.filter(function (a) { return (fo === ALL || a.s === fo) && (fg === ALL || a.g === fg); }), byId = {}; list.forEach(function (a) { byId[a.id] = a; });
-    var tops = rk.top.map(function (id) { return byId[id]; }).filter(Boolean).slice(0, 3), rest = list.filter(function (a) { return tops.indexOf(a) < 0; });
+    var q = nz(Q.qs).trim(), filt = fo !== ALL || fg !== ALL || !!q;
+    var tops = rk.top.map(function (id) { return byId[id]; }).filter(Boolean).slice(0, 3);
+    var hits = list.filter(function (a) { return !q || nz(a.n).indexOf(q) >= 0 || nz(a.s).indexOf(q) >= 0 || nz(a.g).indexOf(q) >= 0; });
+    hits.sort(function (a, b) { var pa = nz(a.n).indexOf(q) === 0 ? 0 : 1, pb = nz(b.n).indexOf(q) === 0 ? 0 : 1; return pa - pb; });
     var tile = function (a) { var on = a.id === cur; return '<button class="at ' + (on ? 's' : '') + '" data-a="setacc" data-k="' + kind + '" data-v="' + esc(a.id) + '">' + lgHTML(a.id) + '<b>' + esc(a.n) + '</b><small>' + esc(a.s) + '</small>' + (a.b == null ? '' : '<small class="sd">' + esc(rp(a.b)) + '</small>') + (on ? Ic('check', 14).replace('<svg', '<svg class="ck"') : '') + '</button>'; };
     var row = function (a) { var on = a.id === cur; return '<button class="ar ' + (on ? 's' : '') + '" data-a="setacc" data-k="' + kind + '" data-v="' + esc(a.id) + '">' + lgHTML(a.id) + '<span class="tx"><b>' + esc(a.n) + '</b><small>' + esc(a.s + (a.g ? ' · ' + a.g : '')) + '</small></span>' + (a.b == null ? '' : '<span class="bl">' + esc(rp(a.b)) + '</span>') + (on ? Ic('check', 18) : '') + '</button>'; };
-    return '<div class="ddr">' + dropdown('own', Lx('Pemilik', 'Owner'), owners, fo) + dropdown('grp', Lx('Jenis akun', 'Account type'), grps, fg) + '</div>' +
-      (tops.length ? '<div class="sg"><span class="lb">' + Ic('spark', 13) + Lx('Sering dipakai', 'Most used') + '</span></div><div class="ag">' + tops.map(tile).join('') + '</div>' : '') +
-      '<div class="sg sh"><span class="lb">' + Lx('Akun lain', 'Other accounts') + '</span><em class="hn">' + (rest.length > 4 ? Lx('geser', 'scroll') + ' · ' : '') + rest.length + '</em></div><div class="alst lim5">' + (rest.map(row).join('') || '<div class="nr">' + Lx('Tidak ada akun', 'No accounts') + '</div>') + '</div>';
+    var drop = '<div class="ddr">' + dropdown('own', Lx('Pemilik', 'Owner'), owners, fo) + dropdown('grp', Lx('Jenis akun', 'Account type'), grps, fg) + '</div>';
+    if (!filt) return drop + (tops.length ? '<div class="sg"><span class="lb">' + Ic('spark', 13) + Lx('Sering dipakai', 'Most used') + '</span></div><div class="ag">' + tops.map(tile).join('') + '</div>' : '') + '<div class="nr hint">' + Lx('Ketik nama akun untuk mencari', 'Type an account name to search') + '</div>';
+    var shown = hits.slice(0, 4), more = hits.length - shown.length;
+    return drop + '<div class="alst r4">' + (shown.map(row).join('') || '<div class="nr">' + Lx('Tidak ada akun yang cocok', 'No matching accounts') + '</div>') + '</div>' + (more > 0 ? '<div class="nr more">' + Lx('+' + more + ' akun lainnya, ketik lebih spesifik', '+' + more + ' more, type to narrow') + '</div>' : '');
   }
   function refPanel() {
     var kd = kindOf(Q.arah), L = openL(kd).filter(function (l) { return !Q.pihak || l.pihak === Q.pihak; });
     return '<div class="alst">' + (L.map(function (l) { var on = l.id === Q.ref; return '<button class="ar ' + (on ? 's' : '') + '" data-a="setref" data-v="' + esc(l.id) + '"><span class="lg" style="background:' + colOf(l.pihak) + '">' + esc(l.pihak.charAt(0)) + '</span><span class="tx"><b>' + esc(l.pihak + (loanKet(l) ? ' · ' + loanKet(l) : '')) + '</b><small>' + esc(C.fmtTgl(l.tanggal) + ' · ' + Lx('awal ', 'initial ') + rp(l.jumlah)) + '</small></span><span class="bl">' + Lx('sisa ', 'left ') + esc(rp(l.sisa)) + '</span>' + (on ? Ic('check', 18) : '') + '</button>'; }).join('') || '<div class="nr">' + Lx('Tidak ada catatan terbuka untuk pihak ini.', 'No open entries for this party.') + '</div>') + '</div>';
   }
   function panel(k) {
+    if (Q.pk && Q.pk[k]) return '';
     if (k === 'tgl') return calHTML('tgl'); if (k === 'due') return calHTML('due'); if (k === 'jam') return wheelHTML();
     if (k === 'cat') return catPanel(); if (k === 'acc' || k === 'acc2') return accPanel(k); if (k === 'ref') return refPanel();
     if (k === 'amt') return sgrp(Lx('Biasanya', 'Usually'), amtSug().map(function (x) { return chip('amt', x.v, x.l, x.n, String(amt()) === String(x.v)); }).join(''));
@@ -443,14 +451,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
       h += '<div class="fd ' + cls + '" data-k="' + k + '"><div class="cx">' + Ic(ICN[k], 15) + esc(LBL(k)) + (OPT[k] && !Q.conf[k] ? '<em>' + Lx('Opsional', 'Optional') + '</em>' : '') + '</div>';
       if (k === 'amt') {
         h += '<div class="bxx hero" data-a="go" data-v="' + n + '"><div class="v ' + (val ? '' : 'e') + '">' + (hasOp() && act ? '<span class="xp">' + esc(fmtX(Q.expr)) + ' =</span>' : '') + '<small>Rp</small>' + (amt() ? esc(fmtN(amt())) : '0') + '</div>' + ck + '</div>';
-      } else if (act && k === 'cat') {
-        h += '<div class="bxx sb" data-a="catkb">' + Ic('srch', 18) + '<input class="ti" id="m5in" autocomplete="off"' + (oskOn() ? ' inputmode="none"' : '') + ' enterkeyhint="search" placeholder=""' + esc(Q.browse ? Lx('Cari di ', 'Search in ') + (groups().filter(function (g) { return g.key === Q.browse; })[0] || {name: ''}).name : Lx('Ketik untuk cari kategori atau subkategori', 'Type to search category or subcategory')) + '" value="' + esc(Q.qs || '') + '">' + (Q.qs ? '<span class="qx" data-a="qx">×</span>' : '') + '</div>';
+      } else if (act && isSQ(k) && !PK()[k]) {
+        var ph = k === 'cat' ? (Q.browse ? Lx('Cari di ', 'Search in ') + (groups().filter(function (g) { return g.key === Q.browse; })[0] || {name: ''}).name : Lx('Ketik untuk cari kategori atau subkategori', 'Type to search category or subcategory')) : Lx('Ketik nama akun, pemilik, atau jenis', 'Type account name, owner or type');
+        h += '<div class="bxx sb" data-a="catkb">' + Ic('srch', 18) + '<input class="ti" id="m5in" autocomplete="off"' + (oskOn() ? ' inputmode="none"' : '') + ' enterkeyhint="search" placeholder="' + esc(ph) + '" value="' + esc(Q.qs || '') + '">' + (Q.qs ? '<span class="qx" data-a="qx">×</span>' : '') + '</div>';
       } else if (act && isTxt(k)) {
         var tv = k === 'tag' ? (Q.tbuf || '') : k === 'fee' ? (Q.fee || '') : (Q[k] || '');
         h += '<div class="bxx"><input class="ti" id="m5in" autocomplete="off"' + (oskOn() ? ' inputmode="none"' : k === 'fee' ? ' inputmode="numeric"' : '') + ' enterkeyhint="next" placeholder="' + esc(PHD(k)) + '" value="' + esc(tv) + '"></div>';
       } else {
         var shown = val ? vi(k, val) + '<div class="v">' + esc(val) + '</div>' : '<div class="v e">' + (Q.conf[k] ? Lx('Kosong', 'Empty') : (k === 'arah' ? Lx('Pilih jenis', 'Choose type') : Lx('Pilih', 'Choose'))) + '</div>';
-        h += '<div class="bxx" data-a="go" data-v="' + n + '">' + shown + (!Q.conf[k] && AUTO[k] && val ? '<span class="au">' + Lx('otomatis', 'auto') + '</span>' : '') + (done ? ck : act ? '' : Ic('chev', 16).replace('<svg', '<svg class="ch"')) + '</div>';
+        h += '<div class="bxx" data-a="go" data-v="' + n + '">' + shown + (!Q.conf[k] && !PK()[k] && AUTO[k] && val ? '<span class="au">' + Lx('otomatis', 'auto') + '</span>' : '') + (done ? ck : act ? (PK()[k] && val ? Ic('check', 18).replace('<svg', '<svg class="ck"') : '') : Ic('chev', 16).replace('<svg', '<svg class="ch"')) + '</div>';
       }
       if (act) h += er() + '<div id="m5n">' + panel(k) + '</div>';
       h += '</div>';
@@ -468,12 +477,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
     var i = $('#m5in'); if (!i) return;
     i.oninput = function () {
       var v = i.value;
-      if (k === 'cat') Q.qs = v; else if (k === 'tag') Q.tbuf = v.replace(/^#/, '').replace(/\s+/g, '-'); else if (k === 'fee') Q.fee = Math.max(0, Math.round(+String(v).replace(/\D/g, '')) || 0); else Q[k] = v;
+      delete PK()[k]; if (isSQ(k)) Q.qs = v; else if (k === 'tag') Q.tbuf = v.replace(/^#/, '').replace(/\s+/g, '-'); else if (k === 'fee') Q.fee = Math.max(0, Math.round(+String(v).replace(/\D/g, '')) || 0); else Q[k] = v;
       Q.err = ''; refreshPanel(k);
-      if (k === 'cat') { var x = $('.bxx.sb .qx'); if (!v && x) x.remove(); else if (v && !x) i.insertAdjacentHTML('afterend', '<span class="qx" data-a="qx">×</span>'); }
+      if (isSQ(k)) { var x = $('.bxx.sb .qx'); if (!v && x) x.remove(); else if (v && !x) i.insertAdjacentHTML('afterend', '<span class="qx" data-a="qx">×</span>'); }
     };
-    i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); i.blur(); if (k !== 'cat') next(); } };
-    if (k !== 'cat' || Q.focusCat) { Q.focusCat = 0; setTimeout(function () { try { i.focus({preventScroll: true}); var n = i.value.length; i.setSelectionRange(n, n); } catch (e) {} }, 60); }
+    i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); i.blur(); if (!isSQ(k)) next(); } };
+    if (!isSQ(k) || Q.focusCat) { Q.focusCat = 0; setTimeout(function () { try { i.focus({preventScroll: true}); var n = i.value.length; i.setSelectionRange(n, n); } catch (e) {} }, 60); }
   }
   function refreshPanel(k) { var n = $('#m5n'); if (n) n.innerHTML = panel(k); }
 
@@ -483,7 +492,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
   function dock() {
     var d = $('#m5d'), k = FL()[Q.i], last = !remaining();
     var nxt = '<button class="nx" data-a="next">' + (last ? Lx('Simpan', 'Save') : Lx('Lanjut', 'Next')) + (last ? Ic('check', 19) : Ic('arr', 19)) + '</button>';
-    if (oskOn() && (isTxt(k) || (k === 'cat' && Q.catKb))) { d.innerHTML = oskHTML(k, nxt); return; }
+    if (oskOn() && (isTxt(k) || (isSQ(k) && Q.catKb))) { d.innerHTML = oskHTML(k, nxt); return; }
     if (k === 'amt') {
       var fx = Q.adv ? '<div class="kp k5" style="margin-bottom:6px">' + ['(', ')', '×', '÷', ','].map(function (x) { return '<button class="o" data-a="adv2" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' : '';
       d.innerHTML = '<div class="fx"><button class="fb ' + (Q.adv ? 'on' : '') + '" data-a="adv" aria-label="' + Lx('Kalkulator', 'Calculator') + '">ƒ</button><span>' + Lx('Kalkulator: ketuk + − × ÷ untuk menghitung', 'Calculator: tap + − × ÷ to calculate') + '</span></div>' + fx +
@@ -492,11 +501,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
       d.innerHTML = '<div class="cp"><button class="ac" data-a="go" data-v="0"><span>' + (amt() ? rp(amt()) : 'Rp 0') + '</span><small>' + Lx('ubah jumlah', 'edit amount') + '</small></button>' + nxt + '</div>';
     }
   }
-  function go(n) { Q.i = n; Q.catKb = 0; Q.err = ''; Q.qs = ''; Q.browse = null; renderList(); }
+  function go(n) { Q.i = n; Q.pk = {}; Q.catKb = 0; Q.err = ''; Q.qs = ''; Q.browse = null; renderList(); }
   function next() {
     var f = FL(), k = f[Q.i], inp = $('#m5in');
     if (k === 'amt' && !amt()) { Q.err = Lx('Isi jumlahnya dulu', 'Enter the amount first'); renderList(true); shake(); return; }
-    if (k === 'cat' && inp && SH.activeElement === inp) { inp.blur(); return; }
+    if (isSQ(k) && inp && SH.activeElement === inp) { inp.blur(); return; }
     if (k === 'cat' && Q.browse && !Q.cat) { Q.err = Lx('Pilih subkategori dulu', 'Pick a subcategory first'); renderList(true); return; }
     if (k === 'pihak' && !isTxt('pihak') && !Q.pihak) { Q.err = Lx('Pilih pihak dari daftar', 'Pick a party from the list'); renderList(true); return; }
     if (!Q.edit && reqKeys().indexOf(k) >= 0 && !C.clean(Q[k])) { Q.err = Lx('Wajib diisi: ', 'Required: ') + LBL(k); renderList(true); shake(); return; }
@@ -504,13 +513,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
     Q.err = ''; Q.conf[k] = 1; try { if (SH.activeElement) SH.activeElement.blur(); } catch (e) {}
     var n = f.findIndex(function (x, i) { return i > Q.i && !Q.conf[x]; }); if (n < 0) n = f.findIndex(function (x) { return !Q.conf[x]; });
     if (n < 0) return save();
-    Q.i = n; Q.qs = ''; Q.browse = null; renderList();
+    Q.i = n; Q.pk = {}; Q.qs = ''; Q.browse = null; renderList();
   }
 
   /* ---------- keyboard sendiri (HP) ---------- */
   var OSK = {sh: 0, sym: 0};
   function oskOn() { var o = null; try { o = localStorage.getItem('doit_osk'); } catch (e) {} if (o === '1') return true; if (o === '0') return false; return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches); }
-  function oskCap(k, val) { if (k === 'tag' || k === 'cat' || k === 'fee') return false; if (k === 'note') return !val || /[.!?]\s$/.test(val); return !val || /\s$/.test(val); }
+  function oskCap(k, val) { if (k === 'tag' || isSQ(k) || k === 'fee') return false; if (k === 'note') return !val || /[.!?]\s$/.test(val); return !val || /\s$/.test(val); }
   function oskHTML(k, nxt) {
     var inp = $('#m5in'), val = inp ? inp.value : (k === 'tag' ? Q.tbuf : k === 'fee' ? String(Q.fee || '') : Q[k] || ''), sh = !!OSK.sh || oskCap(k, val);
     var key = function (v, lbl, cls) { return '<button class="ok ' + (cls || '') + '" data-a="osk" data-v="' + esc(v) + '">' + (lbl || esc(v)) + '</button>'; };
@@ -679,7 +688,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
     if (a === 'osk') { oskPress(v); return; }
     if (a === 'catkb') { if (oskOn() && !Q.catKb) { Q.catKb = 1; dock(); } return; }
     if (a === 'next') { next(); return; }
-    if (a === 'go') { if (+v !== Q.i) go(+v); return; }
+    if (a === 'go') { if (+v !== Q.i) go(+v); else if (PK()[FL()[Q.i]]) { delete PK()[FL()[Q.i]]; renderList(true); } return; }
     if (a === 'key') { if (Q.fill && v !== 'bk') Q.expr = ''; Q.fill = 0; if (v === 'bk') Q.expr = Q.expr.slice(0, -1); else if (v === '000') { if (/\d$/.test(Q.expr)) Q.expr += '000'; } else Q.expr += v; if (Q.expr.length > 40) Q.expr = Q.expr.slice(0, 40); Q.err = ''; renderList(true); return; }
     if (a === 'op') { Q.fill = 0; opKey(v === '+' ? '+' : '\u2212'); renderList(true); return; }
     if (a === 'adv') { Q.adv = !Q.adv; dock(); return; }
@@ -688,21 +697,21 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '4.6.2';
       var k = el.dataset.k, inp = $('#m5in');
       if (k === 'amt') { Q.expr = String(v); Q.fill = 0; renderList(true); return; }
       if (k === 'tag') { var ti = Q.tags.indexOf(v); if (ti >= 0) Q.tags.splice(ti, 1); else Q.tags.push(v); refreshPanel('tag'); return; }
-      if (k === 'pihak') { setPihak(v); if (inp) inp.value = v; refreshPanel('pihak'); if (!isTxt('pihak')) renderList(true); return; }
-      Q[k] = v; if (inp) { inp.value = v; try { inp.focus({preventScroll: true}); } catch (x) {} } refreshPanel(k); return;
+      if (k === 'pihak') { PK().pihak = 1; setPihak(v); if (inp) inp.value = v; refreshPanel('pihak'); if (!isTxt('pihak')) renderList(true); return; }
+      Q[k] = v; PK()[k] = 1; if (inp) { inp.value = v; try { inp.focus({preventScroll: true}); } catch (x) {} } refreshPanel(k); return;
     }
     if (a === 'add') { Q.aDd = Q.aDd === v ? '' : v; renderList(true); return; }
     if (a === 'aown') { Q.aOwn = v; Q.aDd = ''; renderList(true); return; }
     if (a === 'agrp') { Q.aGrp = v; Q.aDd = ''; renderList(true); return; }
-    if (a === 'setacc') { var kk = el.dataset.k, oth = kk === 'acc' ? 'acc2' : 'acc'; Q[kk] = v; Q[kk === 'acc' ? 'ac' : 'ac2'] = 1; if (Q.t === 'trf' && Q[oth] === v) Q[oth] = ''; renderList(true); return; }
-    if (a === 'setarah') { Q.arah = v; Q.ref = null; Q.pihak = ''; Q.due = null; Q.conf.pihak = 0; Q.conf.ref = 0; Q.conf.due = 0; Q.acc = X.defaultWallet('Utang/Piutang') || Q.acc; renderList(true); return; }
-    if (a === 'setref') { Q.ref = v; var o = refO(); if (o) { Q.pihak = o.pihak; if (!Q.expr) { Q.expr = String(o.sisa); Q.fill = 1; } } renderList(true); return; }
-    if (a === 'cat') { var g = groups().filter(function (x) { return x.key === v; })[0]; if (!g) return; Q.qs = ''; if (g.single) { Q.cat = g.items[0].kode; Q.browse = null; } else Q.browse = v; Q.err = ''; renderList(true); var fc = $('.fd.c'); if (fc) $('#m5l').scrollTop = Math.max(0, fc.offsetTop - 8); return; }
-    if (a === 'cs') { Q.catKb = 0; Q.cat = v; Q.browse = null; Q.qs = ''; Q.err = ''; try { if (SH.activeElement) SH.activeElement.blur(); } catch (x) {} renderList(true); return; }
+    if (a === 'setacc') { var kk = el.dataset.k, oth = kk === 'acc' ? 'acc2' : 'acc'; Q[kk] = v; Q[kk === 'acc' ? 'ac' : 'ac2'] = 1; PK()[kk] = 1; Q.qs = ''; Q.aDd = ''; Q.catKb = 0; try { if (SH.activeElement) SH.activeElement.blur(); } catch (x) {} if (Q.t === 'trf' && Q[oth] === v) Q[oth] = ''; renderList(true); return; }
+    if (a === 'setarah') { PK().arah = 1; Q.arah = v; Q.ref = null; Q.pihak = ''; Q.due = null; Q.conf.pihak = 0; Q.conf.ref = 0; Q.conf.due = 0; Q.acc = X.defaultWallet('Utang/Piutang') || Q.acc; renderList(true); return; }
+    if (a === 'setref') { PK().ref = 1; Q.ref = v; var o = refO(); if (o) { Q.pihak = o.pihak; if (!Q.expr) { Q.expr = String(o.sisa); Q.fill = 1; } } renderList(true); return; }
+    if (a === 'cat') { var g = groups().filter(function (x) { return x.key === v; })[0]; if (!g) return; Q.qs = ''; if (g.single) { Q.cat = g.items[0].kode; Q.browse = null; PK().cat = 1; } else Q.browse = v; Q.err = ''; renderList(true); var fc = $('.fd.c'); if (fc) $('#m5l').scrollTop = Math.max(0, fc.offsetTop - 8); return; }
+    if (a === 'cs') { Q.catKb = 0; PK().cat = 1; Q.cat = v; Q.browse = null; Q.qs = ''; Q.err = ''; try { if (SH.activeElement) SH.activeElement.blur(); } catch (x) {} renderList(true); return; }
     if (a === 'cb') { Q.browse = null; Q.qs = ''; renderList(true); return; }
     if (a === 'qx') { Q.qs = ''; Q.focusCat = 1; renderList(true); return; }
     if (a === 'calm') { var cm = Q._cm; Q._cm = new Date(cm.getFullYear(), cm.getMonth() + (+v), 1); renderList(true); return; }
-    if (a === 'cald') { if (el.disabled) return; var cd = new Date(+v); if (el.dataset.k === 'due') Q.due = cd; else { var nd = new Date(Q.dt); nd.setFullYear(cd.getFullYear(), cd.getMonth(), cd.getDate()); Q.dt = nd; Q.dtSet = true; } Q._cm = new Date(cd.getFullYear(), cd.getMonth(), 1); renderList(true); return; }
+    if (a === 'cald') { if (el.disabled) return; var cd = new Date(+v); if (el.dataset.k === 'due') Q.due = cd; else { var nd = new Date(Q.dt); nd.setFullYear(cd.getFullYear(), cd.getMonth(), cd.getDate()); Q.dt = nd; Q.dtSet = true; } Q._cm = new Date(cd.getFullYear(), cd.getMonth(), 1); PK()[el.dataset.k === 'due' ? 'due' : 'tgl'] = 1; renderList(true); return; }
     if (a === 'duec') { Q.due = null; renderList(true); return; }
     if (a === 'tc') { var c = wheelChips()[+v]; if (!c[1]) { Q.dt = parseW(C.nowLocal()); Q.dtSet = false; } else { var d2 = new Date(Q.dt); d2.setHours(c[1][0], c[1][1], 0, 0); Q.dt = d2; Q.dtSet = true; } renderList(true); return; }
     if (a === 'undo-save') { if (UNDO) { X.cancelTx(UNDO); UNDO = null; var t = $('#m5t'); if (t) t.classList.remove('on'); } return; }

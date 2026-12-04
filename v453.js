@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.6.2';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.6.3';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -141,6 +141,19 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.6.2';
     'bu-kok': function () { var cb = K.cb, v = ev(K.e); K = null; kRender(); cb(v); },
     'bu-kx': function () { K = null; kRender(); }
   });
+
+  // v4.6.3: keyboard fisik (desktop) untuk kalkulator nominal
+  document.addEventListener('keydown', function (e) {
+    if (!K || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    var k = e.key, m = null;
+    if (/^[0-9]$/.test(k)) m = k; else if (k === '+' || k === '-' || k === '/') m = k; else if (k === '*' || k === 'x' || k === 'X') m = '*';
+    else if (k === ',' || k === '.') return e.preventDefault();
+    else if (k === 'Backspace') m = 'B'; else if (k === 'Delete' || k === 'c' || k === 'C') m = 'C'; else if (k === '=') m = '=';
+    else if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); A['bu-kok'](); return; }
+    else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); A['bu-kx'](); return; }
+    if (m == null) return;
+    e.preventDefault(); e.stopPropagation(); A['bu-kp']({dataset: {v: m}});
+  }, true);
 
   // ------------------------------------------------------------ sheet
   function shHead(title, sub) { return '<div class="bu-gr"></div><div class="bu-sht">' + esc(title) + '</div>' + (sub ? '<div class="bu-shs">' + esc(sub) + '</div>' : ''); }

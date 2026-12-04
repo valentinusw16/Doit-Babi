@@ -63,3 +63,6 @@
 .seg,.x-seg,.m-fseg{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .seg button.on,.x-seg button.on,.m-fseg button.on{background:var(--accent);color:var(--accent-ink,#fff);box-shadow:none}
 .bu-segs button{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.bu-segs button.on{background:var(--accent);color:var(--accent-ink,#fff);box-shadow:none}
+
+/* v4.6.3: foto profil + judul halaman sejajar tepi konten (halaman dari Menu/Lainnya tidak lagi menjorok 16px) */
+html.x42pg .m-top{padding-left:0;padding-right:0}

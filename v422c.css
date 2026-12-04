@@ -261,3 +261,13 @@
 #m5c .sg{margin-top:12px;margin-bottom:6px}
 #m5c .ag,#m5c .gg{margin-bottom:12px}
 #m5c .alst.lim5,#m5c .slst.lim5{padding:3px 2px 3px 0}
+
+/* v4.6.3: daftar tepat 5 baris (tidak terpotong), akun cari-dulu maks 4 baris, pilihan menutup setelah dipilih */
+#m5c .slst.lim5,#m5c .alst.lim5,#m5c .slst.bw.lim5{max-height:calc(5 * 48px + 4 * 5px);padding:0 2px 0 0;gap:5px;scroll-snap-type:y mandatory;-webkit-mask-image:none;mask-image:none}
+#m5c .lim5 .sr,#m5c .lim5 .ar{height:48px;min-height:48px;scroll-snap-align:start;flex:0 0 auto}
+#m5c .lim5 .sr .tx small,#m5c .lim5 .ar .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m5c .alst.r4{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+#m5c .alst.r4 .ar{height:48px;min-height:48px;padding:5px 10px}
+#m5c .alst.r4 .ar .lg{width:34px;height:34px;border-radius:11px}
+#m5c .nr.hint,#m5c .nr.more{font-size:12px;color:var(--muted);text-align:center;padding:8px 4px}
+#m5c .bxx .ck{color:var(--tc,var(--accent))}
