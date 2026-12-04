@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.7.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -32,7 +32,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.7.0';
   function isNow(k) { return k === today().substr(0, 7); }
   function allLines() { return X.plan.allBudgetLines(); }
   function katOf(kode) { return S.M.katByKode[kode]; }
-  /* v4.7.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
+  /* v4.8.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
   var WDS = [['', ''], ['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']];
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function dim(k) { return new Date(+k.substr(0, 4), +k.substr(5, 2), 0).getDate(); }
@@ -255,11 +255,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.7.0';
   // ------------------------------------------------------------ tombol + dan Catat (formulir Catat asli)
   function catat(ini) { if (X.m5c) X.m5c.open(ini); else X.openForm(ini); }
   A['bu-add'] = function (el) { var J = B.curJenis(), i = model(J, B.curMonth()).items.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!i) return; catat(i.kode ? {jenis: J, kodeAkun: i.kode} : {jenis: J}); };
-  A['bu-pay'] = function (el) {
-    var J = B.curJenis(), e = model(J, B.curMonth()).fixed.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return;
+  function payEntry(J, e) {
     var ini = {jenis: J, jumlah: Math.round(e.amt)}; if (e.item.kode) ini.kodeAkun = e.item.kode;
     if (e.row && (e.row.n || '').trim()) { if (J === 'Income') ini.toko = e.row.n.trim(); else ini.barang = e.row.n.trim(); }
     catat(ini);
+  }
+  A['bu-pay'] = function (el) {
+    var J = B.curJenis(), e = model(J, B.curMonth()).fixed.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return;
+    payEntry(J, e);
   };
 
   // ------------------------------------------------------------ navigasi layar
@@ -448,5 +451,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.7.0';
   // Rutin dihapus: kartu jatuh tempo & saran rutin tidak lagi tampil
   X.hooks.homeTop = function () { return ''; };
   X.hooks.txTop = function () { return ''; };
-  X.bu = {render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
+  X.bu = {pay: payEntry, cls: cls, render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
 })();

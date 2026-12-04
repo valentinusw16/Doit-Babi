@@ -75,3 +75,26 @@ html.x42pg .m-top{padding-left:0;padding-right:0}
 .bu-wds{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 6px}
 .bu-wds button{padding:11px 0;border-radius:12px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
 .bu-wds button.on{background:var(--accent);color:var(--accent-ink,#fff);box-shadow:none}
+
+/* v4.8.0 tombol Kembali di header */
+.m-bk{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--card,#fff);border:1px solid var(--line,#e3e8ec);color:var(--accent);padding:0;cursor:pointer}
+.m-bk svg{width:20px;height:20px}
+.w4t .w4par{display:block;font-size:10.5px;color:var(--muted);line-height:1.1;font-weight:500}
+.w4top .m-tl{align-items:center}
+
+/* v4.8.0 Pengingat */
+.rm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.rm-t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;text-align:left;color:var(--ink);cursor:pointer;font:inherit;min-width:0}
+.rm-n{font-size:28px;line-height:1;font-weight:700;color:var(--c)}
+.rm-t span{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}
+.rm-t span b{font-size:12.5px;font-weight:600}
+.rm-t small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-r .x-ok{border:0;font-family:inherit}
+.rm-mo{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:none;border:0;color:var(--muted);cursor:pointer}
+.rm-act{margin-top:14px}
+.rm-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rm-cek{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 4px}
+.rm-cek svg{width:16px;height:16px}
+.rm-ck{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card,#fff);border:1px solid var(--line,#e3e8ec);color:var(--muted);cursor:pointer;padding:0}
+.rm-ck svg{width:16px;height:16px}
+.rm-ck.on{background:var(--in);color:#fff;border-color:var(--in)}

@@ -46,9 +46,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   var PG = {};
   function page(key, def) { PG[key] = def; }
   function go(key, arg2) { if (M.sheet) close(function () { X.openPage('x42', key, arg2); }); else X.openPage('x42', key, arg2); window.scrollTo(0, 0); }
+  function parentTitle() { var st = S.stack || [], q = st.length ? st[st.length - 1] : null; if (!q || q.name !== 'x42') return ''; var d = PG[q.arg]; return d ? d.title(q) : ''; }
   function topbarFor(title, right) {
-    var us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1, who = all ? us.slice(0, 2).reverse() : [I.curUser()];
-    return '<div class="m-top w4top x-top"><div class="m-tl"><button class="m-avs" data-m="user" aria-label="' + esc(T('usr')) + '">' + who.map(function (u) { return I.avp(u); }).join('') + '</button><div class="w4t"><b>' + esc(title) + '</b></div></div><div class="m-tr">' + (right || '') + '</div></div>';
+    var par = parentTitle();
+    return '<div class="m-top w4top x-top"><div class="m-tl"><button class="m-bk" data-x="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><div class="w4t">' + (par ? '<small class="w4par">' + esc(par) + '</small>' : '') + '<b>' + esc(title) + '</b></div></div><div class="m-tr">' + (right || '') + '</div></div>';
   }
   X.pages = X.pages || {};
   X.pages.x42 = {
@@ -58,8 +59,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   function curPg() { return S.page && S.page.name === 'x42' ? S.page : null; }
   function dockBar() {
     var o = $('#w4a4.x42bar'); if (o) o.remove(); var p = curPg(); if (!p) return; o = $('#w4a4'); if (o) o.remove(); var d = PG[p.arg]; if (!d) return;
-    var act = d.action ? d.action(p) : '';
-    document.body.insertAdjacentHTML('beforeend', '<div class="w4a4 x42bar" id="w4a4"><button class="m-rb m-panel" data-x="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><div class="w4a4r">' + act + '</div></div>');
+    var act = d.action ? d.action(p) : ''; if (!act) return;
+    document.body.insertAdjacentHTML('beforeend', '<div class="w4a4 x42bar" id="w4a4"><div></div><div class="w4a4r">' + act + '</div></div>');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-x="back"]'); if (b) { e.stopPropagation(); X.goBack(); } }, true);
 
@@ -69,9 +70,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   var hd0 = X.m4.header;
   X.m4.header = function (title) {
     if (S.tab !== 'beranda' || S.page) return hd0.apply(this, arguments);
-    var h = hd0.apply(this, arguments), us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1, who = all ? us.slice(0, 2).reverse() : [I.curUser()], un = X.unreadCount();
+    var h = hd0.apply(this, arguments), us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1, who = all ? us.slice(0, 2).reverse() : [I.curUser()], un = X.unreadCount() + (X.rem ? X.rem.count() : 0);
     return '<div class="m-top x-top"><div class="m-tl"><button class="m-avs" data-m="user" aria-label="' + esc(T('usr')) + '">' + who.map(function (u) { return I.avp(u); }).join('') + '</button><button id="sync" class="m-sync" data-act="sync"><i></i></button></div>' +
-      '<div class="m-tr"><div class="x-cap m-panel"><div class="x-clk">' + clk() + '</div><i class="x-vd"></i><button class="x-bell' + (un ? ' has' : '') + '" id="m-bell" data-act="page" data-v="notif" aria-label="' + esc(X.t('pg.notif')) + '">' + IC.bell + (un ? '<b class="m-bd">' + (un > 9 ? '9+' : un) + '</b>' : '') + '</button></div></div></div>';
+      '<div class="m-tr"><div class="x-cap m-panel"><div class="x-clk">' + clk() + '</div><i class="x-vd"></i><button class="x-bell' + (un ? ' has' : '') + '" id="m-bell" data-x="ling" aria-label="' + esc(X.t('pg.notif')) + '">' + IC.bell + (un ? '<b class="m-bd">' + (un > 99 ? '99+' : un) + '</b>' : '') + '</button></div></div></div>';
   };
 
   var hdW = X.m4.header;
@@ -118,6 +119,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   function lastAdjust() {
     var last = {}, kat = {}; S.M.kategori.forEach(function (k) { if (k.SubKategori === 'Adjust Gain' || k.SubKategori === 'Adjust Loss') kat[k.KodeAkun] = 1; });
     for (var id in S.tx) { var x = S.tx[id]; if (x.Status !== 'Aktif') continue; if (kat[x.KodeAkun] || /^Edit saldo|^Balance edit/.test(x.Catatan || '')) { var d = x.Waktu.substr(0, 10); if (!last[x.Dompet] || last[x.Dompet] < d) last[x.Dompet] = d; } }
+    try { var mk = X.rem && X.rem.marks(); if (mk) for (var q in mk) if (!last[q] || last[q] < mk[q]) last[q] = mk[q]; } catch (er) {}
     return last;
   }
   function staleAccounts() {
@@ -152,7 +154,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     I.setData(I.build()); var d = I.data(), k = I.tod(), us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1, who = all ? us.slice(0, 2).reverse().join(' & ') : I.curUser();
     var r = X.rangeOf('bulan'), is = C.incomeStatement(X.getOpLines(), S.M, r.start, r.end, d.f);
     var h = '<div class="m-gr"><h1>' + esc(T(k) + ', ' + who + '!') + '</h1><p>' + esc(T({pagi: 'sp', siang: 'ss', sore: 'so', malam: 'sm'}[k])) + '</p></div>';
-    h += '<div class="w4home" id="m-nwal">' + W.skHTML('home', W.itemsHome()) + '</div>' + quick() + remHTML();
+    h += '<div class="w4home" id="m-nwal">' + W.skHTML('home', W.itemsHome()) + '</div>' + quick() + (X.rem ? X.rem.tiles() : remHTML());
     h += '<div class="m-sh"><h2>' + T('rec') + '</h2><button data-act="tab" data-v="transaksi">' + T('all') + IC.chev + '</button></div>';
     h += '<div class="m-io"><div class="m-panel i1">' + IC.down + '<div><small>' + T('min') + '</small><b>' + rp(is.pendapatan.total) + '</b></div></div><div class="m-panel i2">' + IC.up + '<div><small>' + T('mout') + '</small><b>' + rp(is.beban.total) + '</b></div></div></div>';
     h += '<div class="m-panel m-txp">' + I.recent() + '</div>';
@@ -204,7 +206,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     var w = myWallets().filter(function (x) { return x.nama === nama; })[0];
     if (!w) { X.toast(L('Saldo hanya bisa dicocokkan oleh pemilik akun', 'Only the account owner can edit its balance')); return; }
     sheet('eb1', '<h3>' + L('Edit balance', 'Edit balance') + '</h3><div class="m-sub">' + esc(w.nama) + '</div><div class="m-panel x-ebb"><small>' + L('Saldo buku', 'Book balance') + '</small><b>' + rp(w.saldo) + '</b></div>' +
-      '<div class="x-fld"><label>' + L('Saldo sebenarnya', 'Actual balance') + '</label><input id="x-eb1" inputmode="numeric" data-nocalc="1" placeholder="' + C.fmtNum(w.saldo) + '" autocomplete="off"></div><div id="x-eb1d"></div><p class="x-note">' + esc(X.t('sd.note')) + '</p>' +
+      '<div class="x-fld"><label>' + L('Saldo sebenarnya', 'Actual balance') + '</label><input id="x-eb1" inputmode="numeric" data-nocalc="1" placeholder="' + C.fmtNum(w.saldo) + '" autocomplete="off"></div><div id="x-eb1d"></div><button class="x-b2 rm-cek" data-x="cek1" data-v="' + esc(w.nama) + '">' + IC.check + L('Saldo masih cocok', 'Balance still matches') + '</button><p class="x-note">' + esc(X.t('sd.note')) + '</p>' +
       foot('<button class="x-b2" data-x="sclose">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-x="eb1save" data-v="' + esc(w.nama) + '">' + IC.check + L('Simpan', 'Save') + '</button>'));
   }
   function numVal(el) { var v = String(el.value || '').replace(/\D/g, ''); return v ? +v : NaN; }
@@ -226,7 +228,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       return '<p class="x-note">' + L('Cocokkan saldo semua akun sekaligus. Kosongkan yang tidak berubah.', 'Check every account at once. Leave unchanged ones empty.') + '</p>' + Object.keys(g).map(function (k) {
         return '<div class="m-sh x-sm"><h2>' + esc(dn(k)) + '</h2></div><div class="m-panel x-list">' + g[k].map(function (w) {
           var l = last[w.nama], dd = l ? C2.daysBetween(l, today) : null;
-          return '<div class="x-row x-er"><span class="x-rm"><b>' + esc(w.nama) + '</b><small>' + L('Saldo buku ', 'Book ') + rp(w.saldo) + ' · <span class="' + (dd == null || dd > 30 ? 'x-old' : '') + '">' + (dd == null ? L('belum pernah', 'never') : dd === 0 ? L('hari ini', 'today') : L(dd + ' hari lalu', dd + ' days ago')) + '</span></small><span data-ebd="' + esc(w.nama) + '">' + diffTag(w, EBV[w.nama]) + '</span></span><input class="x-ein" data-ebi="' + esc(w.nama) + '" inputmode="numeric" data-nocalc="1" placeholder="' + C.fmtNum(w.saldo) + '" value="' + (EBV[w.nama] != null ? C.fmtNum(EBV[w.nama]) : '') + '"></div>';
+          return '<div class="x-row x-er"><span class="x-rm"><b>' + esc(w.nama) + '</b><small>' + L('Saldo buku ', 'Book ') + rp(w.saldo) + ' · <span class="' + (dd == null || dd > 30 ? 'x-old' : '') + '">' + (dd == null ? L('belum pernah', 'never') : dd === 0 ? L('hari ini', 'today') : L(dd + ' hari lalu', dd + ' days ago')) + '</span></small><span data-ebd="' + esc(w.nama) + '">' + diffTag(w, EBV[w.nama]) + '</span></span><button class="rm-ck' + (dd === 0 ? ' on' : '') + '" data-x="cekt" data-v="' + esc(w.nama) + '" aria-label="' + L('Saldo masih cocok', 'Still matches') + '">' + IC.check + '</button><input class="x-ein" data-ebi="' + esc(w.nama) + '" inputmode="numeric" data-nocalc="1" placeholder="' + C.fmtNum(w.saldo) + '" value="' + (EBV[w.nama] != null ? C.fmtNum(EBV[w.nama]) : '') + '"></div>';
         }).join('') + '</div>';
       }).join('');
     },
@@ -271,8 +273,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     else if (a === 'nbset') { stop(); NBT.bg = v || null; resheet(nbHTML(NBT)); }
     else if (a === 'nbsave') { stop(); NB.bg = NBT.bg; NB.dim = NBT.dim; try { if (NB.bg) localStorage.setItem('doit_nwbg', NB.bg); else localStorage.removeItem('doit_nwbg'); localStorage.setItem('doit_nwdim', NB.dim); } catch (er) { X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save')); } close(function () { nbApply(); }); }
     else if (a === 'eb1') { stop(); eb1(v); }
-    else if (a === 'eb1save') { stop(); var w = myWallets().filter(function (x) { return x.nama === v; })[0], n = numVal($('#x-eb1')); if (!w || isNaN(n)) { close(); return; } try { var k = postAdjust(w, n); close(function () { X.touch(); X.render(); X.toast(k ? X.t('sd.done', 1) : X.t('sd.none')); X.syncNow(); }); } catch (er) { X.toast(er.message); } }
-    else if (a === 'ebsave') { stop(); var ws = myWallets(), cnt = 0; try { ws.forEach(function (w) { if (EBV[w.nama] != null) cnt += postAdjust(w, EBV[w.nama]); }); EBV = {}; X.touch(); X.render(); X.toast(cnt ? X.t('sd.done', cnt) : X.t('sd.none')); if (cnt) X.syncNow(); } catch (er) { X.toast(er.message); } }
+    else if (a === 'eb1save') { stop(); var w = myWallets().filter(function (x) { return x.nama === v; })[0], n = numVal($('#x-eb1')); if (!w || isNaN(n)) { close(); return; } if (n === w.saldo) { close(function () { if (X.rem) X.rem.cek(w.nama); }); return; } try { var k = postAdjust(w, n); close(function () { X.touch(); X.render(); X.toast(k ? X.t('sd.done', 1) : X.t('sd.none')); X.syncNow(); }); } catch (er) { X.toast(er.message); } }
+    else if (a === 'ebsave') { stop(); var ws = myWallets(), cnt = 0; try { ws.forEach(function (w) { if (EBV[w.nama] != null) { if (EBV[w.nama] === w.saldo) { if (X.rem) X.rem.cek(w.nama); } else cnt += postAdjust(w, EBV[w.nama]); } }); EBV = {}; X.touch(); X.render(); X.toast(cnt ? X.t('sd.done', cnt) : X.t('sd.none')); if (cnt) X.syncNow(); } catch (er) { X.toast(er.message); } }
     else if (a === 'rutok') { stop(); try { X.plan.logAll(v); } catch (er) { X.toast(String(er.message || er)); } }
     else if (a === 'rut') { stop(); go('rut'); }
     else if (a === 'draft') { stop(); if (X.m5c && X.m5c.resume) X.m5c.resume(); }

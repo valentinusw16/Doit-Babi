@@ -212,6 +212,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   function who() { var us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1; return all ? us.slice(0, 2).reverse() : [I.curUser()]; }
   function topbar() {
     var tl = '<button class="m-avs" data-m="user" aria-label="' + esc(T('usr')) + '">' + who().map(function (u) { return I.avp(u); }).join('') + '</button>', tr = '', tt = '';
+    if (S.tab === 'dompet' && (M.wl2 || M.wal)) tl = '<button class="m-bk" data-w4="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button>';
     if (S.tab === 'transaksi') { tt = '<div class="w4t"><b>' + esc(X.t('nav.tx')) + '</b></div>'; var q = X.m5t ? X.m5t.title() : '', m = /<div class="t5i">([\s\S]*)<\/div><\/div>\s*$/.exec(q); tr = m ? m[1] : ''; }
     else if (S.tab === 'laporan') tt = '<div class="w4t"><b>' + esc(X.t('nav.report')) + '</b></div>';
     else if (S.tab === 'dompet') { var cr = crumbOf(); tt = '<div class="w4t tcrm" data-w4crm="1"><b>' + esc(cr.lvl === 4 ? cr.acc : cr.lvl === 3 ? cr.sub : cr.cat) + '</b><span class="cv">' + IC.chev + '</span></div>'; tr = '<button class="m-ib" data-m="eye" style="color:var(--muted)" aria-label="Mata">' + (M.hide ? IC.eyeoff : IC.eye) + '</button>'; }
@@ -253,7 +254,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   }
   function a4barHTML() {
     var w = wById(M.wal), c = w && w.cards[Math.min(M.di || 0, w.cards.length - 1)]; if (!c) return '';
-    return '<div class="w4a4" id="w4a4"><button class="m-rb m-panel" data-w4="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button><div class="w4a4r"><button class="w4ubah m-panel" data-m="edit">' + IC.edit + L('Ubah', 'Edit') + '</button><button class="m-rb m-panel" data-w4="log" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div></div>';
+    return '<div class="w4a4" id="w4a4"><div></div><div class="w4a4r"><button class="w4ubah m-panel" data-m="edit">' + IC.edit + L('Ubah', 'Edit') + '</button><button class="m-rb m-panel" data-w4="log" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button></div></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-w4="log"]'); if (!b) return; var w = wById(M.wal), c = w && w.cards[Math.min(M.di || 0, w.cards.length - 1)];

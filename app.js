@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = window.Core, C2 = window.Core2, L = window.I18N, t = L.t;
-  var VERSION = '4.7.0', APP_NAME = 'Do it';
+  var VERSION = '4.8.0', APP_NAME = 'Do it';
   var X = window.DoIt = {hooks: {}, pages: {}, repKinds: {}};
 
   // ---------------------------------------------------------------- util
@@ -802,8 +802,9 @@
   }, {passive: true});
   document.addEventListener('touchend', function (e) {
     var sw = SW; SW = null;
-    if (!sw || !S.cfg || S.page || $('#overlay').innerHTML || $('#overlay2').innerHTML) return;
+    if (!sw || !S.cfg || $('#overlay').innerHTML || $('#overlay2').innerHTML) return;
     var p1 = e.changedTouches[0], dx = p1.clientX - sw.x, dy = p1.clientY - sw.y;
+    if (S.page) { if (sw.x < 24 && dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - sw.t < 800) goBack(false); return; }
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - sw.t > 800) return;
     if (sw.x < 24 || sw.x > window.innerWidth - 24 || hScrollable(sw.el)) return;
     var i = TABS.indexOf(S.tab), n = dx < 0 ? i + 1 : i - 1;
