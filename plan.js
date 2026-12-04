@@ -511,7 +511,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['plan'] = '3.3.0';
       openForm('bl', l.id, Object.assign({rincian: [], ov: {}}, JSON.parse(JSON.stringify(l)), {ovm: l.ov && l.ov[k] != null ? l.ov[k] : 0}), {grupId: grup ? grup.id : null});
     },
     'bl-save': function () {
-      var d = PF.d, k = curMonth(), rin = (d.rincian || []).filter(function (r) { return (r.n || '').trim() || +r.j; }).map(function (r) { return {n: (r.n || '').trim(), j: +r.j || 0, k: +r.k || 1}; });
+      var d = PF.d, k = curMonth(), rin = (d.rincian || []).filter(function (r) { return (r.n || '').trim() || +r.j; }).map(function (r) { var o = {n: (r.n || '').trim(), j: +r.j || 0, k: +r.k || 1}; if (r.fr) o.fr = r.fr; if (+r.hr > 0) o.hr = +r.hr; if (+r.hw > 0) o.hw = +r.hw; return o; });
       var jumlah = rin.length ? rincianTotal(rin) : (+d.jumlah || 0);
       if (!(jumlah > 0)) { PF.err = t('bl.err.amount'); renderForm(); return; }
       var ov = Object.assign({}, d.ov || {}); if (+d.ovm > 0) ov[k] = +d.ovm; else delete ov[k];
