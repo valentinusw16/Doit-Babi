@@ -156,6 +156,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42p'] = '4.2.0';
   }
   Z.page('bud', {title: function () { return 'Budget'; },
     render: function () {
+      if (X.bu && X.bu.render) return X.bu.render();
       var k = mk('bud'); S.bm = k;
       var I2 = budSec('Income', k), E = budSec('Expense', k), sv = I2.plan - E.plan;
       return monthNav('bud', k) + '<div class="m-panel x-pl"><div class="fl"><div><small>' + L('Pendapatan', 'Income') + '</small><b class="in">' + sr(I2.plan) + '</b></div><span>−</span><div><small>' + L('Pengeluaran', 'Expenses') + '</small><b class="out">' + sr(E.plan) + '</b></div><span>=</span><div><small>' + L('Untuk ditabung', 'To save') + '</small><b>' + sr(sv) + '</b></div></div>' +
@@ -165,7 +166,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42p'] = '4.2.0';
         '<div class="m-sh x-sm"><h2>3 · ' + L('Sisa untuk ditabung', 'Left to save') + '</h2></div><div class="m-panel x-sv"><b class="' + (sv >= 0 ? 'in' : 'out') + '">' + rp(sv) + '</b><small class="x-mut">' + (sv >= 0 ? L('Bisa diarahkan ke Goals, mis. Dana darurat.', 'Can go to Goals, e.g. Emergency fund.') : L('Pengeluaran melebihi pendapatan.', 'Expenses exceed income.')) + '</small></div>' +
         '<p class="x-note">' + L('Kategori dan subkategori diambil dari menu Kategori. Rincian anggaran (harga × berapa kali) diisi di formulir tiap baris.', 'Categories come from the Categories menu. Budget items (price × times) are filled in each line\'s form.') + '</p>';
     },
-    action: function () { return '<button class="w4ubah m-panel" data-act="bl-realok">' + IC.swap + L('Realokasi', 'Reallocate') + '</button>'; }
+    action: function () { if (X.bu && X.bu.render) return ''; return '<button class="w4ubah m-panel" data-act="bl-realok">' + IC.swap + L('Realokasi', 'Reallocate') + '</button>'; }
   });
 
   /* ---------- Goals ---------- */

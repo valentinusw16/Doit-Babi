@@ -128,7 +128,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   }
   function reminders() {
     var r = [], today = C.todayLocal();
-    try { X.plan.dueList().forEach(function (d) { var rec = d.rec, inc = rec.p && rec.p.jenis === 'Income'; r.push({ic: IC.repeat, c: inc ? 'var(--in)' : 'var(--out)', n: X.plan.recName(rec) + ' · ' + (d.due <= today ? L('jatuh tempo', 'due') + (d.due < today ? ' ' + C.fmtTgl(d.due) : L(' hari ini', ' today')) : C.fmtTgl(d.due)), s: (inc ? '+' : '−') + rp(+rec.jumlah || (rec.p && rec.p.jumlah) || 0) + (rec.p && rec.p.dompet ? ' · ' + rec.p.dompet : '') + (d.more ? ' · +' + d.more : ''), x: 'rut', v: rec.id, btn: d.due <= today}); }); } catch (e) {}
+    try { [].forEach(function (d) { var rec = d.rec, inc = rec.p && rec.p.jenis === 'Income'; r.push({ic: IC.repeat, c: inc ? 'var(--in)' : 'var(--out)', n: X.plan.recName(rec) + ' · ' + (d.due <= today ? L('jatuh tempo', 'due') + (d.due < today ? ' ' + C.fmtTgl(d.due) : L(' hari ini', ' today')) : C.fmtTgl(d.due)), s: (inc ? '+' : '−') + rp(+rec.jumlah || (rec.p && rec.p.jumlah) || 0) + (rec.p && rec.p.dompet ? ' · ' + rec.p.dompet : '') + (d.more ? ' · +' + d.more : ''), x: 'rut', v: rec.id, btn: d.due <= today}); }); } catch (e) {}
     if (X.m5c && X.m5c.draft && X.m5c.draft()) { var dr = X.m5c.draft(); r.push({ic: IC.edit, c: 'var(--accent)', n: L('Draf Catat belum disimpan', 'Unsaved Record draft'), s: (dr.s && (dr.s.n + (dr.s.s ? ' · ' + dr.s.s : ''))) || '', x: 'draft'}); }
     try { X.plan.planAlerts().filter(function (a) { return a.kode === 'pl.bud.near' || a.kode === 'pl.bud.over'; }).slice(0, 2).forEach(function (a) { r.push({ic: IX.bud, c: a.kode === 'pl.bud.over' ? 'var(--out)' : '#c98a1c', n: a.kode === 'pl.bud.over' ? L('Anggaran ' + a.args[0] + ' terlewati', a.args[0] + ' budget exceeded') : L('Anggaran ' + a.args[0] + ' terpakai ' + a.args[1] + '%', a.args[0] + ' budget ' + a.args[1] + '% used'), s: a.args[2] != null ? L('Sisa ', 'Left ') + rp(Math.max(0, a.args[2])) : '', x: 'go', v: 'bud'}); }); } catch (e) {}
     try {
@@ -235,7 +235,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
 
   /* ---------- More ---------- */
   function moreOpen() {
-    var x = [['bud', IX.bud, 'Budget'], ['goal', IX.target, 'Goals'], ['ev', IX.cal, 'Events'], ['rut', IX.repeat, L('Rutin', 'Recurring')], ['eb', IX.scale, 'Edit balance'], ['kat', IX.tag, L('Kategori', 'Categories')], ['ppl', IX.users, L('Orang', 'People')], ['exp', IX.file, L('Ekspor', 'Export')], ['set', IX.gear, L('Pengaturan', 'Settings')]];
+    var x = [['bud', IX.bud, 'Budget'], ['goal', IX.target, 'Goals'], ['ev', IX.cal, 'Events'], ['eb', IX.scale, 'Edit balance'], ['kat', IX.tag, L('Kategori', 'Categories')], ['ppl', IX.users, L('Orang', 'People')], ['exp', IX.file, L('Ekspor', 'Export')], ['set', IX.gear, L('Pengaturan', 'Settings')]];
     sheet('more', '<h3>More</h3><div class="x-mg">' + x.map(function (a) { return '<button data-x="mgo" data-v="' + a[0] + '"><span class="x-mi m-panel">' + a[1] + '</span>' + a[2] + '</button>'; }).join('') + '</div>');
   }
   function mgo(v) {

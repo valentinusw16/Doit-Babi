@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.5.3';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.5.4';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -366,5 +366,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.5.3';
   // Rutin dihapus: kartu jatuh tempo & saran rutin tidak lagi tampil
   X.hooks.homeTop = function () { return ''; };
   X.hooks.txTop = function () { return ''; };
-  X.bu = {model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
+  X.bu = {render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
 })();
