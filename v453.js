@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.6.1';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.6.2';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -293,7 +293,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.6.1';
         }
       });
       if (!ops.length) { U().scr = 'home'; U().W = null; X.render(); return; }
-      rc.batch(ops).then(function () { U().scr = 'home'; U().W = null; X.toast(L('Anggaran ', 'Budget ') + B.monthLabel(k) + L(' diterapkan', ' applied')); X.render(); }).catch(function (e) { X.toast(X.srvErr(e)); });
+      var chunks = []; for (var ci = 0; ci < ops.length; ci += 20) chunks.push(ops.slice(ci, ci + 20)); chunks.reduce(function (pr, ch) { return pr.then(function () { return rc.batch(ch); }); }, Promise.resolve()).then(function () { U().scr = 'home'; U().W = null; X.toast(L('Anggaran ', 'Budget ') + B.monthLabel(k) + L(' diterapkan', ' applied')); X.render(); }).catch(function (e) { X.toast(X.srvErr(e)); });
     }
   });
 
