@@ -65,11 +65,18 @@
     return x.Kategori === line.key;
   }
   /** Pengeluaran per bulan untuk satu baris anggaran: {'YYYY-MM': jumlah}. */
+  /* v4.9.0: transaksi bertag event yang "di luar budget" tidak menggerus kuota (penyedia diatur plan/v490) */
+  var EVX = null, EVOFF = false;
+  function setEvEx(fn) { EVX = fn; }
+  function evTags(x) { return String(x.Tag || '').toLowerCase().split(/[\s,]+/).map(function (s) { return s.replace(/^#/, ''); }).filter(Boolean); }
+  function evExSet() { if (EVOFF || !EVX) return null; try { return EVX() || null; } catch (e) { return null; } }
+  function evHit(x, set) { if (!set) return null; var t = evTags(x), i; for (i = 0; i < t.length; i++) if (set[t[i]]) return t[i]; return null; }
   function spentByMonth(txMap, line, owner) {
-    var m = {};
+    var m = {}, ex = line.jenis === 'Income' ? null : evExSet();
     for (var id in txMap) {
       var x = txMap[id];
       if (x.Status !== 'Aktif' || !lineMatch(line, x)) continue;
+      if (ex && evHit(x, ex)) continue;
       if (owner && owner !== 'Semua' && x.PemilikDompet !== owner) continue;
       var k = monthKey(x.Waktu); m[k] = (m[k] || 0) + (+x.Jumlah || 0);
     }
@@ -113,7 +120,8 @@
   }
   /** Budget vs Actual untuk laporan: gabung per baris + kategori tanpa anggaran. */
   function budgetVsActual(lines, txMap, k, owner) {
-    var bm = budgetMonth(lines, txMap, k, owner), covered = {}, extra = {};
+    EVOFF = true; var bm; try { bm = budgetMonth(lines, txMap, k, owner); } finally { EVOFF = false; }
+    var covered = {}, extra = {};
     bm.rows.forEach(function (r) { var o = r.line.pemilik || '*'; covered[(r.line.scope === 'grup' ? 'g:' : 's:') + r.line.key + '|' + o] = 1; });
     function cov(x) { return ['*', x.PemilikDompet].some(function (o) { return covered['g:' + x.Kategori + '|' + o] || covered['s:' + x.KodeAkun + '|' + o]; }); }
     for (var id in txMap) {
@@ -410,7 +418,7 @@
     addDays: addDays, addMonthsKeep: addMonthsKeep, daysBetween: daysBetween, monthKey: monthKey, addMonthKey: addMonthKey, monthEnd: monthEnd, monthsBetween: monthsBetween,
     nextDue: nextDue, dueDates: dueDates, recTxId: recTxId, nextAfterToday: nextAfterToday,
     spentByMonth: spentByMonth, monthDetail: monthDetail, budgetMonth: budgetMonth, reallocate: reallocate, budgetVsActual: budgetVsActual, budgetReport: budgetReport, projection: projection,
-    eventActual: eventActual, goalProgress: goalProgress,
+    eventActual: eventActual, setEvEx: setEvEx, evHit: evHit, evExSet: evExSet, goalProgress: goalProgress,
     isFixed: isFixed, accrued: accrued, position: position, positionAt: positionAt, priceAt: priceAt, portfolio: portfolio, xirr: xirr,
     monthlySeries: monthlySeries, ratios: ratios, insights: insights, slope: slope, avg: avg, TARGET: TARGET,
     netWorthSeries: netWorthSeries, groupMonthly: groupMonthly, detectRoutine: detectRoutine

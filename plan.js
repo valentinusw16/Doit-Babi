@@ -205,6 +205,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['plan'] = '3.3.0';
           '<div class="two">' + dateIn(t('ev.from'), 'mulai', d.mulai) + dateIn(t('ev.to'), 'selesai', d.selesai) + '</div>' + money(t('ev.budget'), 'anggaran', d.anggaran);
         h += X.v361 ? X.v361.evItems(d) : '';
         h += '<details class="adv"' + (d.tag ? ' open' : '') + '><summary>' + t('pf.adv') + '</summary>' + inp(t('ev.tag'), 'tag', d.tag, '#liburan-bali') + '<div class="muted sm" style="margin:4px 2px 0">' + t('ev.tag.hint') + '</div></details>';
+        h += '<div style="margin-top:14px">' + toggle(X.L2 ? 'Ikut kuota Budget' : 'Ikut kuota Budget', 'ikut', d.ikut) + '<div class="muted sm" style="margin:4px 2px 0">Mati (bawaan): pengeluaran bertag event memakai dana event dan tidak menggerus kuota Budget kategori. Nyalakan hanya bila event ini ikut dihitung di Budget.</div></div>';
         return h;
       },
       foot: function () { return saveDel('ev-save', 'ev-del'); }
@@ -547,13 +548,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['plan'] = '3.3.0';
     'pf-radd': function (el) { var l = el.dataset.list; PF.d[l] = PF.d[l] || []; PF.d[l].push(l === 'items' ? {g: expenseGroups()[0], k: '', s: '', b: '', j: 0} : {n: '', j: 0, k: 1}); renderForm(); },
     'pf-rdel': function (el) { PF.d[el.dataset.list].splice(+el.dataset.i, 1); renderForm(); },
     // event
-    'ev-new': function () { openForm('ev', null, {nama: '', tag: '', mulai: '', selesai: '', anggaran: 0, items: []}); },
-    'ev-open': function (el) { var e = rc.list('event').filter(function (x) { return x.id === el.dataset.id; })[0]; if (e) openForm('ev', e.id, JSON.parse(JSON.stringify(e))); },
+    'ev-new': function () { openForm('ev', null, {nama: '', tag: '', mulai: '', selesai: '', anggaran: 0, items: [], ikut: false}); },
+    'ev-open': function (el) { var e = rc.list('event').filter(function (x) { return x.id === el.dataset.id; })[0]; if (e) openForm('ev', e.id, Object.assign(JSON.parse(JSON.stringify(e)), {ikut: e.ikutBudget === true})); },
     'ev-save': function () {
       var d = PF.d, nama = (d.nama || '').trim(), tag = norm(d.tag || nama);
       if (nama.length < 2) { PF.err = t('w.short'); renderForm(); return; }
       var items = X.v361.evItemsOut(d.items);
-      saveVia(rc.save('event', {nama: nama, tag: '#' + tag, mulai: d.mulai || '', selesai: d.selesai || '', anggaran: +d.anggaran || rincianTotal(items.map(function (i) { return {j: i.j, k: 1}; })), items: items, foto: d.foto || '', aktif: true}, PF.id));
+      saveVia(rc.save('event', {nama: nama, tag: '#' + tag, mulai: d.mulai || '', selesai: d.selesai || '', anggaran: +d.anggaran || rincianTotal(items.map(function (i) { return {j: i.j, k: 1}; })), items: items, foto: d.foto || '', ikut: !!d.ikut, ikutBudget: !!d.ikut, aktif: true}, PF.id));
     },
     'ph-pick': function () { var i = document.getElementById('file-ph'); if (i) i.click(); },
     'ph-del': function () { if (PF && PF.d) { PF.d.foto = ''; renderForm(); } },

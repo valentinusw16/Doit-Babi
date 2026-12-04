@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.8.0';
-/* Do it v4.8.0 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.0';
+/* Do it v4.9.0 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
    dan penanda "Saldo masih cocok" (disimpan di Rencana, tanpa transaksi 0). */
 (function () {
   'use strict';
@@ -47,8 +47,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.8.0';
     });
   }
   function draf(out) {
-    var dr = X.m5c && X.m5c.draft && X.m5c.draft(); if (!dr || hidden('draf')) return;
-    out.push({g: 'draf', key: 'draf', ic: IC.edit, c: 'var(--accent)', n: L('Draf Catat belum disimpan', 'Unsaved Record draft'), s: (dr.s && (dr.s.n + (dr.s.s ? ' · ' + dr.s.s : ''))) || '', o: '0', btn: {x: 'draft', t: L('Lanjutkan', 'Resume')}, ign: L('Buang draf', 'Discard draft'), discard: true});
+    var dr = X.m5c && X.m5c.draft && X.m5c.draft();
+    if (dr && !hidden('draf')) out.push({g: 'draf', key: 'draf', ic: IC.edit, c: 'var(--accent)', n: L('Draf Catat belum disimpan', 'Unsaved Record draft'), s: (dr.s && (dr.s.n + (dr.s.s ? ' · ' + dr.s.s : ''))) || '', o: '0', btn: {x: 'draft', t: L('Lanjutkan', 'Resume')}, ign: L('Buang draf', 'Discard draft'), discard: true});
+    var wd = X.bu && X.bu.wd && X.bu.wd.get();
+    if (wd && !hidden('wdraf')) out.push({g: 'draf', key: 'wdraf', ic: IX.bud, c: 'var(--accent)', n: L('Penyusunan anggaran belum diterapkan', 'Unfinished budget plan'), s: L('Langkah ' + wd.step + ' dari 3', 'Step ' + wd.step + ' of 3') + ' · ' + wd.ago, o: '1', btn: {x: 'wdres', t: L('Lanjutkan', 'Resume')}, ign: L('Buang draf', 'Discard draft'), discardFn: X.bu.wd.clear});
   }
   function debts(out, t, soon) {
     var D; try { D = X.debtPeople(X.fObj(S.owner)); } catch (e) { return; }
@@ -122,8 +124,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.8.0';
     if (a === 'ling') { stop(); openLing(v); }
     else if (a === 'remm') { stop(); moreSheet(v); }
     else if (a === 'remsnz') { stop(); hset(v, C2.addDays(today(), 1)); afterHide(); }
-    else if (a === 'remign') { stop(); var i = CACHE[v]; if (i && i.discard && X.m5c && X.m5c.discard) X.m5c.discard(); else hset(v, i && i.ignUntil ? i.ignUntil : '9999-12-31'); afterHide(); }
+    else if (a === 'remign') { stop(); var i = CACHE[v]; if (i && i.discardFn) i.discardFn(); else if (i && i.discard && X.m5c && X.m5c.discard) X.m5c.discard(); else hset(v, i && i.ignUntil ? i.ignUntil : '9999-12-31'); afterHide(); }
     else if (a === 'rembill') { stop(); var q = CACHE[v] || items().filter(function (z) { return z.key === v; })[0]; if (q) X.bu.pay(q.J, q.e); }
+    else if (a === 'wdres') { stop(); X.bu.wd.resume(); Z.go('bud'); }
     else if (a === 'cek1') { stop(); Z.close(function () { cek(v); }); }
     else if (a === 'cekt') { stop(); cek(v); }
   }, true);

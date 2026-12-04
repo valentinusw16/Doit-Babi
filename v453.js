@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.9.0';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -32,7 +32,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   function isNow(k) { return k === today().substr(0, 7); }
   function allLines() { return X.plan.allBudgetLines(); }
   function katOf(kode) { return S.M.katByKode[kode]; }
-  /* v4.8.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
+  /* v4.9.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
   var WDS = [['', ''], ['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']];
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function dim(k) { return new Date(+k.substr(0, 4), +k.substr(5, 2), 0).getDate(); }
@@ -41,10 +41,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   function hasSch(r) { return !!r && (r.fr === 'w' ? +r.hw > 0 : +r.hr > 0); }
   function rowMonth(r, k) { var j = +r.j || 0; return r.fr === 'w' && +r.hw > 0 ? j * wDays(k, r.hw).length : j; }
   function rowsTotal(rows, k) { return (rows || []).reduce(function (a, r) { return a + rowMonth(r, k); }, 0); }
-  function schShort(r) { return r.fr === 'w' ? L('Tiap ', 'Every ') + WDS[+r.hw][1] : L('Tgl ', 'Day ') + r.hr + L(' tiap bulan', ' monthly'); }
+  function isEnd(hr) { return +hr >= 99; }
+  function schShort(r) { return r.fr === 'w' ? L('Tiap ', 'Every ') + WDS[+r.hw][1] : isEnd(r.hr) ? L('Akhir bulan', 'Month end') : L('Tgl ', 'Day ') + r.hr + L(' tiap bulan', ' monthly'); }
   function schBrief(rows, hr) {
-    var u = [], l = (rows || []).filter(hasSch).map(function (r) { return r.fr === 'w' ? WDS[+r.hw][0] : L('Tgl ', 'Day ') + r.hr; });
-    if (!l.length && hr > 0) l = [L('Tgl ', 'Day ') + hr]; l.forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); });
+    var u = [], l = (rows || []).filter(hasSch).map(function (r) { return r.fr === 'w' ? WDS[+r.hw][0] : isEnd(r.hr) ? L('Akhir bulan', 'Month end') : L('Tgl ', 'Day ') + r.hr; });
+    if (!l.length && hr > 0) l = [isEnd(hr) ? L('Akhir bulan', 'Month end') : L('Tgl ', 'Day ') + hr]; l.forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); });
     return u.length > 2 ? u.length + L(' jadwal', ' schedules') : u.join(', ');
   }
   function occs(items, J, k) {
@@ -91,9 +92,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   function ownerLabel() { return S.owner === 'Semua' ? L('Semua', 'All') : S.owner; }
 
   // ------------------------------------------------------------ BERANDA
-  function catRow(c, J) {
+  function pct(v, tot) { if (!(tot > 0) || !(v > 0)) return ''; var p = v / tot * 100; return (p >= 1 ? String(Math.round(p)) : p.toFixed(1).replace('.', L(',', '.'))) + '%'; }
+  function catRow(c, J, tot) {
     var inc = J === 'Income', k = cls(c.used, c.bud, inc), p = c.bud ? c.used / c.bud : (c.used ? 1 : 0);
-    return '<button class="bu-ln" data-act="bu-open" data-g="' + esc(c.nama) + '"><div class="bu-h">' + gi(c.nama, '', '', 'bu-ci') + '<div class="bu-nm"><b>' + esc(dn(c.nama)) + '</b>' + (k === 'over' ? '<small class="out">' + L('Lewat ', 'Over ') + sh(c.used - c.bud) + '</small>' : '') + '</div><div class="bu-rt"><b>' + num(c.used) + '</b><small>' + L('dari ', 'of ') + num(c.bud) + '</small></div></div><div class="bu-tr ' + k + '"><i style="width:' + Math.min(100, p * 100) + '%"></i></div></button>';
+    return '<button class="bu-ln" data-act="bu-open" data-g="' + esc(c.nama) + '"><div class="bu-h">' + gi(c.nama, '', '', 'bu-ci') + '<div class="bu-nm"><b>' + esc(dn(c.nama)) + '</b>' + (k === 'over' ? '<small class="out">' + L('Lewat ', 'Over ') + sh(c.used - c.bud) + '</small>' : '') + '</div><div class="bu-rt"><b>' + num(c.used) + '</b><small>' + L('dari ', 'of ') + num(c.bud) + (pct(c.bud, tot) ? ' · ' + pct(c.bud, tot) : '') + '</small></div></div><div class="bu-tr ' + k + '"><i style="width:' + Math.min(100, p * 100) + '%"></i></div></button>';
   }
   function fixRow(e, k, inc) {
     var wk = e.row && e.row.fr === 'w' ? WDS[+e.row.hw][0] + ' ' : '';
@@ -104,13 +106,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
     var inc = J === 'Income', k = B.curMonth(), m = model(J, k), T = m.tot, h = '', np = m.fixed.filter(function (i) { return i.paid; }).length, key = J, shown = U().paid[key];
     if (!m.items.length) return '<div class="bu-empty"><b>' + L('Belum ada anggaran bulan ini', 'No budget this month') + '</b><p>' + L('Susun dari pemasukan, lalu isi tiap kategori.', 'Start with income, then fill each category.') + '</p><button class="bu-btn pri" data-act="bu-wiz">' + Ic(P.plan) + L('Susun anggaran', 'Plan budget') + '</button></div>';
     h += '<div class="bu-hero"><div class="lb">' + (inc ? L('Diterima bulan ini', 'Received this month') : L('Sisa bulan ini', 'Left this month')) + '</div><div class="big"><small>Rp</small>' + num(inc ? T.terpakai : T.tersedia - T.terpakai) + '</div><div class="sub">' + (inc ? L('dari target ', 'of target ') + rp(T.tersedia) : L('Terpakai ', 'Spent ') + rp(T.terpakai) + L(' dari ', ' of ') + rp(T.tersedia)) + '</div><div class="bu-stk"><i style="width:' + Math.min(100, T.tersedia ? (T.terpakai / T.tersedia * 100) : 0) + '%"></i></div></div>';
+    var xo = (!inc && X.ev490) ? X.ev490.out(k) : null;
+    if (xo && xo.total) h += '<button class="bu-ln bu-evx" data-x="go" data-v="ev"><div class="bu-h"><span class="bu-ci bu-i2">' + Ic(P.swap) + '</span><div class="bu-nm"><b>' + L('Di luar budget · Event', 'Outside budget · Events') + '</b><small>' + esc(xo.events.map(function (e) { return e.nama; }).join(', ')) + '</small></div><div class="bu-rt"><b>' + num(xo.total) + '</b><small>' + L('tidak menggerus kuota', 'not in quotas') + '</small></div></div></button>';
     if (m.fixed.length) {
       h += '<div class="bu-grp"><span>' + (inc ? L('Pemasukan tetap', 'Fixed income') : L('Tagihan tetap', 'Fixed bills')) + '</span><span>' + np + L(' dari ', ' of ') + m.fixed.length + (inc ? L(' diterima', ' received') : L(' terbayar', ' paid')) + '</span></div>';
       h += m.fixed.filter(function (i) { return !i.paid; }).map(function (i) { return fixRow(i, k, inc); }).join('');
       if (np) h += '<button class="bu-ln bu-fold" data-act="bu-paid" data-k="' + key + '"><span class="bu-ci bu-i2">' + Ic(P.check) + '</span><b>' + np + (inc ? L(' pemasukan sudah diterima', ' received') : L(' tagihan sudah terbayar', ' bills paid')) + '</b>' + Ic(shown ? P.up : P.down) + '</button>';
       if (shown) h += m.fixed.filter(function (i) { return i.paid; }).map(function (i) { return fixRow(i, k, inc); }).join('');
     }
-    if (m.cats.length) h += '<div class="bu-grp"><span>' + (inc ? L('Kategori pemasukan', 'Income categories') : L('Anggaran kategori', 'Category budgets')) + '</span><span></span></div>' + m.cats.map(function (c) { return catRow(c, J); }).join('');
+    if (m.cats.length) h += '<div class="bu-grp"><span>' + (inc ? L('Kategori pemasukan', 'Income categories') : L('Anggaran kategori', 'Category budgets')) + '</span><span></span></div>' + m.cats.map(function (c) { return catRow(c, J, T.tersedia); }).join('');
     return h;
   }
   function vHome() {
@@ -128,7 +132,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
     h += '<div class="bu-card"><div class="bu-row2"><div><div class="muted sm">' + (inc ? L('Diterima', 'Received') : L('Terpakai', 'Spent')) + '</div><div class="bu-b28">' + rp(c.used) + '</div></div><div class="bu-r"><div class="muted sm">' + (inc ? L('Kurang', 'Short') : L('Sisa', 'Left')) + '</div><b class="' + (!inc && left < 0 ? 'out' : '') + '">' + rp(inc ? Math.max(0, left) : left) + '</b></div></div><div class="bu-tr ' + kk + '"><i style="width:' + Math.min(100, c.bud ? c.used / c.bud * 100 : 0) + '%"></i></div><div class="bu-row2 muted sm"><span>' + L('dari ', 'of ') + rp(c.bud) + '</span><span>' + Math.round(c.bud ? c.used / c.bud * 100 : 0) + '%</span></div></div>';
     h += '<div class="bu-sec">' + (inc ? L('Item pemasukan', 'Income items') : L('Item anggaran', 'Budget items')) + '</div><div class="bu-card nop">' + c.items.map(function (i) {
       var lf = i.bud - i.used, p = i.bud ? i.used / i.bud * 100 : 0;
-      return '<div class="bu-it"><div class="bu-h">' + gi(g, i.name, i.kode, 'bu-ci s') + '<div class="bu-nm"><b>' + esc(i.name) + '</b><small>' + esc(i.kode || '') + (i.kode ? ' · ' : '') + i.cnt + L(' transaksi', ' transactions') + '</small></div><div class="bu-rt"><b class="' + (!inc && lf < 0 ? 'out' : '') + '">' + (inc ? L('Kurang ', 'Short ') + sh(Math.max(0, lf)) : (lf < 0 ? L('Lewat ', 'Over ') : L('Sisa ', 'Left ')) + sh(Math.abs(lf))) + '</b><small>' + sh(i.used) + ' / ' + sh(i.bud) + '</small></div><button class="bu-plus" data-act="bu-add" data-id="' + esc(i.id) + '" aria-label="' + L('Catat', 'Record') + '">' + Ic(P.plus) + '</button></div><div class="bu-tr ' + (inc ? 'ok' : (p > 100 ? 'over' : p >= cfg().warn ? 'warn' : 'ok')) + ' thin"><i style="width:' + Math.min(100, p) + '%"></i></div></div>';
+      return '<div class="bu-it"><div class="bu-h">' + gi(g, i.name, i.kode, 'bu-ci s') + '<div class="bu-nm"><b>' + esc(i.name) + '</b><small>' + esc(i.kode || '') + (i.kode ? ' · ' : '') + i.cnt + L(' transaksi', ' transactions') + '</small></div><div class="bu-rt"><b class="' + (!inc && lf < 0 ? 'out' : '') + '">' + (inc ? L('Kurang ', 'Short ') + sh(Math.max(0, lf)) : (lf < 0 ? L('Lewat ', 'Over ') : L('Sisa ', 'Left ')) + sh(Math.abs(lf))) + '</b><small>' + sh(i.used) + ' / ' + sh(i.bud) + (pct(i.bud, m.tot.tersedia) ? ' · ' + pct(i.bud, m.tot.tersedia) : '') + '</small></div><button class="bu-plus" data-act="bu-add" data-id="' + esc(i.id) + '" aria-label="' + L('Catat', 'Record') + '">' + Ic(P.plus) + '</button></div><div class="bu-tr ' + (inc ? 'ok' : (p > 100 ? 'over' : p >= cfg().warn ? 'warn' : 'ok')) + ' thin"><i style="width:' + Math.min(100, p) + '%"></i></div></div>';
     }).join('') + '</div>';
     var tx = []; for (var id in S.tx) { var x = S.tx[id]; if (x.Status === 'Aktif' && x.Jenis === J && x.Kategori === g && C2.monthKey(x.Waktu) === k && (S.owner === 'Semua' || x.PemilikDompet === S.owner)) tx.push(x); }
     tx.sort(function (a, b) { return a.Waktu < b.Waktu ? 1 : -1; });
@@ -198,7 +202,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   function shOpen(html) { $('#overlay').innerHTML = '<div class="scrim" data-act="bu-sc"></div><div class="sheet bu-sh">' + html + '</div>'; }
   function shRender() {
     if (!SHV) return; var f = SHV.k, st = $('#overlay .bu-sh'), y = st ? st.scrollTop : 0;
-    shOpen(f === 'ubah' ? shUbah() : f === 'ro' ? shRo() : f === 'add' ? shAdd() : f === 'rinci' ? shRinci() : f === 'jad' ? shJad() : shSplit());
+    shOpen(f === 'ubah' ? shUbah() : f === 'ro' ? shRo() : f === 'add' ? shAdd() : f === 'rinci' ? shRinci() : f === 'jad' ? shJad() : f === 'wd' ? shWd() : shSplit());
     var n = $('#overlay .bu-sh'); if (n) n.scrollTop = y;
   }
   function shClose() { SHV = null; X.closeOverlays(); }
@@ -292,31 +296,45 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   function wizInit(base) {
     var k = B.curMonth(), W = {step: 1, base: base || 'copy', k: k, items: wizItems('Income', k).concat(wizItems('Expense', k)), v: {}, kd: {}, hr: {}, dt: {}};
     W.items.forEach(function (i) { var key = wkey(i.J, i.kode); W.v[key] = base === 'blank' ? 0 : i.prevBud; W.kd[key] = i.kind; W.hr[key] = i.hari; if (i.det.length && base !== 'blank') { W.dt[key] = i.det.map(function (x) { return JSON.parse(JSON.stringify(x)); }); if (i.hari > 0 && !W.dt[key].some(hasSch)) W.dt[key].forEach(function (x) { x.fr = 'm'; x.hr = i.hari; }); if (W.dt[key].some(function (x) { return x.fr === 'w'; })) W.v[key] = rowsTotal(W.dt[key], k); } });
+    W._s0 = wdSig(W);
     return W;
+  }
+  /* v4.9.0: draf Penyusunan tersimpan otomatis di perangkat */
+  function wdKey() { return 'doit_wizdraft_' + (S.cfg && S.cfg.user || ''); }
+  function wdSig(W) { return JSON.stringify([W.base, W.v, W.kd, W.hr, W.dt]); }
+  function wdLoad() { try { var d = JSON.parse(localStorage.getItem(wdKey()) || 'null'); if (d && d.W && d.W.k >= today().substr(0, 7)) return d; } catch (e) {} return null; }
+  function wdClear() { try { localStorage.removeItem(wdKey()); } catch (e) {} }
+  function wdSave(W) { try { if (W.step === 1 && wdSig(W) === W._s0) return; localStorage.setItem(wdKey(), JSON.stringify({W: W, t: Date.now()})); } catch (e) {} }
+  function wdAgo(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? L('baru saja', 'just now') : m < 60 ? m + L(' menit lalu', ' min ago') : m < 1440 ? Math.round(m / 60) + L(' jam lalu', ' h ago') : Math.round(m / 1440) + L(' hari lalu', ' d ago'); }
+  function shWd() {
+    var d = SHV.d, W = d.W;
+    return shHead(L('Ada draf Penyusunan', 'Unfinished budget draft'), B.monthLabel(W.k) + ' · ' + L('langkah ', 'step ') + W.step + L(' dari 3 · diubah ', ' of 3 · edited ') + wdAgo(d.t)) + '<div class="bu-note" style="margin:6px 4px 10px">' + L('Isianmu tersimpan otomatis di perangkat ini. Lanjutkan, atau mulai baru dari anggaran bulan lalu.', 'Your input is saved on this device. Continue, or start fresh from last month.') + '</div><div class="bu-ft"><button class="bu-btn" data-act="bu-wdnew">' + L('Mulai baru', 'Start new') + '</button><button class="bu-btn pri" data-act="bu-wdres">' + L('Lanjutkan draf', 'Continue draft') + '</button></div>';
   }
   function wcalc() {
     var W = U().W, inc = 0, kn = 0, ke = 0;
     W.items.forEach(function (i) { var key = wkey(i.J, i.kode), v = W.v[key] || 0; if (i.J === 'Income') inc += v; else if (W.kd[key] === 'i') ke += v; else kn += v; });
     var un = inc - kn - ke; return {inc: inc, k: kn, i: ke, un: un, t: Math.max(0, un)};
   }
+  function wtot(J) { var w = wcalc(); return J === 'Income' ? w.inc : w.k + w.i; }
   function pc(x, inc) { return inc ? Math.round(x / inc * 100) : 0; }
   function mix(w) { var tt = (w.k + w.i + w.t) || 1; return '<div class="bu-mini"><i style="width:' + w.k / tt * 100 + '%;background:var(--accent)"></i><i style="width:' + w.i / tt * 100 + '%;background:#e6b34f"></i><i style="width:' + w.t / tt * 100 + '%;background:#8fd4b6"></i></div>'; }
   var KN = function (k) { return k === 'i' ? L('Keinginan', 'Wants') : L('Kebutuhan', 'Needs'); };
   function wrow(i, J) {
     var W = U().W, key = wkey(J, i.kode), nd = W.dt[key] ? W.dt[key].length : 0, fix = W.hr[key] > 0 || (W.dt[key] || []).some(hasSch);
-    return '<div class="bu-wr"><div class="bu-g"><b data-act="bu-rinci" data-key="' + esc(key) + '">' + esc(i.name) + ' ' + Ic(fix ? P.lock : P.next, 13) + '</b><small>' + (J === 'Income' ? '' : '<span class="bu-kn ' + W.kd[key] + '" data-act="bu-kind" data-key="' + esc(key) + '">' + KN(W.kd[key]) + '</span> ') + (fix ? schBrief(W.dt[key], W.hr[key]) + ' · ' : '') + (i.prevSpent || i.prevBud ? L('Bulan lalu ', 'Last month ') + sh(i.prevSpent || i.prevBud) : L('Baru', 'New')) + (nd ? ' · ' + nd + L(' rincian', ' details') : '') + '</small></div>' + amtBtn('bu-wedit', key, W.v[key] || 0) + '</div>';
+    return '<div class="bu-wr"><div class="bu-g"><b data-act="bu-rinci" data-key="' + esc(key) + '">' + esc(i.name) + ' ' + Ic(fix ? P.lock : P.next, 13) + '</b><small>' + (J === 'Income' ? '' : '<span class="bu-kn ' + W.kd[key] + '" data-act="bu-kind" data-key="' + esc(key) + '">' + KN(W.kd[key]) + '</span> ') + (fix ? schBrief(W.dt[key], W.hr[key]) + ' · ' : '') + (i.prevSpent || i.prevBud ? L('Bulan lalu ', 'Last month ') + sh(i.prevSpent || i.prevBud) : L('Baru', 'New')) + (nd ? ' · ' + nd + L(' rincian', ' details') : '') + (pct(W.v[key] || 0, wtot(J)) ? ' · ' + pct(W.v[key] || 0, wtot(J)) : '') + '</small></div>' + amtBtn('bu-wedit', key, W.v[key] || 0) + '</div>';
   }
   function wblocks(J) {
     var W = U().W, h = '', groups = B.groupsOf(J).filter(function (g) { return g.nama !== X.NONOP_G; }), shown = {};
     W.items.filter(function (i) { return i.J === J; }).forEach(function (i) { shown[i.grp] = 1; });
     groups.forEach(function (g) {
       var its = W.items.filter(function (i) { return i.J === J && i.grp === g.nama; }), s = its.reduce(function (a, i) { return a + (W.v[wkey(J, i.kode)] || 0); }, 0);
-      h += '<div class="bu-chead">' + gi(g.nama, '', '', 'bu-ci s') + '<b>' + esc(dn(g.nama)) + '</b><span class="tt">' + sh(s) + '</span></div><div class="bu-card nop">' + its.map(function (i) { return wrow(i, J); }).join('') + '<button class="bu-addi" data-act="bu-addi" data-g="' + esc(g.nama) + '" data-j="' + J + '">' + Ic(P.plus, 15) + L('Tambah item', 'Add item') + '</button></div>';
+      h += '<div class="bu-chead">' + gi(g.nama, '', '', 'bu-ci s') + '<b>' + esc(dn(g.nama)) + '</b><span class="tt">' + sh(s) + (pct(s, wtot(J)) ? ' · ' + pct(s, wtot(J)) : '') + '</span></div><div class="bu-card nop">' + its.map(function (i) { return wrow(i, J); }).join('') + '<button class="bu-addi" data-act="bu-addi" data-g="' + esc(g.nama) + '" data-j="' + J + '">' + Ic(P.plus, 15) + L('Tambah item', 'Add item') + '</button></div>';
     });
     return h;
   }
   function vWiz() {
     var W = U().W; if (!W) { U().W = W = wizInit('copy'); }
+    wdSave(W);
     var st = W.step, w = wcalc(), sp = spl(), h = '<div class="bu-top"><button class="bu-rb" data-act="bu-wback" aria-label="' + L('Kembali', 'Back') + '">' + Ic(st === 1 ? P.x : P.back, 20) + '</button><div class="bu-dots"><i class="on"></i><i class="' + (st >= 2 ? 'on' : '') + '"></i><i class="' + (st >= 3 ? 'on' : '') + '"></i></div><span style="width:38px"></span></div>';
     if (st === 1) {
       h += '<div class="bu-h1">' + L('Susun anggaran ', 'Plan ') + esc(B.monthLabel(W.k)) + '</div><div class="muted sm" style="margin:0 2px 10px">' + L('Mulai dari pemasukan yang kamu perkirakan bulan ini.', 'Start with the income you expect this month.') + '</div><div class="bu-segs wide"><button class="' + (W.base === 'copy' ? 'on' : '') + '" data-act="bu-wbase" data-v="copy">' + L('Salin bulan lalu', 'Copy last month') + '</button><button class="' + (W.base === 'blank' ? 'on' : '') + '" data-act="bu-wbase" data-v="blank">' + L('Mulai kosong', 'Start blank') + '</button></div>' + wblocks('Income') + '<div class="bu-card"><div class="bu-row2"><b>' + L('Total pemasukan', 'Total income') + '</b><b>' + rp(w.inc) + '</b></div></div>';
@@ -332,7 +350,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   }
   function wfind(key) { return U().W.items.filter(function (i) { return wkey(i.J, i.kode) === key; })[0]; }
   Object.assign(A, {
-    'bu-wiz': function () { U().W = wizInit('copy'); U().scr = 'wiz'; X.render(); try { window.scrollTo(0, 0); } catch (e) {} },
+    'bu-wiz': function () { var d = wdLoad(); if (d) { SHV = {k: 'wd', d: d}; shRender(); return; } A['bu-wiznew'](); },
+    'bu-wiznew': function () { wdClear(); U().W = wizInit('copy'); U().scr = 'wiz'; X.render(); try { window.scrollTo(0, 0); } catch (e) {} },
+    'bu-wdnew': function () { shClose(); A['bu-wiznew'](); },
+    'bu-wdres': function () { var d = SHV && SHV.d || wdLoad(); shClose(); if (!d) return; U().W = d.W; U().scr = 'wiz'; X.render(); try { window.scrollTo(0, 0); } catch (e) {} },
     'bu-wbase': function (el) { var st = U().W.step; U().W = wizInit(el.dataset.v); U().W.step = st; X.render(); },
     'bu-wnext': function () { U().W.step++; X.render(); try { window.scrollTo(0, 0); } catch (e) {} },
     'bu-wprev': function () { U().W.step--; X.render(); },
@@ -352,7 +373,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
         }
       });
       if (!ops.length) { U().scr = 'home'; U().W = null; X.render(); return; }
-      var chunks = []; for (var ci = 0; ci < ops.length; ci += 20) chunks.push(ops.slice(ci, ci + 20)); chunks.reduce(function (pr, ch) { return pr.then(function () { return rc.batch(ch); }); }, Promise.resolve()).then(function () { U().scr = 'home'; U().W = null; X.toast(L('Anggaran ', 'Budget ') + B.monthLabel(k) + L(' diterapkan', ' applied')); X.render(); }).catch(function (e) { X.toast(X.srvErr(e)); });
+      var chunks = []; for (var ci = 0; ci < ops.length; ci += 20) chunks.push(ops.slice(ci, ci + 20)); chunks.reduce(function (pr, ch) { return pr.then(function () { return rc.batch(ch); }); }, Promise.resolve()).then(function () { wdClear(); U().scr = 'home'; U().W = null; X.toast(L('Anggaran ', 'Budget ') + B.monthLabel(k) + L(' diterapkan', ' applied')); X.render(); }).catch(function (e) { X.toast(X.srvErr(e)); });
     }
   });
 
@@ -361,7 +382,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
     var s = SHV, W = U().W, it = wfind(s.key), tot = rowsTotal(s.lines, W.k), wk = s.lines.filter(function (x) { return x.fr === 'w' && +x.hw > 0; });
     return shHead(L('Rincian: ', 'Details: ') + it.name, L('Dasar pembentuk angka. Tiap baris boleh punya jadwal tagihan sendiri. Pengeluaran aktual tetap dihitung per ', 'Basis for the amount. Each row may have its own bill schedule. Actuals are still counted per ') + it.name + '.') + '<div class="bu-card nop">' + s.lines.map(function (x, n) {
       var sc = hasSch(x), cnt = sc && x.fr === 'w' ? wDays(W.k, x.hw).length : 0;
-      return '<div class="bu-rlw"><div class="bu-rl"><input class="input" data-burn="' + n + '" placeholder="' + L('mis. Nasi pecel', 'e.g. Rice') + '" value="' + esc(x.n) + '" autocomplete="off"><button class="bu-am" data-act="bu-rline" data-i="' + n + '">' + num(x.j) + '</button><button class="bu-x" data-act="bu-rdel" data-i="' + n + '" aria-label="' + L('Hapus', 'Delete') + '">' + Ic(P.x, 15) + '</button></div>' +
+      return '<div class="bu-rlw"><div class="bu-rl"><input class="input" data-burn="' + n + '" placeholder="' + L('mis. Nasi pecel', 'e.g. Rice') + '" value="' + esc(x.n) + '" autocomplete="off"><button class="bu-am" data-act="bu-rline" data-i="' + n + '">' + num(x.j) + (pct(rowMonth(x, W.k), wtot(s.key.charAt(0) === 'I' ? 'Income' : 'Expense')) ? '<i class="bu-pc">' + pct(rowMonth(x, W.k), wtot(s.key.charAt(0) === 'I' ? 'Income' : 'Expense')) + '</i>' : '') + '</button><button class="bu-x" data-act="bu-rdel" data-i="' + n + '" aria-label="' + L('Hapus', 'Delete') + '">' + Ic(P.x, 15) + '</button></div>' +
         '<button class="bu-rj' + (sc ? ' on' : '') + '" data-act="bu-rjad" data-i="' + n + '">' + Ic(P.repeat, 14) + '<span>' + (sc ? esc(schShort(x)) + (cnt ? ' · ' + cnt + '× = ' + num(x.j * cnt) : '') : L('Atur jadwal tagihan', 'Set bill schedule')) + '</span>' + Ic(P.next, 13) + '</button></div>';
     }).join('') + '<button class="bu-addi" data-act="bu-radd">' + Ic(P.plus, 15) + L('Tambah baris', 'Add row') + '</button></div><div class="bu-row2" style="margin:10px 4px"><b>' + L('Total ', 'Total ') + esc(B.monthLabel(W.k)) + '</b><b>' + rp(tot) + '</b></div>' +
       (wk.length ? '<div class="bu-note" style="margin-top:0">' + L('Jadwal mingguan dihitung nominal × jumlah harinya di bulan ini (4 atau 5 kali).', 'Weekly schedules count amount × occurrences this month (4 or 5).') + '</div>' : '') + foot('bu-sc', 'bu-rsave', L('Simpan', 'Save'));
@@ -369,7 +390,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   function shJad() {
     var s = SHV, W = U().W, r = s.t, cnt = r.fr === 'w' && +r.hw > 0 ? wDays(W.k, r.hw).length : 0, nm = (s.lines[s.i].n || '').trim() || L('Baris ', 'Row ') + (s.i + 1);
     return shHead(L('Jadwal tagihan', 'Bill schedule'), nm) + '<div class="bu-segs bu-s3">' + [['', L('Tanpa jadwal', 'None')], ['m', L('Bulanan', 'Monthly')], ['w', L('Mingguan', 'Weekly')]].map(function (x) { return '<button class="' + ((r.fr || '') === x[0] ? 'on' : '') + '" data-act="bu-jfr" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      (r.fr === 'm' ? '<div class="bu-card nop"><div class="bu-set"><div><b>' + L('Tanggal', 'Day') + '</b><small>' + L('Setiap bulan', 'Every month') + '</small></div><div class="bu-stp"><button data-act="bu-jday" data-d="-1">' + Ic(P.minus) + '</button><span>' + (r.hr || 5) + '</span><button data-act="bu-jday" data-d="1">' + Ic(P.plus) + '</button></div></div></div>' : '') +
+      (r.fr === 'm' ? '<div class="bu-card nop"><div class="bu-set"><div><b>' + L('Tanggal', 'Day') + '</b><small>' + L('Setiap bulan', 'Every month') + '</small></div><div class="bu-stp"><button data-act="bu-jday" data-d="-1">' + Ic(P.minus) + '</button><span>' + (isEnd(r.hr) ? L('Akhir', 'End') : (r.hr || 5)) + '</span><button data-act="bu-jday" data-d="1">' + Ic(P.plus) + '</button></div></div><div class="bu-set"><div><b>' + L('Akhir bulan', 'Month end') + '</b><small>' + L('Tanggal terakhir tiap bulan (28, 29, 30 atau 31)', 'Last day of every month (28 to 31)') + '</small></div><button class="tog' + (isEnd(r.hr) ? ' on' : '') + '" data-act="bu-jend"><i></i></button></div></div>' : '') +
       (r.fr === 'w' ? '<div class="bu-wds">' + WDS.slice(1).map(function (x, n) { return '<button class="' + (+r.hw === n + 1 ? 'on' : '') + '" data-act="bu-jwd" data-v="' + (n + 1) + '">' + x[0] + '</button>'; }).join('') + '</div>' + (cnt ? '<div class="bu-note" style="margin-top:8px">' + L('Bulan ini ' + WDS[+r.hw][1] + ' ada ' + cnt + ' kali: ', WDS[+r.hw][1] + 's this month: ' + cnt + ' · ') + rp((+s.lines[s.i].j || 0) * cnt) + '</div>' : '') : '') +
       (!r.fr ? '<div class="bu-note">' + L('Tanpa jadwal: baris ini hanya jadi dasar angka, tidak muncul sebagai tagihan di Beranda.', 'No schedule: this row only forms the amount and will not show as a bill.') + '</div>' : '') + foot('bu-jback', 'bu-jok', L('Selesai', 'Done'));
   }
@@ -384,12 +405,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
     'bu-rline': function (el) { var x = SHV.lines[+el.dataset.i]; calc(x.n || L('Rincian', 'Detail'), x.j, function (v) { x.j = v; shRender(); }); },
     'bu-rjad': function (el) { var i = +el.dataset.i, x = SHV.lines[i]; SHV = {k: 'jad', key: SHV.key, lines: SHV.lines, i: i, t: {fr: hasSch(x) ? (x.fr === 'w' ? 'w' : 'm') : '', hr: +x.hr || 5, hw: +x.hw || 1}}; shRender(); },
     'bu-jfr': function (el) { SHV.t.fr = el.dataset.v; shRender(); },
-    'bu-jday': function (el) { SHV.t.hr = Math.max(1, Math.min(31, (+SHV.t.hr || 5) + (+el.dataset.d))); shRender(); },
+    'bu-jday': function (el) { var c = isEnd(SHV.t.hr) ? 31 : (+SHV.t.hr || 5); SHV.t.hr = Math.max(1, Math.min(31, c + (+el.dataset.d))); shRender(); },
+    'bu-jend': function () { SHV.t.hr = isEnd(SHV.t.hr) ? 28 : 99; shRender(); },
     'bu-jwd': function (el) { SHV.t.hw = +el.dataset.v; shRender(); },
     'bu-jback': function () { SHV = {k: 'rinci', key: SHV.key, lines: SHV.lines}; shRender(); },
     'bu-jok': function () {
       var s = SHV, x = s.lines[s.i], t = s.t; delete x.fr; delete x.hr; delete x.hw;
-      if (t.fr === 'm') { x.fr = 'm'; x.hr = +t.hr || 5; } else if (t.fr === 'w') { x.fr = 'w'; x.hw = +t.hw || 1; }
+      if (t.fr === 'm') { x.fr = 'm'; x.hr = isEnd(t.hr) ? 99 : (+t.hr || 5); } else if (t.fr === 'w') { x.fr = 'w'; x.hw = +t.hw || 1; }
       SHV = {k: 'rinci', key: s.key, lines: s.lines}; shRender();
     },
     'bu-rsave': function () {
@@ -451,5 +473,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '4.8.0';
   // Rutin dihapus: kartu jatuh tempo & saran rutin tidak lagi tampil
   X.hooks.homeTop = function () { return ''; };
   X.hooks.txTop = function () { return ''; };
-  X.bu = {pay: payEntry, cls: cls, render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
+  X.bu = {wd: {get: function () { var d = wdLoad(); return d ? {k: d.W.k, step: d.W.step, t: d.t, ago: wdAgo(d.t)} : null; }, resume: function () { var d = wdLoad(); if (!d) return; S.bu = S.bu || {scr: 'home', cat: '', paid: {}, sh: null}; S.bu.W = d.W; S.bu.scr = 'wiz'; X.render(); }, clear: wdClear}, pay: payEntry, cls: cls, render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
 })();
