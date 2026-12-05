@@ -212,12 +212,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   function who() { var us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1; return all ? us.slice(0, 2).reverse() : [I.curUser()]; }
   function topbar() {
     var tl = '<button class="m-avs" data-m="user" aria-label="' + esc(T('usr')) + '">' + who().map(function (u) { return I.avp(u); }).join('') + '</button>', tr = '', tt = '';
+    /* v5.2.4: foto profil hanya di Beranda; menu lain memakai tombol kembali ke Beranda */
+    if (S.tab !== 'beranda') tl = '<button class="m-bk" data-v52="home" aria-label="' + esc(T('back')) + '">' + IC.back + '</button>';
     if (S.tab === 'dompet' && (M.wl2 || M.wal)) tl = '<button class="m-bk" data-w4="back" aria-label="' + esc(T('back')) + '">' + IC.back + '</button>';
     if (S.tab === 'transaksi') { tt = '<div class="w4t"><b>' + esc(X.t('nav.tx')) + '</b></div>'; var q = X.m5t ? X.m5t.title() : '', m = /<div class="t5i">([\s\S]*)<\/div><\/div>\s*$/.exec(q); tr = m ? m[1] : ''; }
     else if (S.tab === 'laporan') tt = '<div class="w4t"><b>' + esc(X.t('nav.report')) + '</b></div>';
     else if (S.tab === 'dompet') { var cr = crumbOf(); tt = '<div class="w4t tcrm" data-w4crm="1"><b>' + esc(cr.lvl === 4 ? cr.acc : cr.lvl === 3 ? cr.sub : cr.cat) + '</b><span class="cv">' + IC.chev + '</span></div>'; tr = '<button class="m-ib" data-m="eye" style="color:var(--muted)" aria-label="Mata">' + (M.hide ? IC.eyeoff : IC.eye) + '</button>'; }
     return '<div class="m-top w4top"><div class="m-tl">' + tl + tt + '</div><div class="m-tr">' + tr + '</div></div>';
   }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-v52="home"]'); if (!b) return; e.stopPropagation(); X.setTab('beranda'); window.scrollTo(0, 0); }, true);
   function crmClose() { var e = $('#w4crm'); if (e) e.remove(); }
   function crmOpen() {
     crmClose(); var cr = crumbOf(), it = [['home', T('tabs')[0]]]; if (cr.lvl >= 3) it.push(['cat', cr.cat]); if (cr.lvl >= 4) it.push(['sub', cr.sub]);

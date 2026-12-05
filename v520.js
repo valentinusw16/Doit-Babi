@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.2';
-/* Do it v5.2.2 - Nota PNG: nota transaksi dan Nota Utang Piutang (per pihak), dibagikan lewat Share / WhatsApp.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.4';
+/* Do it v5.2.4 - Nota PNG: nota transaksi dan Nota Utang Piutang (per pihak), dibagikan lewat Share / WhatsApp.
    Digambar di canvas (tanpa library), lalu dibagikan sebagai file PNG; bila Share file tidak didukung, PNG diunduh. */
 (function () {
   'use strict';
@@ -92,12 +92,18 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.2';
   }
   function fonts() { try { return Promise.race([document.fonts.load('600 12px Poppins'), new Promise(function (r) { setTimeout(r, 800); })]); } catch (e) { return Promise.resolve(); } }
 
+  /* v5.2.4: barcode hiasan + kode transaksi */
+  function bars(p, code) {
+    if (!code) return; p.gap(12); var x = 60, i = 0, h = hash(code);
+    if (!p.dry) { p.c.fillStyle = '#1f2b3a'; while (x < W - 60) { var w = 1 + ((h >> (i % 24)) & 3) % 3; p.c.fillRect(x, p.y, w, 30); x += w + 1 + ((h >> ((i + 5) % 24)) & 1) * 2; i++; } }
+    p.y += 30; p.font(600, 10.5); p.y += 16; p.text(code, W / 2, p.y, {align: 'center', color: '#1f2b3a'});
+  }
   /* ---------- nota transaksi ---------- */
   function txSpec(id) {
     var x = S.tx[id]; if (!x || !X.notaSpec) return null; var n = X.notaSpec(x);
     return {band: null, footer: L('Dibuat dengan Do it', 'Made with Do it'), ops: function (p) {
       p.center('● ' + n.ty, 13, 700, n.color, 2); p.center(n.title, 16, 700, '#1f2b3a', 4); p.center(n.amount, 28, 700, n.color, 2); p.center(n.idline, 10.5, 400, '#7a7f87', 0);
-      p.dash(); n.rows.forEach(function (r) { p.kv(r[0], r[1]); }); p.dash(); p.kv(n.tl, n.tv, {size: 13, bold: true, color: n.color});
+      p.dash(); n.rows.forEach(function (r) { p.kv(r[0], r[1]); }); p.dash(); p.kv(n.tl, n.tv, {size: 13, bold: true, color: n.color}); bars(p, n.code);
     }};
   }
   function shareTx(id) {
@@ -142,5 +148,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.2';
     var sp = dpSpec(nama); if (!sp) { toast(L('Tidak ada utang/piutang aktif', 'No active debts')); return; }
     fonts().then(function () { share(render(sp), 'Nota Utang Piutang ' + nama, L('Nota Utang Piutang', 'Debt statement')); });
   }
-  X.nota = {render: render, shareTx: shareTx, shareDP: shareDP, txSpec: txSpec, dpSpec: dpSpec};
+  X.nota = {bars: bars, render: render, share: share, fonts: fonts, shareTx: shareTx, shareDP: shareDP, txSpec: txSpec, dpSpec: dpSpec, W: W, PAD: PAD};
 })();

@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
-/* Do it v5.2.2 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
+/* Do it v5.2.4 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -149,7 +149,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
       }
       return;
     }
-    /* v5.2.2: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
+    /* v5.2.4: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
   }, true);
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50x="pdim"]') || !TMP) return;
@@ -162,7 +162,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
   
 
 
-  /* ---------- v5.2.2 wallpaper latar lengkung (per perangkat) ---------- */
+  /* ---------- v5.2.4 wallpaper latar lengkung (per perangkat) ---------- */
   var WPS = ['cahaya', 'garis', 'gelombang', 'foto'];
   function wpKey() { return 'doit_wp_' + ((S.cfg && S.cfg.user) || ''); }
   function wpGet() { try { var o = JSON.parse(localStorage.getItem(wpKey()) || 'null'); return o && WPS.indexOf(o.t) >= 0 ? o : {t: 'cahaya'}; } catch (e) { return {t: 'cahaya'}; } }
@@ -198,7 +198,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
   });
   wpApply();
 
-  /* v5.2.2: pill bawah mengikuti area yang benar-benar terlihat (bilah browser/navigasi) sejak awal */
+  /* v5.2.4: pill bawah mengikuti area yang benar-benar terlihat (bilah browser/navigasi) sejak awal */
   function vvFix() {
     var v = window.visualViewport, d = v ? Math.round(window.innerHeight - v.height - v.offsetTop) : 0;
     if (d < 0 || d > 200) d = 0;
@@ -215,7 +215,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
     [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === n); });
   }
   function sync() {
-    var top = $('.v50-top'), tx = !top && $('#t5.v51 .t5sheet'); document.body.classList.toggle('v50h', !!top || !!tx); document.body.classList.toggle('v51t', !!tx);
+    var top = $('.v50-top'), tx2 = !top && $('#t5.v52 .t5sheet'), tx = !top && !tx2 && $('#t5.v51 .t5sheet'), mt = $('.m-top') || $('.app > header.top'), mob = !!(X.m4 && X.m4.on && X.m4.on());
+    /* v5.2.4: semua halaman lain (HP) memakai lengkung lebar yang sama di belakang header */
+    var gen = !top && !tx2 && !tx && mob && !!mt && !document.querySelector('#m5c.on');
+    document.body.classList.toggle('v50h', !!top || !!tx || !!tx2 || gen); document.body.classList.toggle('v51t', !!tx); document.body.classList.toggle('v52t', !!tx2); document.body.classList.toggle('v52g', gen);
+    document.documentElement.classList.toggle('v52lock', !!tx2);
+    if (tx2) { var ty2 = $('#t5ty'); if (ty2) document.documentElement.style.setProperty('--v50-h', (ty2.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 26).toFixed(1) + 'px'); }
+    if (gen && ((window.pageYOffset || 0) < 4 || mt.classList.contains('m-top'))) document.documentElement.style.setProperty('--v50-h', (mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 50).toFixed(1) + 'px');
     if (!tx) { document.body.classList.remove('v51c'); var ob0 = document.querySelector('body > #t5cb'); if (ob0) ob0.remove(); }
     if (tx) {
       var tb = $('#t5cb'), mt = $('.m-top'), hb = mt ? mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) : 70, F = 120, rt = tx.getBoundingClientRect().top, ys = window.pageYOffset || 0;
@@ -241,7 +247,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
   window.addEventListener('resize', sync); window.addEventListener('scroll', function () { if (!q2) { q2 = true; requestAnimationFrame(function () { q2 = false; if (document.body.classList.contains('v51t')) sync(); }); } }, {passive: true}); var q2 = false; setTimeout(sync, 300);
-  /* v5.2.2: sakelar getar tombol (Pengaturan) */
+  /* v5.2.4: sakelar getar tombol (Pengaturan) */
   function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {
