@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var C = window.Core, C2 = window.Core2, L = window.I18N, t = L.t;
-  var VERSION = '4.9.0', APP_NAME = 'Do it';
+  var VERSION = '4.9.1', APP_NAME = 'Do it';
   var X = window.DoIt = {hooks: {}, pages: {}, repKinds: {}};
 
   // ---------------------------------------------------------------- util
@@ -876,6 +876,7 @@
     return own ? own.Nama : '';
   }
   function openForm(init, ex) {
+    if (X.m5c && ex && (ex.edit || ex.copy) && !ex.replaceOp && !ex.planCb && init && init.jenis && init.jenis !== 'Saldo awal') { closeOverlays(); return X.m5c.open(init, ex.copy ? {copy: 1} : {edit: ex.edit}); }
     closeOverlays();
     F = newForm(init); FX = Object.assign({more: false, err: '', edit: null, replaceOp: null, copy: false}, ex || {});
     FX.kp = {open: !FX.edit, e: F.jumlah > 0 ? String(F.jumlah) : '', eq: false, err: ''};

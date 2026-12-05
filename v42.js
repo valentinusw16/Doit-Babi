@@ -114,7 +114,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       ['go', 'dp', id ? 'Utang dan Piutang' : 'Debts and receivables', sv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4M10.4 7.3c0-.7.7-1 1.6-1s1.6.3 1.6 1"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>'), 'q-dp'],
       ['more', 'more', 'More', sv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'), 'q-mo'],
       ['mgo', 'set', id ? 'Pengaturan' : 'Settings', IC.gear, 'q-st']];
-    return '<div class="m-panel x-qk q422">' + q.map(function (x) { return '<button class="' + x[4] + '" data-x="' + x[0] + '" data-v="' + x[1] + '" aria-label="' + x[2] + '" title="' + x[2] + '">' + x[3] + '</button>'; }).join('') + '</div>';
+    var nb = 0; try { nb = X.rem ? X.rem.items().filter(function (i) { return i.g === 'piutang' || i.g === 'utang'; }).length : 0; } catch (e) {}
+    return '<div class="m-panel x-qk q422">' + q.map(function (x) { return '<button class="' + x[4] + '" data-x="' + x[0] + '" data-v="' + x[1] + '" aria-label="' + x[2] + '" title="' + x[2] + '">' + x[3] + (x[4] === 'q-dp' && nb ? '<i class="qbd">' + nb + '</i>' : '') + '</button>'; }).join('') + '</div>';
   }
   function lastAdjust() {
     var last = {}, kat = {}; S.M.kategori.forEach(function (k) { if (k.SubKategori === 'Adjust Gain' || k.SubKategori === 'Adjust Loss') kat[k.KodeAkun] = 1; });

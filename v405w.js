@@ -309,4 +309,6 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
   }
   (function () { var b = document.getElementById('m-bar'); var hook = function () { b = document.getElementById('m-bar'); if (!b) return false; new MutationObserver(dkLayout).observe(b, {attributes: true, attributeFilter: ['class']}); return true; }; if (!hook()) { var t = setInterval(function () { if (hook()) clearInterval(t); }, 300); } })();
   window.addEventListener('resize', dkLayout);
+  /* v4.9.1: warna kartu akun (sesuai pengaturan palet/objek akun) untuk layar Tinjau */
+  X.accCol = function (nama) { try { var ws = D().ws; for (var i = 0; i < ws.length; i++) for (var j = 0; j < ws[i].cards.length; j++) { var c = ws[i].cards[j]; if (c.n === nama) { var it = accItem(c, ws[i]); if (it && it.w) return it.w; } } } catch (e) {} return null; };
 })();

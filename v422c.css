@@ -3,6 +3,7 @@
 #m5c[data-t=in]{--tc:var(--in)}#m5c[data-t=trf]{--tc:var(--trf)}#m5c[data-t=debt]{--tc:var(--warn)}
 #m5c.on{pointer-events:auto}
 #m5c *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+#m5c,#m5c *{touch-action:manipulation}
 #m5c button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
 #m5c input{font:inherit;color:inherit;border:0;outline:0;background:none}
 #m5c svg{display:block;flex:none}
@@ -272,7 +273,7 @@
 #m5c .nr.hint,#m5c .nr.more{font-size:12px;color:var(--muted);text-align:center;padding:8px 4px}
 #m5c .bxx .ck{color:var(--tc,var(--accent))}
 
-/* v4.9.0 Tinjau */
+/* v4.9.1 Tinjau */
 #m5c .rvt{font-size:19px;font-weight:700;padding:4px 2px 10px}#m5c .rvt small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
 #m5c .hero2{display:block;width:100%;border-radius:22px;padding:16px;color:#fff;margin-bottom:12px;text-align:left}
 #m5c .hero2 .t{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:600}
@@ -291,3 +292,23 @@
 #m5c .ib .tr .s2{background:repeating-linear-gradient(135deg,var(--c) 0 4px,color-mix(in srgb,var(--c) 45%,#fff) 4px 8px)}
 #m5c .tr2{position:relative;height:12px;border-radius:6px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden}#m5c .tr2 i{position:absolute;left:0;top:0;height:100%;border-radius:6px}#m5c .tr2 .bf{background:color-mix(in srgb,var(--muted) 45%,transparent)}#m5c .tr2 .af{height:55%;top:22.5%}
 #m5c .lg{display:flex;gap:12px;margin-top:8px;font-size:10.5px;color:var(--muted)}#m5c .lg .r{margin-left:auto}
+
+/* v4.9.1 - Biaya admin bergaya Jumlah, spacer keypad */
+#m5c .bxx .v.amtf{font-size:22px;font-weight:700;letter-spacing:-.01em}#m5c .bxx .v.amtf .ph0{color:var(--muted);opacity:.45;font-weight:600}#m5c .kp .sp{visibility:hidden}
+
+/* v4.9.1 - Dampak: kartu kotak grid 2 kolom */
+#m5c .igr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#m5c .itl{border-radius:22px;padding:13px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;--gtr:color-mix(in srgb,var(--line) 85%,transparent)}
+#m5c .itl.ac{background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff}#m5c .itl.ac.lt{color:#1f2d3a}
+#m5c .itl .ih1{display:flex;gap:9px;align-items:center;min-width:0}#m5c .itl .ih1 .tx{min-width:0}#m5c .itl .ih1 b{display:block;font-size:12.5px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#m5c .itl .ih1 small{font-size:10.5px;opacity:.78}
+#m5c .itl .lg{width:36px;height:36px;border-radius:12px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35);overflow:hidden;display:grid;place-items:center}#m5c .itl .lg img{width:100%;height:100%;object-fit:cover}
+#m5c .itl .lg.av{background:rgba(255,255,255,.28);font-size:12px;font-weight:700}
+#m5c .itl .bf{display:block;font-size:10.5px;opacity:.78}#m5c .itl .af{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:2px 0 8px;word-break:break-word}
+#m5c .itl .cp2{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700}#m5c .itl.lt .cp2{background:rgba(0,0,0,.08)}
+#m5c .itl.neg .af{text-decoration:none}#m5c .itl .wr{display:block;margin-top:6px;font-size:10px;opacity:.85;line-height:1.35}
+#m5c .itl.gt{background:var(--card);border:1px solid var(--line)}
+#m5c .itl .gh b{font-size:12.5px;font-weight:600;display:block;line-height:1.25}#m5c .itl .gh small{font-size:10.5px;color:var(--muted)}
+#m5c .itl .gw{position:relative;margin:0 4px}#m5c .itl .gs{width:100%;display:block}#m5c .itl .gc{position:absolute;left:0;right:0;bottom:2px;text-align:center;line-height:1.1}
+#m5c .itl .gc .bg{font-size:18px;font-weight:700;letter-spacing:-.02em;display:block}#m5c .itl .gc small{font-size:9.5px;color:var(--muted)}
+#m5c .itl .gf{display:flex;justify-content:space-between;align-items:center}#m5c .itl .gf i{font-style:normal;font-size:9.5px;color:var(--muted)}
+#m5c .itl.gt .wr{color:var(--muted);margin-top:0}

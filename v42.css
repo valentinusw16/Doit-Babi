@@ -307,3 +307,7 @@ body.m4 #overlay .btn.primary,body.m4 #overlay2 .btn.primary{border-radius:24px}
 .x-cap .x-bell{background:var(--soft)!important;color:var(--ink)!important}
 .x-cap .x-bell svg{color:var(--ink)!important;fill:color-mix(in srgb,var(--ink) 14%,transparent)}
 :root[data-theme=rose] .x-cap .x-bell.has svg{color:#e5484d!important;fill:color-mix(in srgb,#e5484d 18%,transparent)}
+
+/* v4.9.1 */
+.x-qk.q422 button{position:relative}.x-qk.q422 .qbd{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#b5452f;color:#fff;font-style:normal;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg,#f3eeea);line-height:1}
+.x-row .x-ra{text-align:right;flex:none}.x-row .x-ra b{display:block;font-size:14px}.x-row .x-ra small{display:block;font-size:10.5px;color:var(--muted)}
