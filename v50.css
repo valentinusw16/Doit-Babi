@@ -1,4 +1,4 @@
-/* v5.0.1 Beranda: duotone + kartu + Menu Cepat + kartu Pengingat/Transaksi + pill 3 modul */
+/* v5.0.2 Beranda: duotone + kartu + Menu Cepat + kartu Pengingat/Transaksi + pill 3 modul */
 html{--v50-h:330px;--q-c:#7a1f40;--q-t:#f2d5de;--k1:#cf4f77;--k2:#82223f;--wv:#fbe1e8;--wt:#5c1229}
 html[data-dark="1"]{--q-c:#eeb0c3;--q-t:rgba(255,255,255,.12)}
 html[data-theme="navy"]{--q-c:#2d4660;--q-t:#d3deea;--k1:#7292b3;--k2:#385674;--wv:#c8d9e6;--wt:#1c2937}
@@ -6,7 +6,7 @@ html[data-theme="navy"][data-dark="1"]{--q-c:#a9c3de;--q-t:rgba(255,255,255,.12)
 html[data-theme="mono"]{--q-c:#222;--q-t:#e1e1e1;--k1:#6b6b6b;--k2:#2a2a2a;--wv:#ebebeb;--wt:#1b1b1b}
 html[data-theme="mono"][data-dark="1"]{--q-c:#e4e4e4;--q-t:rgba(255,255,255,.12)}
 body.v50h{position:relative}
-body.v50h::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--v50-h);background:linear-gradient(160deg,var(--wal1),var(--wal2));border-radius:0 0 30px 30px;z-index:0;pointer-events:none}
+body.v50h::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--v50-h);background:linear-gradient(160deg,var(--wal1),var(--wal2));border-radius:0;z-index:0;pointer-events:none}
 body.v50h .app{position:relative;z-index:1}
 .v50-top{color:#fff;margin:0 0 6px}
 .v50-top .m-gr{margin-bottom:14px}
@@ -27,7 +27,7 @@ body.v50h .app{position:relative;z-index:1}
 .v5b{width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center;padding:0;flex:none;cursor:pointer}.v5b svg{width:16px;height:16px}
 .v5a{margin-top:auto;margin-bottom:46px}
 .v5a small{font-size:11px;opacity:.85;display:block}.v5m{font-size:25px;font-weight:700;letter-spacing:-.4px;line-height:1.15;white-space:nowrap}
-.v5w{position:absolute!important;left:-12%;right:-12%;bottom:-40px;height:50%;border-radius:50%/46px 46px 0 0;background:var(--wv);z-index:0!important;box-shadow:0 -2px 0 rgba(255,255,255,.28)}
+.v5w{position:absolute!important;left:0;right:0;bottom:0;height:30%;border-radius:0;background:var(--wv);z-index:0!important}
 .v5f{position:absolute!important;left:16px;right:16px;bottom:11px;display:flex;justify-content:space-between;align-items:flex-end;color:var(--wt);z-index:2!important}
 .v5f small{display:block;font-size:9.5px;opacity:.72}.v5f b{font-size:12px}.v5f .r{text-align:right}
 .v50-dots{display:flex;justify-content:center;gap:6px;margin-top:2px}.v50-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}.v50-dots i.on{width:18px;background:#fff}
@@ -48,7 +48,7 @@ body.v50h .app{position:relative;z-index:1}
 /* kartu Pengingat / Transaksi terbaru */
 .v5c{background:var(--pan,var(--card));border:1px solid var(--bd,var(--line));border-radius:26px;padding:14px 12px 12px;margin:0 0 12px}
 .v5h{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px}.v5h b{font-size:15px}.v5h span{font-size:11.5px;color:var(--muted)}.v5h button{border:0;background:none;font:inherit;font-size:11.5px;font-weight:600;color:var(--q-c);cursor:pointer;padding:0}
-.v5rem .rm-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none;touch-action:pan-x pan-y}.v5rem .rm-grid::-webkit-scrollbar{display:none}
+.v5rem .rm-grid{scroll-padding:0 12px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none;touch-action:pan-x pan-y}.v5rem .rm-grid::-webkit-scrollbar{display:none}
 .v5rem .rm-t{flex:0 0 150px;scroll-snap-align:start}
 .v5rd{margin-top:10px}.v5rd i{background:var(--line)}.v5rd i.on{background:var(--q-c)}
 .v5dg{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--muted);margin:4px 4px 4px}.v5dg b{margin-left:8px;font-weight:600}.v5dg .in{color:var(--in)}.v5dg .out{color:var(--out)}
@@ -69,3 +69,7 @@ body.m4 .m-bar .m-tab:nth-child(3).on{background:var(--wal2)}
 body.m4 .m-bar .m-tab:nth-child(3) span{display:none}
 .v50-top>.v50-dots i{background:var(--line)}.v50-top>.v50-dots i.on{background:var(--q-c)}
 .v5rem .rm-t:not(.rm-hot):not(.rm-warm){background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0}
+
+/* v5.0.2 */
+.v5hap{display:flex;align-items:center;gap:12px}.v5hap .grow{flex:1}.v5hap b{display:block;font-size:14px}.v5hap small{color:var(--muted);font-size:12px}
+.v5sw{width:46px;height:28px;border-radius:99px;border:0;background:color-mix(in srgb,var(--ink) 20%,transparent);position:relative;cursor:pointer;flex:none;padding:0}.v5sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.v5sw.on{background:var(--q-c)}.v5sw.on i{transform:translateX(18px)}

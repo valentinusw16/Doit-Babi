@@ -273,7 +273,7 @@
 #m5c .nr.hint,#m5c .nr.more{font-size:12px;color:var(--muted);text-align:center;padding:8px 4px}
 #m5c .bxx .ck{color:var(--tc,var(--accent))}
 
-/* v5.0.1 Tinjau */
+/* v5.0.2 Tinjau */
 #m5c .rvt{font-size:19px;font-weight:700;padding:4px 2px 10px}#m5c .rvt small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
 #m5c .hero2{display:block;width:100%;border-radius:22px;padding:16px;color:#fff;margin-bottom:12px;text-align:left}
 #m5c .hero2 .t{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:600}
@@ -293,10 +293,10 @@
 #m5c .tr2{position:relative;height:12px;border-radius:6px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden}#m5c .tr2 i{position:absolute;left:0;top:0;height:100%;border-radius:6px}#m5c .tr2 .bf{background:color-mix(in srgb,var(--muted) 45%,transparent)}#m5c .tr2 .af{height:55%;top:22.5%}
 #m5c .lg{display:flex;gap:12px;margin-top:8px;font-size:10.5px;color:var(--muted)}#m5c .lg .r{margin-left:auto}
 
-/* v5.0.1 - Biaya admin bergaya Jumlah, spacer keypad */
+/* v5.0.2 - Biaya admin bergaya Jumlah, spacer keypad */
 #m5c .bxx .v.amtf{font-size:22px;font-weight:700;letter-spacing:-.01em}#m5c .bxx .v.amtf .ph0{color:var(--muted);opacity:.45;font-weight:600}#m5c .kp .sp{visibility:hidden}
 
-/* v5.0.1 - Dampak: kartu kotak grid 2 kolom */
+/* v5.0.2 - Dampak: kartu kotak grid 2 kolom */
 #m5c .igr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #m5c .itl{border-radius:22px;padding:13px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;--gtr:color-mix(in srgb,var(--line) 85%,transparent)}
 #m5c .itl.ac{background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff}#m5c .itl.ac.lt{color:#1f2d3a}
@@ -312,3 +312,5 @@
 #m5c .itl .gc .bg{font-size:18px;font-weight:700;letter-spacing:-.02em;display:block}#m5c .itl .gc small{font-size:9.5px;color:var(--muted)}
 #m5c .itl .gf{display:flex;justify-content:space-between;align-items:center}#m5c .itl .gf i{font-style:normal;font-size:9.5px;color:var(--muted)}
 #m5c .itl.gt .wr{color:var(--muted);margin-top:0}
+
+#m5c .kp button,#m5c .osk button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

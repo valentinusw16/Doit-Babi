@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.1';
-/* Do it v5.0.1 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.2';
+/* Do it v5.0.2 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -74,7 +74,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.1';
     return C.fmtTgl ? C.fmtTgl(d) : d;
   }
   function recentCard() {
-    var f = I.data().f, rows = C.recent(S.tx, function (x) { return !f || !x.PemilikDompet || x.PemilikDompet === f.pemilik; }, 300).slice(0, 6), groups = [], gi = {}, tot = {};
+    var f = I.data().f, rows = C.recent(S.tx, function (x) { return !f || !x.PemilikDompet || x.PemilikDompet === f.pemilik; }, 300).slice(0, 10), groups = [], gi = {}, tot = {};
     rows.forEach(function (x) { var d = x.Waktu.substr(0, 10); if (gi[d] == null) { gi[d] = groups.length; groups.push({d: d, r: []}); tot[d] = {i: 0, o: 0}; } groups[gi[d]].r.push(x); });
     Object.keys(S.tx).forEach(function (id) {
       var x = S.tx[id]; if (x.Status !== 'Aktif') return; var o = tot[x.Waktu.substr(0, 10)]; if (!o || X.isNonOp(x.KodeAkun)) return;
@@ -135,6 +135,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.1';
     var b = e.target.closest && e.target.closest('[data-v50x]');
     if (b) {
       e.stopPropagation(); var a = b.getAttribute('data-v50x'), id = b.getAttribute('data-id');
+      if (a === 'hap') { var on = !hapOn(); try { localStorage.setItem('doit_hap', on ? '1' : '0'); } catch (x) {} b.classList.toggle('on', on); b.setAttribute('aria-checked', on); try { on && navigator.vibrate && navigator.vibrate(12); } catch (x) {} return; }
       if (a === 'photo') return openPhoto(id);
       if (!TMP) return;
       if (a === 'ptab') { CUR = id; Z.resheet(photoHTML()); }
@@ -170,7 +171,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.1';
     var top = $('.v50-top'); document.body.classList.toggle('v50h', !!top);
     if (top) {
       var c0 = top.querySelector('.v50-cd'), r = c0 ? c0.getBoundingClientRect() : top.getBoundingClientRect(), y = (window.pageYOffset || 0);
-      document.documentElement.style.setProperty('--v50-h', Math.round(r.top + y + (c0 ? r.height * .7 : 0)) + 'px');
+      document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height * .7 : 0)).toFixed(1) + 'px');
       [['#v50car', '#v50dots'], ['.v5rem .rm-grid', '#v5rd']].forEach(function (p) {
         var sc = $(p[0]), dots = $(p[1]); if (!sc || !dots || sc._v50) return; sc._v50 = 1; sc.addEventListener('scroll', function () { dotsOf(sc, dots); }, {passive: true});
       });
@@ -183,5 +184,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.1';
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
   window.addEventListener('resize', sync); setTimeout(sync, 300);
+  /* v5.0.2: sakelar getar tombol (Pengaturan) */
+  function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
+  var prevSet = X.hooks.settingsTop;
+  X.hooks.settingsTop = function () {
+    return (prevSet ? prevSet() : '') + '<div class="card"><div class="v5hap"><div class="grow"><b>' + L('Getar tombol', 'Key vibration') + '</b><small>' + L('Getar saat mengetik di keypad Catat (Android)', 'Vibrate on Record keypad (Android)') + '</small></div><button class="v5sw' + (hapOn() ? ' on' : '') + '" data-v50x="hap" role="switch" aria-checked="' + hapOn() + '"><i></i></button></div></div>';
+  };
   X.v50 = {sync: sync, bg: {get: bgGet, set: bgSet}, short: short};
 })();
