@@ -26,55 +26,59 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42p'] = '4.2.0';
   /* ---------- Utang & Piutang ---------- */
   var DPS = 'pi';
   function people() { return X.debtPeople(X.fObj(S.owner)); }
-  function dpSeg() { var D = people(); return '<div class="x-seg big"><button class="' + (DPS === 'pi' ? 'on' : '') + '" data-xp="dps" data-v="pi"><span>' + L('Piutang', 'Receivables') + '</span><b class="in">' + rp(D.tp) + '</b></button><button class="' + (DPS === 'ut' ? 'on' : '') + '" data-xp="dps" data-v="ut"><span>' + L('Utang', 'Debts') + '</span><b class="out">' + rp(D.tu) + '</b></button><button class="' + (DPS === 'ls' ? 'on' : '') + '" data-xp="dps" data-v="ls"><span>' + L('Lunas', 'Settled') + '</span><b class="x-mut">' + L('riwayat', 'history') + '</b></button></div>'; }
+  var DPQ = '';
+  function allPihak() {
+    var D = people(), by = {}; D.people.forEach(function (p) { by[p.nama] = p; });
+    var done = {}; Object.keys(S.tx).forEach(function (k) { var x = S.tx[k]; if (x.Status === 'Aktif' && x.Jenis === 'Utang/Piutang' && x.Pihak && !by[x.Pihak]) done[x.Pihak] = 1; });
+    D.people.forEach(function (p) { if (!(p.tp > 0 || p.tu > 0)) { done[p.nama] = 1; delete by[p.nama]; } });
+    var act = Object.keys(by).map(function (n) { return by[n]; });
+    act.sort(function (a, b) { var va = Math.max(a.tp, a.tu), vb = Math.max(b.tp, b.tu); return vb - va || (a.nama < b.nama ? -1 : a.nama > b.nama ? 1 : 0); });
+    return {act: act, done: Object.keys(done).sort(), tp: D.tp, tu: D.tu};
+  }
+  function pRow(p, today) {
+    var ut = p.tu > p.tp, ls = ut ? p.utang : p.piutang, due = ls.map(function (l) { return l.jatuhTempo; }).filter(Boolean).sort()[0], oth = ut ? p.tp : p.tu;
+    return '<div class="x-row" role="button" data-x="person" data-v="' + esc(p.nama) + '">' + pav(p.nama) + '<span class="x-rm"><b>' + esc(p.nama) + '</b><small>' + ls.length + ' ' + L('catatan', 'entries') + (due ? ' · ' + (due < today ? '<span class="out">' + L('lewat ', 'overdue ') : L('jatuh tempo ', 'due ')) + esc(C.fmtTgl(due)) + (due < today ? '</span>' : '') : '') + '</small></span><span class="x-ra"><b class="' + (ut ? 'out' : 'in') + '">' + rp(ut ? p.tu : p.tp) + '</b>' + (oth ? '<small class="' + (ut ? 'in' : 'out') + '">' + (ut ? L('piutang ', 'owed ') : L('utang ', 'owe ')) + rp(oth) + '</small>' : '') + '</span></div>';
+  }
+  function dpList() {
+    var A2 = allPihak(), today = C.todayLocal(), q = DPQ.trim().toLowerCase(), f = function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; };
+    var act = A2.act.filter(function (p) { return f(p.nama); }), dn2 = A2.done.filter(f);
+    if (!act.length && !dn2.length) return '<div class="m-panel"><div class="m-empty">' + (q ? L('Tidak ada pihak yang cocok', 'No match') : L('Belum ada utang atau piutang', 'No debts or loans yet')) + '</div></div>';
+    return (act.length ? '<div class="m-panel x-list">' + act.map(function (p) { return pRow(p, today); }).join('') + '</div>' : '') +
+      (dn2.length ? '<div class="m-sh x-sm"><h2>' + L('Sudah lunas', 'Settled') + '</h2></div><div class="m-panel x-list x-dim">' + dn2.map(function (n) { var last = pihakTx(n).slice(-1)[0]; return '<div class="x-row" role="button" data-x="person" data-v="' + esc(n) + '">' + pav(n) + '<span class="x-rm"><b>' + esc(n) + '</b><small>' + L('Lunas', 'Settled') + (last ? ' · ' + L('terakhir ', 'last ') + esc(C.fmtTgl(last.Waktu.substr(0, 10))) : '') + '</small></span><span class="x-ra"><b class="x-mut">' + rp(0) + '</b></span></div>'; }).join('') + '</div>' : '');
+  }
   Z.page('dp', {title: function () { return L('Utang & Piutang', 'Debts & Loans'); },
     render: function () {
-      if (DPS === 'ls') {
-        var Dm = people(), op = {}; Dm.people.forEach(function (p) { if (p.tu > 0 || p.tp > 0) op[p.nama] = 1; });
-        var nm = {}; Object.keys(S.tx).forEach(function (k) { var x = S.tx[k]; if (x.Status === 'Aktif' && x.Jenis === 'Utang/Piutang' && x.Pihak && !op[x.Pihak]) nm[x.Pihak] = (nm[x.Pihak] || 0) + 1; });
-        var ln = Object.keys(nm).sort();
-        return dpSeg() + (ln.length ? '<div class="m-panel x-list">' + ln.map(function (n) { var last = pihakTx(n).slice(-1)[0]; return '<div class="x-row" role="button" data-x="person" data-v="' + esc(n) + '">' + pav(n) + '<span class="x-rm"><b>' + esc(n) + '</b><small>' + nm[n] + ' ' + L('catatan', 'entries') + (last ? ' · ' + L('terakhir ', 'last ') + esc(C.fmtTgl(last.Waktu.substr(0, 10))) : '') + '</small></span><b class="x-mut">' + L('Lunas', 'Settled') + '</b></div>'; }).join('') + '</div>' : '<div class="m-panel"><div class="m-empty">' + L('Belum ada yang lunas', 'Nothing settled yet') + '</div></div>');
-      }
-      var D = people(), ut = DPS === 'ut', list = D.people.filter(function (p) { return ut ? p.tu > 0 : p.tp > 0; }).sort(function (a, b) { return (ut ? b.tu - a.tu : b.tp - a.tp); }), today = C.todayLocal();
-      var h = dpSeg();
-      if (!list.length) return h + '<div class="m-panel"><div class="m-empty">' + L('Tidak ada yang terbuka', 'Nothing open') + '</div></div>';
-      return h + '<div class="m-panel x-list">' + list.map(function (p) {
-        var ls = ut ? p.utang : p.piutang, due = ls.map(function (l) { return l.jatuhTempo; }).filter(Boolean).sort()[0], other = ut ? p.tp : p.tu;
-        return '<div class="x-row" role="button" data-x="person" data-v="' + esc(p.nama) + '">' + pav(p.nama) + '<span class="x-rm"><b>' + esc(p.nama) + '</b><small>' + ls.length + ' ' + L('catatan', 'entries') + (due ? ' · ' + (due < today ? '<span class="out">' + L('lewat ', 'overdue ') : L('jatuh tempo ', 'due ')) + esc(C.fmtTgl(due)) + (due < today ? '</span>' : '') : '') + '</small>' +
-          (other ? '<span class="x-peer" data-xp="dps" data-v="' + (ut ? 'pi' : 'ut') + '">' + (ut ? L('Dia juga berutang ' + rp(other) + ' kepadamu', 'They also owe you ' + rp(other)) : L('Kamu juga berutang ' + rp(other), 'You also owe ' + rp(other))) + IC.chev + '</span>' : '') + '</span><b class="' + (ut ? 'out' : 'in') + '">' + rp(ut ? p.tu : p.tp) + '</b></div>';
-      }).join('') + '</div>';
+      var A2 = allPihak();
+      return '<div class="dp-tot"><div><small>' + L('Piutang aktif', 'Receivables') + '</small><b class="in">' + rp(A2.tp) + '</b></div><div><small>' + L('Utang aktif', 'Debts') + '</small><b class="out">' + rp(A2.tu) + '</b></div></div>' +
+        '<label class="dp-sr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="dpq" type="search" placeholder="' + L('Cari pihak…', 'Search…') + '" autocomplete="off" value="' + esc(DPQ) + '"></label><div id="dpl">' + dpList() + '</div>';
     },
     action: function () { return '<button class="m-rb m-panel" data-xp="dpadd" style="color:var(--accent)" aria-label="+">' + IC.plus + '</button>'; }
   });
-  /* v4.9.1: riwayat satu pihak, semua jenis dalam satu daftar */
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.id === 'dpq') { DPQ = t.value; var l = document.getElementById('dpl'); if (l) l.innerHTML = dpList(); } });
+  /* v4.9.4: riwayat satu pihak = daftar transaksi gaya menu Transaksi */
   function pihakTx(nama) { return Object.keys(S.tx).map(function (k) { return S.tx[k]; }).filter(function (x) { return x.Status === 'Aktif' && x.Jenis === 'Utang/Piutang' && x.Pihak === nama; }).sort(function (a, b) { return a.Waktu < b.Waktu ? -1 : a.Waktu > b.Waktu ? 1 : 0; }); }
-  function histHTML(nama) {
-    var ut = 0, pi = 0, rowsA = [];
-    pihakTx(nama).forEach(function (x) {
-      var sj = x.SubJenis, a = +x.Jumlah || 0, lbl, sisa, inn;
-      if (sj === 'Pinjam') { ut += a; lbl = L('Terima pinjaman', 'Borrowed'); sisa = ut; inn = 1; }
-      else if (sj === 'Bayar utang') { ut -= a; lbl = L('Pelunasan utang', 'Repaid debt'); sisa = ut; inn = 0; }
-      else if (sj === 'Beri pinjaman') { pi += a; lbl = L('Pemberian pinjaman', 'Lent'); sisa = pi; inn = 0; }
-      else { pi -= a; lbl = L('Terima pelunasan', 'Repayment received'); sisa = pi; inn = 1; }
-      rowsA.push('<div class="x-row" role="button" data-xp="txo" data-v="' + esc(x.ID) + '"><span class="x-rm"><b>' + esc(lbl) + '</b><small>' + esc(C.fmtTgl(x.Waktu.substr(0, 10))) + (x.Dompet ? ' · ' + esc(x.Dompet) : '') + '</small></span><span class="x-ra"><b class="' + (inn ? 'in' : 'out') + '">' + (inn ? '+' : '−') + C.fmtNum(a) + '</b><small>' + L('sisa ', 'left ') + C.fmtNum(Math.max(0, sisa)) + '</small></span></div>');
-    });
-    if (!rowsA.length) return '';
-    return '<div class="m-sh x-sm"><h2>' + L('Riwayat', 'History') + '</h2><span class="x-mut">' + rowsA.length + '</span></div><div class="m-panel x-list">' + rowsA.reverse().join('') + '</div><button class="x-b2 sm" style="margin:8px auto 0;display:block" data-xp="pfilter" data-v="' + esc(nama) + '">' + L('Lihat di Transaksi', 'Show in Transactions') + '</button>';
-  }
-  function person(nama) {
-    var D = people(), p = D.people.filter(function (x) { return x.nama === nama; })[0] || {nama: nama, piutang: [], utang: [], tp: 0, tu: 0}, ut = DPS === 'ut' ? p.tu > 0 || !p.tp : !p.tp && p.tu > 0, ls = ut ? p.utang : p.piutang, img = photoOf(nama), today = C.todayLocal();
-    var h = '<div class="x-pp"><label class="x-pfu">' + pav(nama, true) + '<span class="cam">' + IC.edit + '</span><input type="file" accept="image/*" data-xp="pf" data-v="' + esc(nama) + '" hidden></label><h3>' + esc(nama) + '</h3>' +
-      '<div class="x-ppa ' + (ut ? 'out' : 'in') + '">' + (ut ? rp(p.tu) : rp(p.tp)) + '</div><small class="x-mut">' + (ut ? L('Utang', 'Debt') : L('Piutang', 'Receivable')) + ' · ' + L('sisa', 'remaining') + '</small>' +
-      '<div class="x-pfa"><label class="x-b2 sm">' + (img ? L('Ganti foto', 'Change photo') : L('Tambah foto', 'Add photo')) + '<input type="file" accept="image/*" data-xp="pf" data-v="' + esc(nama) + '" hidden></label>' + (img ? '<button class="x-b2 sm" data-xp="pfdel" data-v="' + esc(nama) + '">' + L('Hapus foto', 'Remove photo') + '</button>' : '') + '</div>' +
-      ((ut ? p.tp : p.tu) ? '<div class="x-chips"><span class="x-peer" data-xp="pside" data-v="' + esc(nama) + '">' + (ut ? L('Dia juga berutang ' + rp(p.tp) + ' kepadamu', 'They also owe you ' + rp(p.tp)) : L('Kamu juga berutang ' + rp(p.tu), 'You also owe ' + rp(p.tu))) + IC.chev + '</span></div>' : '') + '</div>';
-    h += '<div class="m-sh x-sm"><h2>' + L('Catatan terbuka', 'Open entries') + '</h2></div><div class="m-panel x-list">' + (ls.length ? ls.map(function (l) {
-      var od = l.jatuhTempo && l.jatuhTempo < today;
-      return '<div class="x-row" data-xp="loanpay" data-v="' + esc(l.id) + '" role="button"><span class="x-rm"><b>' + rp(l.sisa) + (l.sisa !== l.jumlah ? ' <span class="x-mut">' + L('dari ', 'of ') + C.fmtNum(l.jumlah) + '</span>' : '') + '</b><small>' + esc(C.fmtTgl(l.tanggal)) + (l.jatuhTempo ? ' · ' + (od ? '<span class="out">' + L('lewat ', 'overdue ') : L('jatuh tempo ', 'due ')) + esc(C.fmtTgl(l.jatuhTempo)) + (od ? '</span>' : '') : '') + '</small></span><span class="x-ok">' + IC.check + (l.kind === 'Piutang' ? L('Terima', 'Receive') : L('Bayar', 'Pay')) + '</span></div>';
-    }).join('') : '<div class="m-empty">' + L('Lunas', 'Settled') + '</div>') + '</div>';
-    h += histHTML(nama);
-    h += Z.foot('<button class="x-b2" data-xp="loannew" data-v="' + esc(nama) + '" data-k="' + (ut ? 'ut' : 'pi') + '">' + (ut ? L('Tambah utang', 'Borrow more') : L('Tambah pinjaman', 'Lend more')) + '</button>', ls.length ? '<button class="x-b1" data-xp="loanpay" data-v="' + esc(ls[0].id) + '">' + IC.check + L('Catat pelunasan', 'Record repayment') + '</button>' : '<button class="x-b1" data-x="sclose">' + L('Tutup', 'Close') + '</button>');
-    Z.sheet('person', h, {cls: 'x-psh'}); Z.SH.nama = nama;
-  }
+  function pStats(nama) { var o = {Pinjam: 0, 'Bayar utang': 0, 'Beri pinjaman': 0, 'Terima pelunasan': 0}; pihakTx(nama).forEach(function (x) { if (o[x.SubJenis] != null) o[x.SubJenis] += +x.Jumlah || 0; }); return o; }
+  Z.page('dpp', {title: function (p) { return p.extra || ''; },
+    render: function (p) {
+      var nama = p.extra || '', D = people(), pp = D.people.filter(function (x) { return x.nama === nama; })[0] || {nama: nama, piutang: [], utang: [], tp: 0, tu: 0}, today = C.todayLocal(), st = pStats(nama), img = photoOf(nama);
+      var lunas = !(pp.tp > 0 || pp.tu > 0), ut = PSIDE[nama] ? (PSIDE[nama] === 'ut' ? pp.tu > 0 : !(pp.tp > 0)) : pp.tu > pp.tp;
+      var ls = ut ? pp.utang : pp.piutang, due = ls.map(function (l) { return l.jatuhTempo; }).filter(Boolean).sort()[0], oth = ut ? pp.tp : pp.tu, tot = ut ? pp.tu : pp.tp;
+      var h = '<div class="dpp-hero ' + (lunas ? 'ls' : ut ? 'ut' : 'pi') + '"><i class="dpp-dd"></i><label class="x-pfu dpp-av">' + pav(nama, true) + '<span class="cam">' + IC.edit + '</span><input type="file" accept="image/*" data-xp="pf" data-v="' + esc(nama) + '" hidden></label>' +
+        '<div class="nm"><b>' + esc(nama) + '</b><small>' + (lunas ? L('Lunas', 'Settled') : (ut ? L('Utang', 'Debt') : L('Piutang', 'Receivable')) + ' · ' + ls.length + ' ' + L('catatan', 'entries')) + '</small></div>' +
+        '<div class="bt"><small>' + (lunas ? L('Tidak ada sisa', 'Nothing left') : ut ? L('Sisa utang', 'Debt left') : L('Sisa piutang', 'Receivable left')) + '</small><b>' + rp(tot) + '</b></div>' +
+        (due ? '<div class="rt"><small>' + (due < today ? L('Lewat jatuh tempo', 'Overdue') : L('Jatuh tempo terdekat', 'Next due')) + '</small><b>' + esc(C.fmtTgl(due)) + '</b></div>' : '') + '</div>' +
+        (oth ? '<button class="x-peer dpp-peer" data-xp="pside" data-v="' + esc(nama) + '">' + (ut ? L('Dia juga berutang ' + rp(oth) + ' kepadamu', 'They also owe you ' + rp(oth)) : L('Kamu juga berutang ' + rp(oth), 'You also owe ' + rp(oth))) + IC.chev + '</button>' : '') +
+        '<div class="dpp-4"><div><small>' + L('Total dipinjamkan', 'Total lent') + '</small><b class="out">' + rp(st['Beri pinjaman']) + '</b></div><div><small>' + L('Total meminjam', 'Total borrowed') + '</small><b class="in">' + rp(st.Pinjam) + '</b></div>' +
+        '<div><small>' + L('Total dilunasi', 'Total repaid to you') + '</small><b class="in">' + rp(st['Terima pelunasan']) + '</b></div><div><small>' + L('Total dibayar', 'Total paid back') + '</small><b class="out">' + rp(st['Bayar utang']) + '</b></div></div>' +
+        '<div class="dpp-ac">' + (ls.length ? '<button class="x-b1" data-xp="loanpay" data-v="' + esc(ls[0].id) + '">' + L('Catat pelunasan', 'Record repayment') + '</button><button class="x-b2" data-xp="loannew" data-v="' + esc(nama) + '" data-k="' + (ut ? 'ut' : 'pi') + '">' + (ut ? L('Pinjam lagi', 'Borrow more') : L('Beri pinjaman lagi', 'Lend more')) + '</button>' :
+          '<button class="x-b1" data-xp="loannew" data-v="' + esc(nama) + '" data-k="pi">' + L('Beri pinjaman', 'Lend') + '</button><button class="x-b2" data-xp="loannew" data-v="' + esc(nama) + '" data-k="ut">' + L('Pinjam', 'Borrow') + '</button>') + '</div>' +
+        '<div class="dpp-pf"><label class="x-b2 sm">' + (img ? L('Ganti foto', 'Change photo') : L('Tambah foto', 'Add photo')) + '<input type="file" accept="image/*" data-xp="pf" data-v="' + esc(nama) + '" hidden></label>' + (img ? '<button class="x-b2 sm" data-xp="pfdel" data-v="' + esc(nama) + '">' + L('Hapus foto', 'Remove photo') + '</button>' : '') + '</div>';
+      var txs = pihakTx(nama).slice().reverse();
+      h += '<div class="m-sh x-sm"><h2>' + L('Transaksi', 'Transactions') + '</h2><span class="x-mut">' + txs.length + '</span></div><div class="dpt">' + (txs.length && X.m5t && X.m5t.listHTML ? X.m5t.listHTML(txs) : '<div class="m-panel"><div class="m-empty">' + L('Belum ada transaksi', 'No transactions') + '</div></div>') + '</div>';
+      return h;
+    }});
+  var PSIDE = {};
+  function person(nama) { if (S.page && S.page.name === 'x42' && S.page.arg === 'dpp' && S.page.extra === nama) { X.render(); return; } Z.go('dpp', nama); }
   X.x42.person = person;
 
   /* ---------- Masuk & Keluar ---------- */
@@ -254,11 +258,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42p'] = '4.2.0';
     var el = e.target.closest && e.target.closest('[data-xp]'); if (!el) return; var a = el.dataset.xp, v = el.dataset.v, stop = function () { e.stopPropagation(); e.preventDefault(); };
     if (a === 'pf' || (el.tagName === 'LABEL')) return;
     stop();
-    if (a === 'dps') { DPS = v; if (Z.SH.k === 'person') person(Z.SH.nama); X.render(); }
-    else if (a === 'txo') { Z.close(function () { if (X.openDetail) X.openDetail(v); }); }
-    else if (a === 'pfilter') { Z.close(function () { if (X.m5t && X.m5t.filterPihak) X.m5t.filterPihak(v); }); }
-    else if (a === 'pside') { DPS = DPS === 'ut' ? 'pi' : 'ut'; person(v); }
-    else if (a === 'dpadd') X.A['loan-new']({dataset: {v: DPS === 'ut' ? 'Utang' : 'Piutang'}});
+    if (a === 'dps') { DPS = v; X.render(); }
+    else if (a === 'pside') { var cd = people().people.filter(function (x) { return x.nama === v; })[0] || {tp: 0, tu: 0}, cur = PSIDE[v] || (cd.tu > cd.tp ? 'ut' : 'pi'); PSIDE[v] = cur === 'ut' ? 'pi' : 'ut'; X.render(); }
+    else if (a === 'dpadd') { if (X.m5c) X.m5c.open({jenis: 'Utang/Piutang'}); else X.A['loan-new']({dataset: {v: 'Piutang'}}); }
     else if (a === 'loanpay') { var l = X.C.openLoans(S.tx).filter(function (x) { return x.id === v; })[0]; Z.close(function () { if (X.m5c && l) X.m5c.open({jenis: 'Utang/Piutang', subJenis: l.kind === 'Piutang' ? 'Terima pelunasan' : 'Bayar utang', pihak: l.pihak, referensi: l.id}); else X.A['loan-pay']({dataset: {id: v}}); }); }
     else if (a === 'loannew') { var k2 = el.dataset.k; Z.close(function () { if (X.m5c) X.m5c.open({jenis: 'Utang/Piutang', side: k2, subJenis: k2 === 'ut' ? 'Pinjam' : 'Beri pinjaman', pihak: v}); }); }
     else if (a === 'pfdel') savePhoto(v, '').then(function () { person(v); });
