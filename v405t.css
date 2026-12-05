@@ -107,3 +107,6 @@
 .sbx.f2 svg{width:18px;height:18px;flex:none}
 .sbx.f2 input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:14px;font-family:inherit;color:var(--ink)}
 @media(min-width:700px){#t5f{left:0;right:0;width:488px;max-width:calc(100vw - 24px);margin:0 auto}}
+
+/* v5.1.0: filter pindah ke header; bar hanya untuk cari */
+#t5f .fb{display:none}

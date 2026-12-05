@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.2';
-/* Do it v5.0.2 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.1.0';
+/* Do it v5.1.0 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -64,7 +64,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.2';
     return '<div class="v50-cd k-' + id + (ph ? ' hasph' : '') + '" data-v50="' + id + '"' + (id === 'nw' ? '' : ' role="button" tabindex="0"') + ' style="' + bgCss(ph) + '">' +
       '<div class="v5t"><span class="v5g">' + ic + '</span><span class="v5n"><b>' + esc(title) + '</b><small>' + subj + '</small></span><button class="v5b" data-v50x="photo" data-id="' + id + '" aria-label="' + L('Foto kartu', 'Card photo') + '">' + ICON.img + '</button>' + eye + '</div>' +
       '<div class="v5a"><small>' + label + '</small><div class="v5m">' + v + '</div></div>' +
-      '<div class="v5w"></div><div class="v5f"><div><small>' + esc(l[0]) + '</small><b>' + esc(l[1]) + '</b></div><div class="r"><small>Valid from</small><b>' + firstDate(id === 'liab') + '</b></div></div></div>';
+      '<div class="v5w"></div><div class="v5f"><div><small>' + esc(l[0]) + '</small><b>' + esc(l[1]) + '</b></div><div class="r"><small>Valid from</small><b>01/11/2025</b></div></div></div>';
   }
 
   /* ---------- Transaksi terbaru ---------- */
@@ -168,7 +168,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.2';
     [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === n); });
   }
   function sync() {
-    var top = $('.v50-top'); document.body.classList.toggle('v50h', !!top);
+    var top = $('.v50-top'), tx = !top && $('#t5.v51 .t5sheet'); document.body.classList.toggle('v50h', !!top || !!tx); document.body.classList.toggle('v51t', !!tx);
+    if (tx) document.documentElement.style.setProperty('--v50-h', (tx.getBoundingClientRect().top + (window.pageYOffset || 0)).toFixed(1) + 'px');
     if (top) {
       var c0 = top.querySelector('.v50-cd'), r = c0 ? c0.getBoundingClientRect() : top.getBoundingClientRect(), y = (window.pageYOffset || 0);
       document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height * .7 : 0)).toFixed(1) + 'px');
@@ -184,7 +185,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.2';
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
   window.addEventListener('resize', sync); setTimeout(sync, 300);
-  /* v5.0.2: sakelar getar tombol (Pengaturan) */
+  /* v5.1.0: sakelar getar tombol (Pengaturan) */
   function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {

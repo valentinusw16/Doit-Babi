@@ -87,32 +87,39 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     try { var D = X.debtPeople(X.fObj(S.owner)), p = D.people.filter(function (q) { return q.nama === n; })[0]; if (p) sub = p.tu > 0 ? 'Utang ke ' + n + ' · sisa <b>' + esc(C.fmtRp(p.tu)) + '</b>' : p.tp > 0 ? 'Piutang ' + n + ' · sisa <b>' + esc(C.fmtRp(p.tp)) + '</b>' : ''; } catch (e) {}
     return '<button class="t5pb" data-t5="pihakgo" data-v="' + esc(n) + '"><span>' + (sub || 'Riwayat ' + esc(n)) + '</span><b>Buka riwayat ›</b></button>';
   }
+  function sumHTML() {
+    var s = sums(rows()), net = s.i - s.o;
+    return '<div><small>Masuk</small><b class="in">' + nf(s.i) + '</b></div><div><small>Keluar</small><b class="out">' + nf(s.o) + '</b></div><div><small>Selisih</small><b>' + (net >= 0 ? '+' : '−') + nf(Math.abs(net)) + '</b></div>';
+  }
   function body() {
-    var L = rows(), s = sums(L), net = s.i - s.o, fl = T.q || nflt() || T.type !== 'all';
-    return '<div class="t5sm"><div><small>Masuk</small><b class="in">' + nf(s.i) + '</b></div><div><small>Keluar</small><b class="out">' + nf(s.o) + '</b></div><div><small>Selisih</small><b>' + (net >= 0 ? '+' : '−') + nf(Math.abs(net)) + '</b></div></div>' +
-      pihakBan() +
+    var L = rows(), fl = T.q || nflt() || T.type !== 'all';
+    return pihakBan() +
       (fl ? '<div class="t5afl">' + L.length + ' hasil <u data-t5="clr">Hapus filter</u></div>' : '') + listHTML(L);
   }
   function view() {
-    var types = [['all', 'Semua', IC.all, 'var(--ink)'], ['out', 'Keluar', IC.out, 'var(--out)'], ['in', 'Masuk', IC['in'], 'var(--in)'], ['trf', 'Transfer', IC.trf, 'var(--trf,#2a62b0)'], ['debt', 'Utang / Piutang', IC.debt, 'var(--warn)']];
-    return '<div class="t5' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="mpick">' + MON[T.m] + ' ' + T.y + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() ? ' disabled' : '') + '>' + IC.cr + '</button></div>' +
-      '<div class="t5ty">' + types.map(function (t) { return '<button class="t5c' + (T.type === t[0] ? ' on' : '') + '" style="--c:' + t[3] + '" data-t5="type" data-v="' + t[0] + '" aria-label="' + t[1] + '">' + t[2] + '</button>'; }).join('') + '</div><div id="t5l">' + body() + '</div></div>';
+    var types = [['all', 'Semua', 'var(--ink)'], ['out', 'Keluar', 'var(--out)'], ['in', 'Masuk', 'var(--in)'], ['trf', 'Transfer', 'var(--trf,#2a62b0)'], ['debt', 'Utang', 'var(--warn)']];
+    return '<div class="t5 v51' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="mpick">' + MON[T.m] + ' ' + T.y + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() ? ' disabled' : '') + '>' + IC.cr + '</button></div>' +
+      '<div class="t5sm" id="t5sm">' + sumHTML() + '</div>' +
+      '<div class="t5ty">' + types.map(function (t) { return '<button class="t5c' + (T.type === t[0] ? ' on' : '') + '" style="--c:' + t[2] + '" data-t5="type" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="t5sheet" id="t5sheet"><div class="t5grip"></div><div id="t5l">' + body() + '</div></div></div>';
   }
   function title() {
-    return '<div class="t5h"><h1 class="m-pt">' + esc(X.t('nav.tx')) + '</h1><div class="t5i"><button class="t5ib" data-t5="cal" aria-label="Kalender">' + IC.cl + '</button><button class="t5ib" data-t5="rut" aria-label="Rutin">' + IC.rp + '</button></div></div>';
+    var n = nflt();
+    return '<div class="t5h"><h1 class="m-pt">' + esc(X.t('nav.tx')) + '</h1><div class="t5i"><button class="t5ib" data-t5="sr" aria-label="Cari">' + IC.sr + '</button><button class="t5ib' + (n ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (n ? '<i>' + n + '</i>' : '') + '</button><button class="t5ib" data-t5="cal" aria-label="Kalender">' + IC.cl + '</button><button class="t5ib" data-t5="rut" aria-label="Rutin">' + IC.rp + '</button></div></div>';
   }
-  function upd() { var l = document.getElementById('t5l'); if (l) l.innerHTML = body(); }
+  function upd() { var l = document.getElementById('t5l'); if (l) l.innerHTML = body(); var m = document.getElementById('t5sm'); if (m) m.innerHTML = sumHTML(); }
   function rerender() { X.render(); }
 
   /* ---------- shadow: bar bawah, sheet, toast ---------- */
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.0.2"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.1.0"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('input', function (e) { var t = e.target; if (!t || !t.id) return; if (t.id === 't5fq') { T.fq = t.value; var g = $s('t5fs'); if (g) g.innerHTML = fsug(); } else if (t.id === 't5fq2') { T.fpq = t.value; var l = $s('t5pl'); if (l) l.innerHTML = fpick(T.fv); } });
-    var q = SH.getElementById('t5q'); q.addEventListener('input', function () { T.q = q.value; SH.getElementById('t5x').style.display = T.q ? 'grid' : 'none'; upd(); });
+    var q = SH.getElementById('t5q'); q.addEventListener('blur', function () { setTimeout(function () { if (!T.q && T.so && SH.activeElement !== q) { T.so = false; sync(); } }, 200); });
+    q.addEventListener('input', function () { T.q = q.value; SH.getElementById('t5x').style.display = T.q ? 'grid' : 'none'; upd(); });
   }
   function $s(id) { return SH && SH.getElementById(id); }
   function sheet(h) { ensure(); $s('t5s').innerHTML = '<div class="gr"></div>' + h; $s('t5s').classList.add('on'); $s('t5sc').classList.add('on'); T.sheet = 1; sync(); }
@@ -120,8 +127,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function toast(t) { ensure(); var e = $s('t5t'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2600); }
   function sync() {
     ensure(); var on = S.tab === 'transaksi' && !S.page && isMob(), f = $s('t5f');
-    f.classList.toggle('on', on); f.classList.toggle('fd', !!(psOn() || T.sheet || T.ext));
+    f.classList.toggle('on', on && !!(T.so || T.q)); f.classList.toggle('fd', !!(psOn() || T.sheet || T.ext));
     var n = nflt(), fb = $s('t5fb'); fb.classList.toggle('on', !!n); var i = fb.querySelector('i'); i.textContent = n || ''; i.style.display = n ? 'block' : 'none';
+    var hb = document.querySelector('.t5i [data-t5="flt"]'); if (hb) { hb.classList.toggle('on', !!n); var hi = hb.querySelector('i'); if (n && !hi) { hi = document.createElement('i'); hb.appendChild(hi); } if (hi) { if (n) hi.textContent = n; else hi.remove(); } }
     var q = $s('t5q'); if (q.value !== T.q) q.value = T.q; $s('t5x').style.display = T.q ? 'grid' : 'none';
     if (X.m4away) X.m4away();
   }
@@ -245,6 +253,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     if (a === 'prev') go(-1); else if (a === 'next') go(1);
     else if (a === 'type') { T.type = v; rerender(); }
     else if (a === 'cal') openCal(); else if (a === 'rut') openRut(); else if (a === 'mpick') openMonths(); else if (a === 'flt') openFilter();
+    else if (a === 'sr') { if (T.so || T.q) { T.so = false; T.q = ''; upd(); sync(); } else { T.so = true; sync(); var q0 = $s('t5q'); if (q0) try { q0.focus(); } catch (x) {} } }
     else if (a === 'shx') shx();
     else if (a === 'yp') { T.y--; openMonths(); } else if (a === 'yn') { if (T.y < +now0.substr(0, 4)) { T.y++; openMonths(); } }
     else if (a === 'mset') { T.m = +v; shx(); rerender(); }
