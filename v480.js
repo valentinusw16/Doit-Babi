@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.1';
-/* Do it v4.9.1 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.2';
+/* Do it v4.9.2 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
    dan penanda "Saldo masih cocok" (disimpan di Rencana, tanpa transaksi 0). */
 (function () {
   'use strict';
