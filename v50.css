@@ -1,4 +1,4 @@
-/* v5.2.0 Beranda: duotone + kartu + Menu Cepat + kartu Pengingat/Transaksi + pill 3 modul */
+/* v5.2.1 Beranda: duotone + kartu + Menu Cepat + kartu Pengingat/Transaksi + pill 3 modul */
 html{--v50-h:330px;--q-c:#7a1f40;--q-t:#f2d5de;--k1:#cf4f77;--k2:#82223f;--wv:#fbe1e8;--wt:#5c1229}
 html[data-dark="1"]{--q-c:#eeb0c3;--q-t:rgba(255,255,255,.12)}
 html[data-theme="navy"]{--q-c:#2d4660;--q-t:#d3deea;--k1:#7292b3;--k2:#385674;--wv:#c8d9e6;--wt:#1c2937}
@@ -7,7 +7,7 @@ html[data-theme="mono"]{--q-c:#222;--q-t:#e1e1e1;--k1:#6b6b6b;--k2:#2a2a2a;--wv:
 html[data-theme="mono"][data-dark="1"]{--q-c:#e4e4e4;--q-t:rgba(255,255,255,.12)}
 body.v50h{position:relative}
 html{--v51-r:44px}
-body.v50h::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--v50-h) + var(--v51-r));background:linear-gradient(160deg,var(--wal1),var(--wal2));border-radius:0;z-index:0;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--v51-r)) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) left bottom/var(--v51-r) var(--v51-r) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) right bottom/var(--v51-r) var(--v51-r) no-repeat;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--v51-r)) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) left bottom/var(--v51-r) var(--v51-r) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) right bottom/var(--v51-r) var(--v51-r) no-repeat}
+body.v50h::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--v50-h) + var(--v51-r));background:var(--wpl,linear-gradient(transparent,transparent)),linear-gradient(160deg,var(--wal1),var(--wal2));border-radius:0;z-index:0;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--v51-r)) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) left bottom/var(--v51-r) var(--v51-r) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) right bottom/var(--v51-r) var(--v51-r) no-repeat;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--v51-r)) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) left bottom/var(--v51-r) var(--v51-r) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--v51-r) - .6px),#000 var(--v51-r)) right bottom/var(--v51-r) var(--v51-r) no-repeat}
 body.v50h .app{position:relative;z-index:1}
 .v50-top{color:#fff;margin:0 0 6px}
 .v50-top .m-gr{margin-bottom:14px}
@@ -71,10 +71,10 @@ body.m4 .m-bar .m-tab:nth-child(3) span{display:none}
 .v50-top>.v50-dots i{background:var(--line)}.v50-top>.v50-dots i.on{background:var(--q-c)}
 .v5rem .rm-t:not(.rm-hot):not(.rm-warm){background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0}
 
-/* v5.2.0 */
+/* v5.2.1 */
 .v5hap{display:flex;align-items:center;gap:12px}.v5hap .grow{flex:1}.v5hap b{display:block;font-size:14px}.v5hap small{color:var(--muted);font-size:12px}
 .v5sw{width:46px;height:28px;border-radius:99px;border:0;background:color-mix(in srgb,var(--ink) 20%,transparent);position:relative;cursor:pointer;flex:none;padding:0}.v5sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.v5sw.on{background:var(--q-c)}.v5sw.on i{transform:translateX(18px)}
-/* v5.2.0 pill bawah: gelap + Catat putih (mode terang); dibalik di mode malam */
+/* v5.2.1 pill bawah: gelap + Catat putih (mode terang); dibalik di mode malam */
 body.m4 .m-bar{background:var(--wal2)!important;border:0!important;box-shadow:0 8px 24px rgba(0,0,0,.3)!important}
 body.m4 .m-bar .m-tab{color:#fff!important}
 body.m4 .m-bar .m-tab.on{background:rgba(255,255,255,.16)!important;color:#fff!important}
@@ -83,3 +83,9 @@ html[data-dark="1"] body.m4 .m-bar{background:#f1ece6!important;box-shadow:0 8px
 html[data-dark="1"] body.m4 .m-bar .m-tab,html[data-dark="1"] body.m4 .m-bar .m-tab.on{color:#1c2937!important}
 html[data-dark="1"] body.m4 .m-bar .m-tab.on{background:rgba(28,41,55,.12)!important}
 html[data-dark="1"] body.m4 .m-bar .m-tab:nth-child(3),html[data-dark="1"] body.m4 .m-bar .m-tab:nth-child(3).on{background:var(--wal1)!important;color:#fff!important}
+
+/* v5.2.1 Beranda: lengkung lebar tidak terkait kartu */
+body.v50h:not(.v51t)::before{left:-40px;right:-40px;height:var(--v50-h);border-radius:0 0 50% 50%/0 0 90px 90px;-webkit-mask:none;mask:none}
+.v5wrow{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;cursor:pointer;padding:0}.v5ch{font-size:22px;opacity:.5}
+.v5wg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.v5wt{border:0;background:none;font:inherit;font-size:10.5px;color:inherit;text-align:center;cursor:pointer;padding:0}.v5wt span{display:block;height:84px;border-radius:0 0 34px 34px/0 0 16px 16px;margin-bottom:5px}.v5wt.on span{outline:3px solid var(--wal1);outline-offset:2px}
+body.v50h:not(.v51t){overflow-x:hidden}

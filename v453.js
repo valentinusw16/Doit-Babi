@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.1';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -32,7 +32,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.0';
   function isNow(k) { return k === today().substr(0, 7); }
   function allLines() { return X.plan.allBudgetLines(); }
   function katOf(kode) { return S.M.katByKode[kode]; }
-  /* v5.2.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
+  /* v5.2.1: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
   var WDS = [['', ''], ['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']];
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function dim(k) { return new Date(+k.substr(0, 4), +k.substr(5, 2), 0).getDate(); }
@@ -299,7 +299,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.0';
     W._s0 = wdSig(W);
     return W;
   }
-  /* v5.2.0: draf Penyusunan tersimpan otomatis di perangkat */
+  /* v5.2.1: draf Penyusunan tersimpan otomatis di perangkat */
   function wdKey() { return 'doit_wizdraft_' + (S.cfg && S.cfg.user || ''); }
   function wdSig(W) { return JSON.stringify([W.base, W.v, W.kd, W.hr, W.dt]); }
   function wdLoad() { try { var d = JSON.parse(localStorage.getItem(wdKey()) || 'null'); if (d && d.W && d.W.k >= today().substr(0, 7)) return d; } catch (e) {} return null; }

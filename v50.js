@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.0';
-/* Do it v5.2.0 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
+/* Do it v5.2.1 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -149,8 +149,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.0';
       }
       return;
     }
-    var c = e.target.closest && e.target.closest('.v50-cd[data-v50]'); if (!c || e.target.closest('[data-m],[data-v50x]') || c.classList.contains('v5pv')) return;
-    var cid = c.getAttribute('data-v50'); if (cid === 'nw') return; openPort(cid);
+    /* v5.2.1: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
   }, true);
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50x="pdim"]') || !TMP) return;
@@ -160,7 +159,43 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.0';
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50f]') || !el.files || !el.files[0] || !TMP) return;
     Z.shrinkImg(el.files[0], 800, .72).then(function (img) { var o = TMP[CUR]; o.img = img; if (o.dim == null) o.dim = 45; if (!o.pos) o.pos = 'center'; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
   });
-  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('v50-cd') && e.target.getAttribute('data-v50') !== 'nw') { e.preventDefault(); e.target.click(); } });
+  
+
+
+  /* ---------- v5.2.1 wallpaper latar lengkung (per perangkat) ---------- */
+  var WPS = ['cahaya', 'garis', 'gelombang', 'foto'];
+  function wpKey() { return 'doit_wp_' + ((S.cfg && S.cfg.user) || ''); }
+  function wpGet() { try { var o = JSON.parse(localStorage.getItem(wpKey()) || 'null'); return o && WPS.indexOf(o.t) >= 0 ? o : {t: 'cahaya'}; } catch (e) { return {t: 'cahaya'}; } }
+  function wpSet(o) { try { localStorage.setItem(wpKey(), JSON.stringify(o)); return true; } catch (e) { return false; } }
+  var WAVE = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 360' preserveAspectRatio='none'%3E%3Cpath d='M0 200C80 150 160 250 250 200S400 140 470 190V360H0Z' fill='%23fff' fill-opacity='.07'/%3E%3Cpath d='M0 250C90 210 170 300 260 250S410 200 470 240V360H0Z' fill='%23fff' fill-opacity='.07'/%3E%3Cpath d='M0 120C100 70 180 170 270 120S410 60 470 110V0H0Z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E\") 0 0/100% 100% no-repeat";
+  function wpLayers(o) {
+    var t = (o && o.t) || 'cahaya';
+    if (t === 'garis') return 'repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 16px),radial-gradient(230px 230px at 78% 12%,rgba(255,255,255,.14),transparent 68%)';
+    if (t === 'gelombang') return WAVE;
+    if (t === 'foto' && o.img) return 'linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.12) 55%,rgba(0,0,0,.05)),url("' + o.img + '") center/cover no-repeat';
+    return 'radial-gradient(260px 260px at 78% 14%,rgba(255,255,255,.2),transparent 68%),radial-gradient(220px 220px at 0% 0%,rgba(255,255,255,.15),transparent 70%)';
+  }
+  function wpApply() { document.documentElement.style.setProperty('--wpl', wpLayers(wpGet())); }
+  var WT = null;
+  function wpHTML() {
+    var names = {cahaya: L('Cahaya', 'Glow'), garis: L('Garis', 'Lines'), gelombang: L('Gelombang', 'Waves'), foto: L('Foto', 'Photo')};
+    var tiles = WPS.map(function (k) { return '<button class="v5wt' + (WT.t === k ? ' on' : '') + '" data-v50x="wpsel" data-id="' + k + '"><span style="background:' + wpLayers(k === 'foto' ? WT : {t: k}) + ',linear-gradient(160deg,var(--wal1),var(--wal2))"></span>' + names[k] + '</button>'; }).join('');
+    return '<h3 class="x-sh-t">' + L('Latar & wallpaper', 'Background & wallpaper') + '</h3><div class="x-sh-s">' + L('Lengkung tetap; isinya bisa diganti. Berlaku di Beranda dan Transaksi, tersimpan di perangkat ini.', 'The curve stays; its fill can change. Applies to Home and Transactions, saved on this device.') + '</div><div class="v5wg">' + tiles + '</div>' +
+      '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih foto sendiri', 'Choose own photo') + '<input type="file" accept="image/*" hidden data-v50w="1"></label></div>';
+  }
+  function openWp() { var o = wpGet(); WT = {t: o.t, img: o.img}; Z.sheet('v50w', wpHTML()); Z.foot('<button class="x-b2" data-v50x="wpcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="wpsave">' + L('Terapkan', 'Apply') + '</button>'); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-v50x^="wp"]'); if (!b) return; e.stopPropagation(); var a = b.getAttribute('data-v50x'), id = b.getAttribute('data-id');
+    if (a === 'wp') return openWp(); if (!WT) return;
+    if (a === 'wpsel') { if (id === 'foto' && !WT.img) { var f = document.querySelector('[data-v50w]'); if (f) f.click(); return; } WT.t = id; Z.resheet(wpHTML()); }
+    else if (a === 'wpcancel') { WT = null; Z.close(); }
+    else if (a === 'wpsave') { var ok = wpSet(WT.t === 'foto' && !WT.img ? {t: 'cahaya'} : {t: WT.t, img: WT.img}); WT = null; if (!ok) X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save')); wpApply(); Z.close(); }
+  }, true);
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!el || !el.matches || !el.matches('[data-v50w]') || !el.files || !el.files[0] || !WT) return;
+    Z.shrinkImg(el.files[0], 1000, .74).then(function (img) { WT.t = 'foto'; WT.img = img; Z.resheet(wpHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
+  });
+  wpApply();
 
   /* ---------- indikator, batas duotone, label bar ---------- */
   function dotsOf(sc, dots, w) {
@@ -181,7 +216,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.0';
     }
     if (top) {
       var c0 = top.querySelector('.v50-cd'), r = c0 ? c0.getBoundingClientRect() : top.getBoundingClientRect(), y = (window.pageYOffset || 0);
-      document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height * .69 : 0)).toFixed(1) + 'px');
+      document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height + 46 : 0)).toFixed(1) + 'px');
       [['#v50car', '#v50dots'], ['.v5rem .rm-grid', '#v5rd']].forEach(function (p) {
         var sc = $(p[0]), dots = $(p[1]); if (!sc || !dots || sc._v50) return; sc._v50 = 1; sc.addEventListener('scroll', function () { dotsOf(sc, dots); }, {passive: true});
       });
@@ -194,11 +229,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.0';
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
   window.addEventListener('resize', sync); window.addEventListener('scroll', function () { if (!q2) { q2 = true; requestAnimationFrame(function () { q2 = false; if (document.body.classList.contains('v51t')) sync(); }); } }, {passive: true}); var q2 = false; setTimeout(sync, 300);
-  /* v5.2.0: sakelar getar tombol (Pengaturan) */
+  /* v5.2.1: sakelar getar tombol (Pengaturan) */
   function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {
-    return (prevSet ? prevSet() : '') + '<div class="card"><div class="v5hap"><div class="grow"><b>' + L('Getar tombol', 'Key vibration') + '</b><small>' + L('Getar saat mengetik di keypad Catat (Android)', 'Vibrate on Record keypad (Android)') + '</small></div><button class="v5sw' + (hapOn() ? ' on' : '') + '" data-v50x="hap" role="switch" aria-checked="' + hapOn() + '"><i></i></button></div></div>';
+    return (prevSet ? prevSet() : '') + '<div class="card"><button class="v5hap v5wrow" data-v50x="wp"><div class="grow"><b>' + L('Latar & wallpaper', 'Background & wallpaper') + '</b><small>' + L('Ganti isi lengkung di Beranda dan Transaksi', 'Change the curve fill on Home and Transactions') + '</small></div><span class="v5ch">›</span></button></div>' + '<div class="card"><div class="v5hap"><div class="grow"><b>' + L('Getar tombol', 'Key vibration') + '</b><small>' + L('Getar saat mengetik di keypad Catat (Android)', 'Vibrate on Record keypad (Android)') + '</small></div><button class="v5sw' + (hapOn() ? ' on' : '') + '" data-v50x="hap" role="switch" aria-checked="' + hapOn() + '"><i></i></button></div></div>';
   };
-  X.v50 = {sync: sync, bg: {get: bgGet, set: bgSet}, short: short};
+  X.v50 = {wp: {get: wpGet, apply: wpApply}, sync: sync, bg: {get: bgGet, set: bgSet}, short: short};
 })();
