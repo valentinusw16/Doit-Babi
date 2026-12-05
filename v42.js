@@ -108,14 +108,59 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   }
 
   /* ---------- Beranda ---------- */
+  /* ---------- v4.9.3: Menu Favorit (kartu ikon + keterangan, bisa diatur) ---------- */
+  var FAVMAX = 7, FAVLS = 'doit_fav_';
+  function fsv(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  function favCat() {
+    var id = S.pref && S.pref.lang !== 'en';
+    return [
+      {k: 'out', t: L('Keluar', 'Expense'), a: 'log', v: 'Expense', c: '#b5452f', b: '#f6e1da', i: fsv('<path d="M12 20V7"/><path d="M6.5 12.5 12 7l5.5 5.5"/><path d="M5 4h14"/>')},
+      {k: 'in', t: L('Masuk', 'Income'), a: 'log', v: 'Income', c: '#2f7a58', b: '#dcefe5', i: fsv('<path d="M12 4v13"/><path d="M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20h14"/>')},
+      {k: 'trf', t: 'Transfer', a: 'log', v: 'Transfer', c: '#2a62b0', b: '#dde8f6', i: fsv('<path d="M4 8h14"/><path d="m14 4 4 4-4 4"/><path d="M20 16H6"/><path d="m10 12-4 4 4 4"/>')},
+      {k: 'io', t: id ? 'Masuk Keluar' : 'Cash in/out', a: 'go', v: 'io', c: '#2f7a58', b: '#e3efe8', i: fsv('<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 4v15M12.5 15.5 16 19l3.5-3.5"/>')},
+      {k: 'dp', t: id ? 'Utang Piutang' : 'Debts', a: 'go', v: 'dp', c: '#8a6a2f', b: '#f3e8cf', i: fsv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>')},
+      {k: 'bud', t: 'Budget', a: 'go', v: 'bud', c: '#5b4a86', b: '#e7e1f2', i: IX.bud},
+      {k: 'ev', t: 'Event', a: 'go', v: 'ev', c: '#a1583f', b: '#f5e2d8', i: IX.cal},
+      {k: 'goal', t: id ? 'Target' : 'Goals', a: 'go', v: 'goal', c: '#3e6a96', b: '#dbe8f2', i: IX.target},
+      {k: 'eb', t: id ? 'Cocokkan saldo' : 'Edit balance', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
+      {k: 'ppl', t: id ? 'Orang' : 'People', a: 'go', v: 'ppl', c: '#35609a', b: '#dde6f3', i: IX.users},
+      {k: 'kat', t: id ? 'Kategori' : 'Categories', a: 'mgo', v: 'kat', c: '#a08545', b: '#f1ead7', i: IX.tag},
+      {k: 'lap', t: id ? 'Laporan' : 'Reports', a: 'qtab', v: 'laporan', c: '#4f5f78', b: '#e1e5ec', i: IX.chart},
+      {k: 'exp', t: id ? 'Ekspor' : 'Export', a: 'go', v: 'exp', c: '#3f7a63', b: '#dcece5', i: IX.file},
+      {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
+    ];
+  }
+  var FAVDEF = ['out', 'in', 'trf', 'dp', 'bud', 'ev', 'goal'];
+  function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
+  function favGet() {
+    var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
+    var a = null; try { a = JSON.parse(localStorage.getItem(favKey()) || 'null'); } catch (e) {}
+    if (!Array.isArray(a)) a = FAVDEF;
+    return a.filter(function (k, i) { return ok[k] && a.indexOf(k) === i; }).slice(0, FAVMAX);
+  }
+  function favSet(a) { try { localStorage.setItem(favKey(), JSON.stringify(a)); } catch (e) {} }
   function quick() {
-    var id = S.pref && S.pref.lang !== 'en', sv = function (d) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
-    var q = [['go', 'io', id ? 'Masuk dan Keluar' : 'Cash in and out', sv('<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 4v15M12.5 15.5 16 19l3.5-3.5"/>'), 'q-io'],
-      ['go', 'dp', id ? 'Utang dan Piutang' : 'Debts and receivables', sv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4M10.4 7.3c0-.7.7-1 1.6-1s1.6.3 1.6 1"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>'), 'q-dp'],
-      ['more', 'more', 'More', sv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'), 'q-mo'],
-      ['mgo', 'set', id ? 'Pengaturan' : 'Settings', IC.gear, 'q-st']];
+    var cat = favCat(), by = {}; cat.forEach(function (c) { by[c.k] = c; });
     var nb = 0; try { nb = X.rem ? X.rem.items().filter(function (i) { return i.g === 'piutang' || i.g === 'utang'; }).length : 0; } catch (e) {}
-    return '<div class="m-panel x-qk q422">' + q.map(function (x) { return '<button class="' + x[4] + '" data-x="' + x[0] + '" data-v="' + x[1] + '" aria-label="' + x[2] + '" title="' + x[2] + '">' + x[3] + (x[4] === 'q-dp' && nb ? '<i class="qbd">' + nb + '</i>' : '') + '</button>'; }).join('') + '</div>';
+    function it(c, bd) { return '<button class="fv-it" data-x="' + c.a + '" data-v="' + c.v + '" aria-label="' + esc(c.t) + '"><span class="fv-ic" style="background:' + c.b + ';color:' + c.c + '">' + c.i + (bd ? '<i class="qbd">' + bd + '</i>' : '') + '</span><b>' + esc(c.t) + '</b></button>'; }
+    var h = favGet().map(function (k) { return it(by[k], k === 'dp' ? nb : 0); }).join('') + '<button class="fv-it" data-x="more" data-v="more" aria-label="' + L('Lihat semua', 'See all') + '"><span class="fv-ic" style="background:#e6e8ec;color:#1f2b3a">' + fsv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>') + '</span><b>' + L('Lihat semua', 'See all') + '</b></button>';
+    return '<div class="m-panel x-qk q422 fv"><div class="fv-h"><b>' + L('Menu Favorit', 'Favorites') + '</b><button class="fv-at" data-x="favset" data-v="1">' + L('Atur', 'Edit') + ' ' + IC.gear + '</button></div><div class="fv-g">' + h + '</div></div>';
+  }
+  function favSheet() {
+    var cat = favCat(), cur = favGet();
+    var on = cur.map(function (k, n) { var c = cat.filter(function (x) { return x.k === k; })[0]; return '<div class="fv-r"><span class="fv-ic s" style="background:' + c.b + ';color:' + c.c + '">' + c.i + '</span><b>' + esc(c.t) + '</b><span class="fv-mv"><button data-x="favup" data-v="' + k + '"' + (n ? '' : ' disabled') + ' aria-label="Naik">▲</button><button data-x="favdn" data-v="' + k + '"' + (n < cur.length - 1 ? '' : ' disabled') + ' aria-label="Turun">▼</button><button data-x="favtog" data-v="' + k + '" aria-label="Hapus">✕</button></span></div>'; }).join('');
+    var off = cat.filter(function (c) { return cur.indexOf(c.k) < 0; }).map(function (c) { return '<div class="fv-r"><span class="fv-ic s" style="background:' + c.b + ';color:' + c.c + '">' + c.i + '</span><b>' + esc(c.t) + '</b><span class="fv-mv"><button data-x="favtog" data-v="' + c.k + '"' + (cur.length >= FAVMAX ? ' disabled' : '') + '>+ ' + L('Tambah', 'Add') + '</button></span></div>'; }).join('');
+    return '<h3>' + L('Atur Menu Favorit', 'Edit favorites') + '</h3><p class="x-note">' + L('Pilih sampai ' + FAVMAX + ' menu dan atur urutannya. “Lihat semua” selalu ada di ujung.', 'Pick up to ' + FAVMAX + ' menus and set their order. “See all” always stays last.') + '</p><div class="m-sh x-sm"><h2>' + L('Favorit', 'Favorites') + '</h2><span class="x-mut">' + cur.length + '/' + FAVMAX + '</span></div><div class="m-panel x-list">' + (on || '<div class="m-empty">' + L('Belum ada', 'None') + '</div>') + '</div>' +
+      (off ? '<div class="m-sh x-sm"><h2>' + L('Menu lain', 'Other menus') + '</h2></div><div class="m-panel x-list">' + off + '</div>' : '') +
+      foot('<button class="x-b2" data-x="favreset" data-v="1">' + L('Atur ulang', 'Reset') + '</button>', '<button class="x-b1" data-x="favdone" data-v="1">' + L('Selesai', 'Done') + '</button>');
+  }
+  function favAct(a, v) {
+    var cur = favGet(), i = cur.indexOf(v);
+    if (a === 'favtog') { if (i >= 0) cur.splice(i, 1); else if (cur.length < FAVMAX) cur.push(v); favSet(cur); resheet(favSheet()); }
+    else if (a === 'favup' && i > 0) { cur.splice(i - 1, 0, cur.splice(i, 1)[0]); favSet(cur); resheet(favSheet()); }
+    else if (a === 'favdn' && i >= 0 && i < cur.length - 1) { cur.splice(i + 1, 0, cur.splice(i, 1)[0]); favSet(cur); resheet(favSheet()); }
+    else if (a === 'favreset') { favSet(FAVDEF); resheet(favSheet()); }
+    else if (a === 'favdone') { close(function () { X.render(); }); }
   }
   function lastAdjust() {
     var last = {}, kat = {}; S.M.kategori.forEach(function (k) { if (k.SubKategori === 'Adjust Gain' || k.SubKategori === 'Adjust Loss') kat[k.KodeAkun] = 1; });
@@ -265,6 +310,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     var a = el.dataset.x, v = el.dataset.v, stop = function () { e.stopPropagation(); e.preventDefault(); };
     if (a === 'go') { stop(); go(v); }
     else if (a === 'more') { stop(); moreOpen(); }
+    else if (a === 'favset') { stop(); sheet('favset', favSheet()); }
+    else if (/^fav(tog|up|dn|reset|done)$/.test(a)) { stop(); favAct(a, v); }
+    else if (a === 'qtab') { stop(); X.setTab(v); }
     else if (a === 'mgo') { stop(); mgo(v); }
     else if (a === 'log') { stop(); logOpen(v); }
     else if (a === 'sclose') { stop(); close(); }

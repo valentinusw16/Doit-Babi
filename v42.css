@@ -311,3 +311,18 @@ body.m4 #overlay .btn.primary,body.m4 #overlay2 .btn.primary{border-radius:24px}
 /* v4.9.1 */
 .x-qk.q422 button{position:relative}.x-qk.q422 .qbd{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#b5452f;color:#fff;font-style:normal;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg,#f3eeea);line-height:1}
 .x-row .x-ra{text-align:right;flex:none}.x-row .x-ra b{display:block;font-size:14px}.x-row .x-ra small{display:block;font-size:10.5px;color:var(--muted)}
+
+/* v4.9.3 Menu Favorit */
+.x-qk.q422.fv{display:block!important;border-radius:22px!important;padding:14px 12px 12px!important;margin:12px 0 14px!important}
+.fv-h{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px}.fv-h b{font-size:15px;font-weight:700}
+.fv-at{border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--trf,#2a62b0);display:flex;align-items:center;gap:4px;cursor:pointer;padding:0}.fv-at svg{width:14px;height:14px}
+.fv-g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 2px}
+.x-qk.q422 .fv-it{width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:column;align-items:center;gap:6px;color:var(--ink)!important;font:inherit;cursor:pointer;min-width:0}
+.fv-it b{font-size:11px;font-weight:600;line-height:1.2;text-align:center;max-width:72px}
+.fv-ic{width:50px;height:50px;border-radius:18px;display:grid;place-items:center;position:relative;flex:none}.x-qk.q422 .fv-ic svg,.fv-ic svg{width:24px;height:24px}
+.fv-ic.s{width:38px;height:38px;border-radius:13px}.fv-ic.s svg{width:20px;height:20px}
+.fv-ic .qbd{position:absolute;top:-4px;right:-4px;border-color:var(--card,#fff)!important}
+.fv-r{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line,#f0ebe6)}.fv-r b{flex:1;font-size:13.5px;font-weight:600}
+.fv-mv{display:flex;gap:6px}.fv-mv button{border:0;background:var(--soft,#f0ece8);border-radius:10px;min-width:32px;height:30px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;padding:0 8px}.fv-mv button:disabled{opacity:.3}
+.x-qk.q422 .fv-at{width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex!important;color:var(--trf,#2a62b0)!important;padding:0!important}
+.x-qk.q422 .fv-at svg{width:14px!important;height:14px!important}
