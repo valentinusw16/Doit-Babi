@@ -125,6 +125,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'eb', t: id ? 'Cocokkan saldo' : 'Edit balance', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
       {k: 'ppl', t: id ? 'Orang' : 'People', a: 'go', v: 'ppl', c: '#35609a', b: '#dde6f3', i: IX.users},
       {k: 'kat', t: id ? 'Kategori' : 'Categories', a: 'mgo', v: 'kat', c: '#a08545', b: '#f1ead7', i: IX.tag},
+      {k: 'trx', t: id ? 'Transaksi' : 'Transactions', a: 'qtab', v: 'transaksi', c: '#4f5f78', b: '#e1e5ec', i: IC.rec},
       {k: 'lap', t: id ? 'Laporan' : 'Reports', a: 'qtab', v: 'laporan', c: '#4f5f78', b: '#e1e5ec', i: IX.chart},
       {k: 'exp', t: id ? 'Ekspor' : 'Export', a: 'go', v: 'exp', c: '#3f7a63', b: '#dcece5', i: IX.file},
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}

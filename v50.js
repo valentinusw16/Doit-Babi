@@ -1,49 +1,187 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.0';
-/* Do it v5.0 - Beranda baru (HP): blok duotone mengikuti tema, carousel Net Worth -> Aset -> Liabilitas
-   (geser kiri-kanan), dan Menu Cepat satu warna. Data dan jalur simpan tidak berubah. */
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.0.1';
+/* Do it v5.0.1 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+   (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
+   bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
   'use strict';
-  var X = window.DoIt; if (!X || !X.m4 || !X.m4.home || !X.m4w || !X.m4w.int) return;
-  var S = X.S, I = X.m4.int, W = X.m4w.int, M = X.m4.state, IC = I.IC, esc = X.esc;
+  var X = window.DoIt; if (!X || !X.m4 || !X.m4.home || !X.m4w || !X.m4w.int || !X.x42) return;
+  var S = X.S, C = X.C, I = X.m4.int, W = X.m4w.int, M = X.m4.state, IC = I.IC, esc = X.esc, Z = X.x42;
   function $(s, r) { return (r || document).querySelector(s); }
   function en() { return S.pref && S.pref.lang === 'en'; }
+  function L(a, b) { return en() ? b : a; }
   var h0 = X.m4.home;
-  function card(c, i) {
-    if (c.kind === 'nw') {
-      return '<div class="v50-cd nw" data-v50="' + c.id + '"><div class="v50-hr"><span class="v50-lb">' + esc(c.n) + '</span><button class="v50-eye" data-m="eye" aria-label="' + (en() ? 'Hide balance' : 'Sembunyikan saldo') + '">' + (M.hide ? IC.eyeoff : IC.eye) + '</button></div><div class="v50-big">' + c.tot + '</div>' + I.ytdPill() + '</div>';
-    }
-    return '<div class="v50-cd ' + c.id + '" data-v50="' + c.id + '" role="button" tabindex="0"><div class="v50-hr"><span class="v50-lb">' + esc(c.n) + '</span><span class="v50-go">' + (en() ? 'View' : 'Lihat') + IC.chev + '</span></div><div class="v50-big">' + c.tot + '</div><div class="v50-sub">' + esc(c.s) + '</div></div>';
+
+  /* ---------- data kartu ---------- */
+  function short(n) { var a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e9 ? s + (a / 1e9).toFixed(1).replace('.', L(',', '.')) + L(' M', ' B') : a >= 1e6 ? s + Math.round(a / 1e5) / 10 + L('jt', 'M') : a >= 1e3 ? s + Math.round(a / 1e3) + L('rb', 'K') : s + Math.round(a); }
+  function ytd(d) {
+    try {
+      var yr = +C.todayLocal().substr(0, 4), pv = C.balanceSheet(X.getLines(), S.M, (yr - 1) + '-12-31', d.f);
+      if (!pv.aset.total && !pv.liabilitas.total) return null;
+      var nw0 = pv.aset.total - pv.liabilitas.total, nw = d.aset - d.utang;
+      return {d: nw - nw0, p: nw0 > 0 ? (nw - nw0) / nw0 * 100 : null};
+    } catch (e) { return null; }
   }
+  function firstDate(liab) {
+    var m = '';
+    Object.keys(S.tx).forEach(function (k) {
+      var x = S.tx[k]; if (x.Status !== 'Aktif') return;
+      if (liab && !(x.Jenis === 'Utang/Piutang' && /^Pinjam$/.test(x.SubJenis || ''))) return;
+      var d = x.Waktu.substr(0, 10); if (!m || d < m) m = d;
+    });
+    if (!m && liab) return firstDate(false);
+    return m ? m.substr(8, 2) + '/' + m.substr(5, 2) + '/' + m.substr(0, 4) : '–';
+  }
+  function nAkun(cat) { try { return I.items(W.wsByCat(cat)); } catch (e) { return 0; } }
+  function nSub(cat) { try { return W.wsByCat(cat).length; } catch (e) { return 0; } }
+  var ICON = {
+    img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>'
+  };
+
+  /* ---------- foto kartu (per perangkat) ---------- */
+  function bgKey(id) { return 'doit_cbg2_' + ((S.cfg && S.cfg.user) || '') + '_' + id; }
+  function bgGet(id) { try { var o = JSON.parse(localStorage.getItem(bgKey(id)) || 'null'); return o && o.img ? o : null; } catch (e) { return null; } }
+  function bgSet(id, o) { try { if (o && o.img) localStorage.setItem(bgKey(id), JSON.stringify(o)); else localStorage.removeItem(bgKey(id)); return true; } catch (e) { return false; } }
+  function bgCss(o) {
+    if (!o) return '';
+    var dm = Math.max(0, Math.min(.85, (o.dim == null ? 45 : o.dim) / 100)), pos = {top: '0%', center: '50%', bottom: '100%'}[o.pos] || '50%';
+    return 'background-image:linear-gradient(rgba(0,0,0,' + (dm * .7).toFixed(2) + '),rgba(0,0,0,' + dm.toFixed(2) + ')),url(\'' + o.img + '\');background-size:cover;background-position:50% ' + pos + ';';
+  }
+
+  /* ---------- kartu ---------- */
+  function card(c, d) {
+    var id = c.id, hide = !!M.hide, v = c.tot, subj, label, l, ph = bgGet(id), ic, title = c.n;
+    if (id === 'nw') {
+      var y = ytd(d), up = y && y.d >= 0;
+      subj = esc(S.owner && S.owner !== 'Semua' ? S.owner : ((S.M && S.M.users) || [S.cfg.user]).slice(0, 2).reverse().join(' & '));
+      label = L('Total kekayaan bersih', 'Total net worth'); ic = 'NW';
+      l = [L('Kenaikan', 'Growth'), y ? (hide ? '••••' : (up ? '+' : '−') + 'Rp ' + short(Math.abs(y.d)) + (y.p == null ? '' : ' · ' + Math.abs(y.p).toFixed(1).replace('.', L(',', '.')) + '%')) : '–'];
+    } else if (id === 'aset') {
+      subj = nSub('aset') + L(' kelompok', ' groups'); label = L('Total aset', 'Total assets'); ic = IC.trend || '▲'; l = [L('Jumlah akun', 'Accounts'), nAkun('aset') + L(' akun', '')];
+    } else {
+      subj = L('Utang & cicilan', 'Debts & loans'); label = L('Total liabilitas', 'Total liabilities'); ic = IC.loan || '▼'; l = [L('Jumlah akun', 'Accounts'), nAkun('liab') + L(' akun', '')];
+    }
+    var eye = '<button class="v5b v50-eye" data-m="eye" aria-label="' + L('Sembunyikan saldo', 'Hide balance') + '">' + (hide ? IC.eyeoff : IC.eye) + '</button>';
+    return '<div class="v50-cd k-' + id + (ph ? ' hasph' : '') + '" data-v50="' + id + '"' + (id === 'nw' ? '' : ' role="button" tabindex="0"') + ' style="' + bgCss(ph) + '">' +
+      '<div class="v5t"><span class="v5g">' + ic + '</span><span class="v5n"><b>' + esc(title) + '</b><small>' + subj + '</small></span><button class="v5b" data-v50x="photo" data-id="' + id + '" aria-label="' + L('Foto kartu', 'Card photo') + '">' + ICON.img + '</button>' + eye + '</div>' +
+      '<div class="v5a"><small>' + label + '</small><div class="v5m">' + v + '</div></div>' +
+      '<div class="v5w"></div><div class="v5f"><div><small>' + esc(l[0]) + '</small><b>' + esc(l[1]) + '</b></div><div class="r"><small>Valid from</small><b>' + firstDate(id === 'liab') + '</b></div></div></div>';
+  }
+
+  /* ---------- Transaksi terbaru ---------- */
+  function dayLbl(d) {
+    var t = C.todayLocal(); if (d === t) return L('Hari ini', 'Today');
+    try { if (X.C2 && X.C2.addDays(t, -1) === d) return L('Kemarin', 'Yesterday'); } catch (e) {}
+    return C.fmtTgl ? C.fmtTgl(d) : d;
+  }
+  function recentCard() {
+    var f = I.data().f, rows = C.recent(S.tx, function (x) { return !f || !x.PemilikDompet || x.PemilikDompet === f.pemilik; }, 300).slice(0, 6), groups = [], gi = {}, tot = {};
+    rows.forEach(function (x) { var d = x.Waktu.substr(0, 10); if (gi[d] == null) { gi[d] = groups.length; groups.push({d: d, r: []}); tot[d] = {i: 0, o: 0}; } groups[gi[d]].r.push(x); });
+    Object.keys(S.tx).forEach(function (id) {
+      var x = S.tx[id]; if (x.Status !== 'Aktif') return; var o = tot[x.Waktu.substr(0, 10)]; if (!o || X.isNonOp(x.KodeAkun)) return;
+      if (x.Jenis === 'Income') o.i += +x.Jumlah; else if (x.Jenis === 'Expense') o.o += +x.Jumlah; else if (x.Jenis === 'Transfer' && +x.BiayaAdmin) o.o += +x.BiayaAdmin;
+    });
+    var dn = X.L && X.L.dn ? X.L.dn : function (q) { return q; }, nm = I.nm || function (n) { return C.fmtRp(n); }, h = '';
+    groups.forEach(function (g) {
+      var o = tot[g.d];
+      h += '<div class="v5dg"><span>' + esc(dayLbl(g.d)) + '</span><span>' + (o.i ? '<b class="in">+' + esc(nm(o.i)) + '</b>' : '') + (o.o ? '<b class="out">−' + esc(nm(o.o)) + '</b>' : '') + '</span></div><div class="v5tl">';
+      g.r.forEach(function (x) {
+        var v = X.txView(x), item = (x.Jenis === 'Income' || x.Jenis === 'Expense') ? [x.Barang || x.Catatan, x.Toko].filter(Boolean).join(' · ') : v.sub, cat = (x.Jenis === 'Income' || x.Jenis === 'Expense') && x.Kategori && x.Kategori !== x.SubKategori ? esc(dn(x.Kategori)) + ' › ' : '';
+        h += '<div class="v5tr" data-act="tx-open" data-id="' + esc(x.ID) + '"><span class="v5tm">' + esc(x.Waktu.substr(11, 5)) + '</span><span class="v5cd"><span class="v5ci">' + v.ico + '</span><span class="v5cm"><b>' + cat + esc(v.title) + '</b><small>' + esc(item || '') + '</small></span><span class="v5ca ' + (v.sign > 0 ? 'in' : (v.sign < 0 ? 'out' : '')) + '">' + (M.hide ? '••••' : esc(X.signAmt(v, x.Jumlah))) + '<small>' + esc(x.Dompet || '') + '</small></span></span></div>';
+      });
+      h += '</div>';
+    });
+    if (!rows.length) h = '<div class="m-empty">' + L('Belum ada transaksi.', 'No transactions yet.') + '</div>';
+    return '<div class="v5c v5tx"><div class="v5h"><b>' + L('Transaksi terbaru', 'Recent transactions') + '</b><button data-act="tab" data-v="transaksi">' + L('Lihat semua', 'See all') + ' ›</button></div>' + h + '</div>';
+  }
+  function remCard(r) {
+    if (!r) return '';
+    var cnt = (r.match(/<span class="x-mut">([^<]*)<\/span>/) || [])[1] || '', g = r.indexOf('<div class="rm-grid">'), tiles = g >= 0 ? r.slice(g) : '';
+    var n = (tiles.match(/class="m-panel rm-t/g) || []).length;
+    return '<div class="v5c v5rem"><div class="v5h"><b>' + L('Pengingat', 'Reminders') + '</b><span>' + esc(cnt) + (n > 1 ? L(' · geser ›', ' · swipe ›') : '') + '</span></div>' + tiles + (n > 1 ? '<div class="v50-dots v5rd" id="v5rd">' + new Array(n + 1).join('<i></i>').replace('<i>', '<i class="on">') + '</div>' : '') + '</div>';
+  }
+
+  /* ---------- susun Beranda ---------- */
   X.m4.home = function () {
     var h = h0.apply(this, arguments);
     try {
       var g = h.match(/<div class="m-gr">[\s\S]*?<\/div>/), a = h.indexOf('<div class="w4home"'), q = h.indexOf('<div class="m-panel x-qk');
       if (!g || a < 0 || q < a) return h;
-      var items = W.itemsHome();
-      var top = '<section class="v50-top">' + g[0] + '<div class="v50-car" id="v50car">' + items.map(card).join('') + '</div><div class="v50-dots" id="v50dots">' + items.map(function (c, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div></section>';
-      return h.slice(0, h.indexOf(g[0])) + top + h.slice(q);
+      var rr = h.search(/<div class="m-sh"><h2>(Pengingat|Reminders)</), last = h.lastIndexOf('<div class="m-sh">');
+      var quick = h.slice(q, rr >= 0 ? rr : last), rem = rr >= 0 ? h.slice(rr, last) : '', items = W.itemsHome(), d = I.data();
+      var top = '<section class="v50-top">' + g[0] + '<div class="v50-car" id="v50car">' + items.map(function (c) { return card(c, d); }).join('') + '</div><div class="v50-dots" id="v50dots">' + items.map(function (c, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div></section>';
+      return h.slice(0, h.indexOf(g[0])) + top + quick + remCard(rem) + recentCard();
     } catch (e) { return h; }
   };
-  /* ketuk kartu Aset / Liabilitas -> Portofolio */
+
+  /* ---------- interaksi ---------- */
+  function openPort(id) { M.wk = id === 'liab' ? 'liab' : 'aset'; M.wl2 = null; M.wal = null; M.q = ''; S.anim = 'fwd'; X.setTab('dompet'); }
+  var TMP = null, CUR = 'nw', DIRTY = {};
+  function photoHTML() {
+    var id = CUR, o = TMP[id] || {}, names = {nw: 'Net Worth', aset: L('Aset', 'Assets'), liab: L('Liabilitas', 'Liabilities')};
+    var tabs = ['nw', 'aset', 'liab'].map(function (k) { return '<button class="v5pt' + (k === id ? ' on' : '') + '" data-v50x="ptab" data-id="' + k + '">' + names[k] + '</button>'; }).join('');
+    var pos = ['top', 'center', 'bottom'].map(function (p) { return '<button class="v5pt' + ((o.pos || 'center') === p ? ' on' : '') + '" data-v50x="ppos" data-id="' + p + '">' + ({top: L('Atas', 'Top'), center: L('Tengah', 'Center'), bottom: L('Bawah', 'Bottom')})[p] + '</button>'; }).join('');
+    var prev = '<div class="v50-cd v5pv k-' + id + '" style="' + bgCss(o.img ? o : null) + '"><div class="v5t"><span class="v5g">' + (id === 'nw' ? 'NW' : (id === 'aset' ? '▲' : '▼')) + '</span><span class="v5n"><b>' + names[id] + '</b></span></div><div class="v5a"><div class="v5m">Rp 123.456.789</div></div><div class="v5w"></div><div class="v5f"><div></div><div class="r"><small>Valid from</small><b>01/01/2026</b></div></div></div>';
+    return '<h3>' + L('Foto kartu', 'Card photo') + '</h3><div class="m-sub">' + L('Foto hanya tersimpan di HP ini. Teks tetap terbaca karena latar digelapkan.', 'Saved on this phone only. Text stays readable because the photo is darkened.') + '</div>' +
+      '<div class="v5ptabs">' + tabs + '</div>' + prev +
+      '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih dari galeri', 'Choose from gallery') + '<input type="file" accept="image/*" hidden data-v50f="1"></label>' + (o.img ? '<button class="v5pb dn" data-v50x="pdel">' + L('Hapus', 'Remove') + '</button>' : '') + '</div>' +
+      (o.img ? '<div class="x-fld"><label>' + L('Gelapkan latar', 'Darken') + ' · <span id="v5dv">' + (o.dim == null ? 45 : o.dim) + '</span>%</label><input type="range" min="10" max="80" value="' + (o.dim == null ? 45 : o.dim) + '" data-v50x="pdim" class="x-rng"></div><div class="v5ptabs">' + pos + '</div>' : '') +
+      Z.foot('<button class="x-b2" data-v50x="pcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="psave">' + L('Simpan', 'Save') + '</button>');
+  }
+  function openPhoto(id) {
+    TMP = {}; ['nw', 'aset', 'liab'].forEach(function (k) { var o = bgGet(k); TMP[k] = o ? {img: o.img, dim: o.dim, pos: o.pos} : {}; }); CUR = id || 'nw'; DIRTY = {};
+    Z.sheet('v50p', photoHTML());
+  }
   document.addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.v50-cd'); if (!c || e.target.closest('[data-m]')) return;
-    var id = c.getAttribute('data-v50'); if (id === 'nw') return;
-    M.wk = id; M.wl2 = null; M.wal = null; M.q = ''; S.anim = 'fwd'; X.setTab('dompet');
+    var b = e.target.closest && e.target.closest('[data-v50x]');
+    if (b) {
+      e.stopPropagation(); var a = b.getAttribute('data-v50x'), id = b.getAttribute('data-id');
+      if (a === 'photo') return openPhoto(id);
+      if (!TMP) return;
+      if (a === 'ptab') { CUR = id; Z.resheet(photoHTML()); }
+      else if (a === 'ppos') { TMP[CUR].pos = id; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }
+      else if (a === 'pdel') { TMP[CUR] = {}; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }
+      else if (a === 'pcancel') { TMP = null; Z.close(); }
+      else if (a === 'psave') {
+        var ok = true; ['nw', 'aset', 'liab'].forEach(function (k) { if (DIRTY[k]) ok = bgSet(k, TMP[k] && TMP[k].img ? TMP[k] : null) && ok; });
+        TMP = null; if (!ok) X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save'));
+        Z.close(function () { X.render(); });
+      }
+      return;
+    }
+    var c = e.target.closest && e.target.closest('.v50-cd[data-v50]'); if (!c || e.target.closest('[data-m],[data-v50x]') || c.classList.contains('v5pv')) return;
+    var cid = c.getAttribute('data-v50'); if (cid === 'nw') return; openPort(cid);
+  }, true);
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.matches || !el.matches('[data-v50x="pdim"]') || !TMP) return;
+    TMP[CUR].dim = +el.value; DIRTY[CUR] = 1; var s = $('#v5dv'); if (s) s.textContent = el.value; var pv = $('.v5pv'); if (pv) pv.setAttribute('style', bgCss(TMP[CUR]));
+  });
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!el || !el.matches || !el.matches('[data-v50f]') || !el.files || !el.files[0] || !TMP) return;
+    Z.shrinkImg(el.files[0], 800, .72).then(function (img) { var o = TMP[CUR]; o.img = img; if (o.dim == null) o.dim = 45; if (!o.pos) o.pos = 'center'; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
   });
   document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('v50-cd') && e.target.getAttribute('data-v50') !== 'nw') { e.preventDefault(); e.target.click(); } });
-  /* titik indikator + tinggi latar duotone */
+
+  /* ---------- indikator, batas duotone, label bar ---------- */
+  function dotsOf(sc, dots, w) {
+    var cs = sc.children, step = w || (cs.length > 1 ? cs[1].offsetLeft - cs[0].offsetLeft : sc.clientWidth), n = Math.max(0, Math.min(cs.length - 1, Math.round(sc.scrollLeft / (step || 1))));
+    [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === n); });
+  }
   function sync() {
     var top = $('.v50-top'); document.body.classList.toggle('v50h', !!top);
-    if (!top) return;
-    var r = top.getBoundingClientRect(); document.documentElement.style.setProperty('--v50-h', Math.round(r.bottom + (window.pageYOffset || 0) + 16) + 'px');
-    var car = $('#v50car'), dots = $('#v50dots'); if (!car || !dots || car._v50) return; car._v50 = 1;
-    car.addEventListener('scroll', function () {
-      var cs = car.children, w = cs.length > 1 ? cs[1].offsetLeft - cs[0].offsetLeft : car.clientWidth, n = Math.max(0, Math.min(cs.length - 1, Math.round(car.scrollLeft / (w || 1))));
-      [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === n); });
-    }, {passive: true});
+    if (top) {
+      var c0 = top.querySelector('.v50-cd'), r = c0 ? c0.getBoundingClientRect() : top.getBoundingClientRect(), y = (window.pageYOffset || 0);
+      document.documentElement.style.setProperty('--v50-h', Math.round(r.top + y + (c0 ? r.height * .7 : 0)) + 'px');
+      [['#v50car', '#v50dots'], ['.v5rem .rm-grid', '#v5rd']].forEach(function (p) {
+        var sc = $(p[0]), dots = $(p[1]); if (!sc || !dots || sc._v50) return; sc._v50 = 1; sc.addEventListener('scroll', function () { dotsOf(sc, dots); }, {passive: true});
+      });
+    }
+    var bar = $('#m-bar'); if (bar) { var t = bar.querySelectorAll('.m-tab')[3]; if (t) { var sp = t.querySelector('span'); if (sp && sp.textContent !== L('Portofolio', 'Portfolio')) sp.textContent = L('Portofolio', 'Portfolio'); } }
   }
   var app = document.getElementById('app') || document.body, q = false;
-  if (window.MutationObserver) new MutationObserver(function () { if (!q) { q = true; requestAnimationFrame(function () { q = false; sync(); }); } }).observe(app, {childList: true, subtree: true});
+  if (window.MutationObserver) {
+    new MutationObserver(function () { if (!q) { q = true; requestAnimationFrame(function () { q = false; sync(); }); } }).observe(app, {childList: true, subtree: true});
+    var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
+  }
   window.addEventListener('resize', sync); setTimeout(sync, 300);
-  X.v50 = {sync: sync};
+  X.v50 = {sync: sync, bg: {get: bgGet, set: bgSet}, short: short};
 })();
