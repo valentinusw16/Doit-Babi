@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v490'] = '4.9.4';
-/* Do it v4.9.4 - Event di luar kuota Budget: penyedia tag event yang dikecualikan + ringkasan "Di luar budget". */
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v490'] = '4.9.5';
+/* Do it v4.9.5 - Event di luar kuota Budget: penyedia tag event yang dikecualikan + ringkasan "Di luar budget". */
 (function () {
   'use strict';
   var X = window.DoIt; if (!X || !X.C2 || !X.rc) return;

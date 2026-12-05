@@ -369,3 +369,15 @@ body.m4 #overlay .btn.primary,body.m4 #overlay2 .btn.primary{border-radius:24px}
 .dpp-ac .x-b1,.dpp-ac .x-b2{height:46px;border-radius:999px;border:0;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0 12px}
 .dpp-ac .x-b1{background:var(--ink,#1f2b3a);color:#fff}.dpp-ac .x-b2{background:var(--card,#fff);color:var(--ink);border:1px solid var(--line,#ebe5df)}
 .dpp-hero .nm,.dpp-hero .bt,.dpp-hero .rt{position:relative;z-index:1}.dpp-hero .bt,.dpp-hero .rt{position:absolute}
+
+/* v4.9.5 Catat transaksi: ikon + keterangan */
+.x-tg{gap:8px}
+.x-tg button{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 2px 10px;min-width:0;font:inherit;cursor:pointer}
+.x-tg button .tg-i{display:grid;place-items:center}.x-tg button b{font-size:11px;font-weight:600;line-height:1.15;color:var(--ink);text-align:center}
+
+/* v4.9.5 foto pihak tidak terpotong bingkai */
+.dpp-hero{padding:24px}
+.dpp-hero .dpp-av{left:24px;top:24px;z-index:2}
+.dpp-hero .x-pav.big{width:60px!important;height:60px!important;border-radius:18px!important;font-size:22px!important;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.dpp-hero .nm{margin-left:76px;min-height:60px;padding-top:2px}
+.dpp-hero .bt{left:26px;bottom:22px}.dpp-hero .rt{right:26px;bottom:24px}

@@ -294,9 +294,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
 
   /* ---------- pilihan Catat: lima ikon sama besar ---------- */
   function catatOpen() {
-    var o = [['Expense', IX.out, 'var(--out)', L('Pengeluaran', 'Expense')], ['Income', IX.inn, 'var(--in)', L('Pendapatan', 'Income')], ['Transfer', IX.trf, 'var(--trf,#2a62b0)', 'Transfer'], ['pi', IX.pi, '#2f8f6a', L('Piutang', 'Receivable')], ['ut', IX.ut, '#b7791f', L('Utang', 'Debt')]];
+    var o = [['Expense', IX.out, 'var(--out)', L('Keluar', 'Expense')], ['Income', IX.inn, 'var(--in)', L('Masuk', 'Income')], ['Transfer', IX.trf, 'var(--trf,#2a62b0)', 'Transfer'], ['pi', IX.pi, '#2f8f6a', L('Piutang', 'Receivable')], ['ut', IX.ut, '#b7791f', L('Utang', 'Debt')]];
     I.openSheet('catat'); var s = $('#m-ovl .m-sheet'); if (!s) return;
-    s.innerHTML = '<div class="m-grip"></div><h3>' + T('ct') + '</h3><div class="x-tg">' + o.map(function (x) { return '<button data-x="log" data-v="' + x[0] + '" aria-label="' + esc(x[3]) + '" title="' + esc(x[3]) + '" style="--k:' + x[2] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    s.innerHTML = '<div class="m-grip"></div><h3>' + T('ct') + '</h3><div class="x-tg">' + o.map(function (x) { return '<button data-x="log" data-v="' + x[0] + '" aria-label="' + esc(x[3]) + '" title="' + esc(x[3]) + '" style="--k:' + x[2] + '"><span class="tg-i">' + x[1] + '</span><b>' + esc(x[3]) + '</b></button>'; }).join('') + '</div>';
   }
   function logOpen(v) {
     var ini = v === 'pi' ? {jenis: 'Utang/Piutang', side: 'pi', subJenis: 'Beri pinjaman'} : v === 'ut' ? {jenis: 'Utang/Piutang', side: 'ut', subJenis: 'Pinjam'} : {jenis: v};
