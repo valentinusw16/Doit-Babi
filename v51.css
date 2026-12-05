@@ -1,4 +1,4 @@
-/* v5.1.0 Transaksi: blok atas berwarna + sheet melengkung (latar dari body.v50h::before), baris timeline */
+/* v5.2.0 Transaksi: blok atas berwarna + sheet melengkung (latar dari body.v50h::before), baris timeline */
 body.v51t .m-top .w4t b,body.v51t .t5h .m-pt{color:#fff}
 body.v51t .m-top .m-tr{gap:6px}
 body.v51t .m-top .m-tr .t5ib{width:36px;height:36px;background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
@@ -36,3 +36,43 @@ body.v51t .m-top .m-tr .t5ib i{background:var(--out);color:#fff}
 html[data-dark="1"] .t5.v51 .t5r .t5ti,html[data-dark="1"] .t5.v51 .t5r .t5ti svg{color:#fff!important}
 .t5.v51 .t5r.pmode .t5ti{left:100px}
 .t5.v51 .t5dh{margin-top:4px}
+/* ===== v5.2.0 Transaksi: sorotan Selisih, toggle ikon, sheet berwarna tema, baris tanpa timeline, ringkasan ringkas saat ditarik ===== */
+html{--shbg:color-mix(in srgb,var(--wal1) 13%,#fff)}
+html[data-dark="1"]{--shbg:var(--bg)}
+body.v51t{background:var(--shbg)!important}
+.t5.v51 .t5sm{display:block;margin:0 16px 12px;padding:0!important;text-align:center;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.t5.v51 .t5sm>small{display:block;font-size:11px;color:rgba(255,255,255,.78)}
+.t5.v51 .t5big{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.15;color:#fff;white-space:nowrap}
+.t5.v51 .t5sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}
+.t5.v51 .t5sm .t5big{background:none!important;padding:0!important;border-radius:0!important}.t5.v51 .t5sm .t5sub{background:none!important;padding:0!important;border-radius:0!important}
+.t5.v51 .t5sub div{background:rgba(255,255,255,.13);border-radius:14px;padding:7px 10px;min-width:0}
+.t5.v51 .t5sub small{display:block;font-size:10px;color:rgba(255,255,255,.78)}
+.t5.v51 .t5sub b{font-size:13px;color:#fff;white-space:nowrap}
+.t5.v51 .t5ty{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:0 16px;padding:4px;border-radius:22px;background:rgba(255,255,255,.13);overflow:visible}
+.t5.v51 .t5c{height:auto;padding:7px 0 6px;border-radius:18px;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:#fff}
+.t5.v51 .t5c svg{width:17px;height:17px}
+.t5.v51 .t5c.on{background:#fff;color:var(--wal2)}
+.t5.v51 .t5grip{width:44px;height:5px;background:var(--wal1);opacity:.85}
+.t5.v51 .t5dh{background:var(--shbg)}
+.t5.v51 .t5dh>span:first-child{border-left:4px solid var(--wal1);padding-left:8px;color:var(--ink);font-size:13px;font-weight:700}
+/* baris tanpa timeline */
+.t5.v51 .t5r .tm{display:none}
+.t5.v51 .t5r .t5ti{position:absolute;left:28px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:var(--wal1)!important;color:#fff!important;box-shadow:0 3px 8px rgba(0,0,0,.18);z-index:2;display:grid;place-items:center}
+.t5.v51 .t5r .t5ti svg,.t5.v51 .t5r .t5ti .ico{color:#fff!important;width:18px;height:18px}
+html[data-dark="1"] .t5.v51 .t5r .t5ti{background:var(--q-c,var(--wal1))!important;color:var(--wal2)!important}
+html[data-dark="1"] .t5.v51 .t5r .t5ti svg{color:var(--wal2)!important}
+.t5.v51 .t5r .t5tc{margin:3px 0;padding:11px 12px 11px 62px;border-radius:18px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.t5.v51 .t5r.pmode .t5ti{left:62px}
+/* bar ringkas tetap saat sheet ditarik penuh */
+.t5cb{display:none}
+body.v51c .t5cb{display:block;position:fixed;left:0;right:0;z-index:30;padding:0 16px;color:#fff;pointer-events:auto}
+.t5cb .t5cm{display:flex;justify-content:center;align-items:center;gap:14px;font-weight:600;font-size:14px;height:36px}
+.t5cb .t5ml{border:0;background:none;color:#fff;font:inherit}
+.t5cb .t5ib{width:30px;height:30px;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:50%;display:grid;place-items:center}
+.t5cb .t5ib svg{width:14px;height:14px}.t5cb .t5ib:disabled{opacity:.4}
+.t5cb .t5cs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.t5cb .t5cs div{background:rgba(255,255,255,.13);border-radius:14px;padding:7px 9px;min-width:0}
+.t5cb .t5cs small{display:block;font-size:10px;color:rgba(255,255,255,.78)}
+.t5cb .t5cs b{font-size:11.5px;white-space:nowrap}
+body.v51c.v50h::before{position:fixed;z-index:25}
+body>.t5cb{display:none}body.v51c>.t5cb{display:block;z-index:40}

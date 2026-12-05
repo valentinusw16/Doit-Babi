@@ -216,12 +216,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['port'] = '3.3.0';
 
   // ---------------------------------------------------------------- halaman akun (kait ke vAsset)
   X.hooks.assetHero = function (kode, d, book) {
+    return ''; /* v5.2: portofolio investasi dihapus dari tampilan */
     if (!d) return '';
     var v = valueOf(d, book);
     if (v.mode === 'kas' || v.mode === 'susut' || Math.abs(v.selisih) < 1) return '<div class="sub2">' + esc(t('po.m.' + v.mode)) + '</div>';
     return '<div class="sub2">' + esc(t('po.nowval', fm(v.nilai))) + ' · <span class="' + cls(v.selisih) + '">' + esc(sgn(v.selisih)) + '</span></div>';
   };
   X.hooks.assetTop = function (kode, d, book) {
+    return ''; /* v5.2 */
     if (!d) return '';
     var v = valueOf(d, book), h = '<div class="ddrow" style="margin-bottom:10px"><span class="muted sm">' + t('po.mode') + '</span>' + X.dd(t('po.m.' + v.mode), 'pomode', 'po-mode', v.mode) + '</div>';
     S._poAcc = d.Nama;

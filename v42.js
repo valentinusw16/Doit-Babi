@@ -45,7 +45,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   /* ---------- halaman v4.2.0 (S.page = {name:'x42', arg:kunci}) ---------- */
   var PG = {};
   function page(key, def) { PG[key] = def; }
-  function go(key, arg2) { if (M.sheet) close(function () { X.openPage('x42', key, arg2); }); else X.openPage('x42', key, arg2); window.scrollTo(0, 0); }
+  var GONE = {io: 1, ev: 1, goal: 1, ppl: 1, exp: 1, plan: 1};
+  function go(key, arg2) { if (GONE[key]) return; if (M.sheet) close(function () { X.openPage('x42', key, arg2); }); else X.openPage('x42', key, arg2); window.scrollTo(0, 0); }
   function parentTitle() { var st = S.stack || [], q = st.length ? st[st.length - 1] : null; if (!q || q.name !== 'x42') return ''; var d = PG[q.arg]; return d ? d.title(q) : ''; }
   function topbarFor(title, right) {
     var par = parentTitle();
@@ -117,21 +118,16 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'out', t: L('Keluar', 'Expense'), a: 'log', v: 'Expense', c: '#b5452f', b: '#f6e1da', i: fsv('<path d="M12 20V7"/><path d="M6.5 12.5 12 7l5.5 5.5"/><path d="M5 4h14"/>')},
       {k: 'in', t: L('Masuk', 'Income'), a: 'log', v: 'Income', c: '#2f7a58', b: '#dcefe5', i: fsv('<path d="M12 4v13"/><path d="M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20h14"/>')},
       {k: 'trf', t: 'Transfer', a: 'log', v: 'Transfer', c: '#2a62b0', b: '#dde8f6', i: fsv('<path d="M4 8h14"/><path d="m14 4 4 4-4 4"/><path d="M20 16H6"/><path d="m10 12-4 4 4 4"/>')},
-      {k: 'io', t: id ? 'Masuk Keluar' : 'Cash in/out', a: 'go', v: 'io', c: '#2f7a58', b: '#e3efe8', i: fsv('<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 4v15M12.5 15.5 16 19l3.5-3.5"/>')},
       {k: 'dp', t: id ? 'Utang Piutang' : 'Debts', a: 'go', v: 'dp', c: '#8a6a2f', b: '#f3e8cf', i: fsv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>')},
       {k: 'bud', t: 'Budget', a: 'go', v: 'bud', c: '#5b4a86', b: '#e7e1f2', i: IX.bud},
-      {k: 'ev', t: 'Event', a: 'go', v: 'ev', c: '#a1583f', b: '#f5e2d8', i: IX.cal},
-      {k: 'goal', t: id ? 'Target' : 'Goals', a: 'go', v: 'goal', c: '#3e6a96', b: '#dbe8f2', i: IX.target},
       {k: 'eb', t: id ? 'Cocokkan saldo' : 'Edit balance', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
-      {k: 'ppl', t: id ? 'Orang' : 'People', a: 'go', v: 'ppl', c: '#35609a', b: '#dde6f3', i: IX.users},
       {k: 'kat', t: id ? 'Kategori' : 'Categories', a: 'mgo', v: 'kat', c: '#a08545', b: '#f1ead7', i: IX.tag},
       {k: 'trx', t: id ? 'Transaksi' : 'Transactions', a: 'qtab', v: 'transaksi', c: '#4f5f78', b: '#e1e5ec', i: IC.rec},
       {k: 'lap', t: id ? 'Laporan' : 'Reports', a: 'qtab', v: 'laporan', c: '#4f5f78', b: '#e1e5ec', i: IX.chart},
-      {k: 'exp', t: id ? 'Ekspor' : 'Export', a: 'go', v: 'exp', c: '#3f7a63', b: '#dcece5', i: IX.file},
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
     ];
   }
-  var FAVDEF = ['out', 'in', 'trf', 'dp', 'bud', 'ev', 'goal'];
+  var FAVDEF = ['out', 'in', 'trf', 'dp', 'bud', 'eb', 'kat'];
   function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
   function favGet() {
     var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
@@ -284,7 +280,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
 
   /* ---------- More ---------- */
   function moreOpen() {
-    var x = [['bud', IX.bud, 'Budget'], ['goal', IX.target, 'Goals'], ['ev', IX.cal, 'Events'], ['eb', IX.scale, 'Edit balance'], ['kat', IX.tag, L('Kategori', 'Categories')], ['ppl', IX.users, L('Orang', 'People')], ['exp', IX.file, L('Ekspor', 'Export')], ['set', IX.gear, L('Pengaturan', 'Settings')]];
+    var x = [['bud', IX.bud, 'Budget'], ['eb', IX.scale, 'Edit balance'], ['kat', IX.tag, L('Kategori', 'Categories')], ['set', IX.gear, L('Pengaturan', 'Settings')]];
     sheet('more', '<h3>More</h3><div class="x-mg">' + x.map(function (a) { return '<button data-x="mgo" data-v="' + a[0] + '"><span class="x-mi m-panel">' + a[1] + '</span>' + a[2] + '</button>'; }).join('') + '</div>');
   }
   function mgo(v) {

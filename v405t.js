@@ -68,7 +68,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function row(x, f, l) {
     var v = vw(x), sg = v.sign > 0 ? 'in' : v.sign < 0 ? 'out' : 'tf', sub = x.Toko || '';
     return '<div class="t5r' + (x.Status !== 'Aktif' ? ' void' : '') + '" data-act="tx-open" data-t5="row" data-id="' + esc(x.ID) + '"><span class="tm"><b>' + esc(x.Waktu.substr(11, 5)) + '</b></span><span class="rl' + (f ? ' f' : '') + (l ? ' l' : '') + '"><span class="t5ti" style="background:' + ucol(v.who) + '">' + v.ico + '</span></span>' +
-      '<div class="t5tc"><div class="t5tt"><b>' + esc(v.title) + '</b><small>' + [v.cat && v.cat !== v.title ? '<i>' + esc(v.cat) + '</i>' : '', sub ? esc(sub) : ''].filter(Boolean).join(' · ') + (x.Status !== 'Aktif' ? ' · dibatalkan' : '') + (x._pending ? ' · menunggu' : '') + '</small></div>' +
+      '<div class="t5tc"><div class="t5tt"><b>' + esc(v.title) + '</b><small>' + [esc(x.Waktu.substr(11, 5)), v.cat && v.cat !== v.title ? '<i>' + esc(v.cat) + '</i>' : '', sub ? esc(sub) : ''].filter(Boolean).join(' · ') + (x.Status !== 'Aktif' ? ' · dibatalkan' : '') + (x._pending ? ' · menunggu' : '') + '</small></div>' +
       '<div class="t5ta ' + sg + '">' + (v.sign > 0 ? '+' : v.sign < 0 ? '−' : '') + nf(x.Jumlah) + '<small>' + esc(x.Dompet || '') + '</small></div></div></div>';
   }
   function listHTML(L) {
@@ -89,32 +89,44 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   }
   function sumHTML() {
     var s = sums(rows()), net = s.i - s.o;
-    return '<div><small>Masuk</small><b class="in">' + nf(s.i) + '</b></div><div><small>Keluar</small><b class="out">' + nf(s.o) + '</b></div><div><small>Selisih</small><b>' + (net >= 0 ? '+' : '−') + nf(Math.abs(net)) + '</b></div>';
+    return '<small>Selisih ' + MON[T.m] + '</small><div class="t5big">' + (net >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(net)) + '</div><div class="t5sub"><div><small>↙ Masuk</small><b>Rp ' + nf(s.i) + '</b></div><div><small>↗ Keluar</small><b>Rp ' + nf(s.o) + '</b></div></div>';
+  }
+  function cbHTML() {
+    var s = sums(rows()), net = s.i - s.o;
+    return '<div class="t5cm"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="mpick">' + MON[T.m] + ' ' + T.y + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() ? ' disabled' : '') + '>' + IC.cr + '</button></div><div class="t5cs"><div><small>Selisih</small><b>' + (net >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(net)) + '</b></div><div><small>↙ Masuk</small><b>Rp ' + nf(s.i) + '</b></div><div><small>↗ Keluar</small><b>Rp ' + nf(s.o) + '</b></div></div>';
   }
   function body() {
     var L = rows(), fl = T.q || nflt() || T.type !== 'all';
     return pihakBan() +
       (fl ? '<div class="t5afl">' + L.length + ' hasil <u data-t5="clr">Hapus filter</u></div>' : '') + listHTML(L);
   }
+  var TI = {
+    all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+    'in': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M15 17H7V9"/></svg>',
+    trf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>',
+    debt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M16 7c0-2-2-3-4-3s-4 1-4 3 2 3 4 4 4 2 4 4-2 3-4 3-4-1-4-3"/></svg>'
+  };
   function view() {
-    var types = [['all', 'Semua', 'var(--ink)'], ['out', 'Keluar', 'var(--out)'], ['in', 'Masuk', 'var(--in)'], ['trf', 'Transfer', 'var(--trf,#2a62b0)'], ['debt', 'Utang', 'var(--warn)']];
+    var types = [['all', 'Semua'], ['out', 'Keluar'], ['in', 'Masuk'], ['trf', 'Transfer'], ['debt', 'Utang']];
     return '<div class="t5 v51' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="mpick">' + MON[T.m] + ' ' + T.y + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() ? ' disabled' : '') + '>' + IC.cr + '</button></div>' +
       '<div class="t5sm" id="t5sm">' + sumHTML() + '</div>' +
-      '<div class="t5ty">' + types.map(function (t) { return '<button class="t5c' + (T.type === t[0] ? ' on' : '') + '" style="--c:' + t[2] + '" data-t5="type" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="t5ty">' + types.map(function (t) { return '<button class="t5c' + (T.type === t[0] ? ' on' : '') + '" data-t5="type" data-v="' + t[0] + '">' + TI[t[0]] + '<span>' + t[1] + '</span></button>'; }).join('') + '</div></div>' +
+      '<div class="t5cb" id="t5cb">' + cbHTML() + '</div>' +
       '<div class="t5sheet" id="t5sheet"><div class="t5grip"></div><div id="t5l">' + body() + '</div></div></div>';
   }
   function title() {
     var n = nflt();
-    return '<div class="t5h"><h1 class="m-pt">' + esc(X.t('nav.tx')) + '</h1><div class="t5i"><button class="t5ib" data-t5="sr" aria-label="Cari">' + IC.sr + '</button><button class="t5ib' + (n ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (n ? '<i>' + n + '</i>' : '') + '</button><button class="t5ib" data-t5="cal" aria-label="Kalender">' + IC.cl + '</button><button class="t5ib" data-t5="rut" aria-label="Rutin">' + IC.rp + '</button></div></div>';
+    return '<div class="t5h"><h1 class="m-pt">' + esc(X.t('nav.tx')) + '</h1><div class="t5i"><button class="t5ib" data-t5="sr" aria-label="Cari">' + IC.sr + '</button><button class="t5ib' + (n ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (n ? '<i>' + n + '</i>' : '') + '</button><button class="t5ib" data-t5="cal" aria-label="Kalender">' + IC.cl + '</button></div></div>';
   }
-  function upd() { var l = document.getElementById('t5l'); if (l) l.innerHTML = body(); var m = document.getElementById('t5sm'); if (m) m.innerHTML = sumHTML(); }
+  function upd() { var l = document.getElementById('t5l'); if (l) l.innerHTML = body(); var m = document.getElementById('t5sm'); if (m) m.innerHTML = sumHTML(); var cb = document.getElementById('t5cb'); if (cb) cb.innerHTML = cbHTML(); }
   function rerender() { X.render(); }
 
   /* ---------- shadow: bar bawah, sheet, toast ---------- */
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.1.0"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.2.0"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('input', function (e) { var t = e.target; if (!t || !t.id) return; if (t.id === 't5fq') { T.fq = t.value; var g = $s('t5fs'); if (g) g.innerHTML = fsug(); } else if (t.id === 't5fq2') { T.fpq = t.value; var l = $s('t5pl'); if (l) l.innerHTML = fpick(T.fv); } });
@@ -140,6 +152,26 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function tk(t, c) { return '<span class="t5tk' + (c ? ' ' + c : '') + '">' + esc(t) + '</span>'; }
   /* rincian: kotak-kotak baca-saja dengan urutan & label yang sama dengan form Catat (v4.2.2+) */
   function hasRepay(id) { return Object.keys(S.tx).some(function (k) { var r = S.tx[k]; return r.Referensi === id && r.Status === 'Aktif' && C.isRepay(r); }); }
+  function notaSpec(x) {
+    var v = vw(x), D = new Date(x.Waktu.substr(0, 10) + 'T00:00'), j = x.Jenis, sj = x.SubJenis, inc = j === 'Income' || sj === 'Pinjam' || sj === 'Terima pelunasan';
+    var color = j === 'Expense' ? '#b5452f' : j === 'Income' ? '#2f7a58' : j === 'Transfer' ? '#2a62b0' : '#8a6a2f';
+    var cat = x.Kategori ? dn(x.Kategori) + (x.SubKategori && dn(x.SubKategori) !== dn(x.Kategori) ? ' › ' + dn(x.SubKategori) : '') : '';
+    var tg = String(x.Tag || '').split(/[\s,]+/).filter(Boolean).map(function (t) { return '#' + t.replace(/^#/, ''); }).join(' ');
+    var rows = [['Tanggal & waktu', DAY[D.getDay()] + ', ' + D.getDate() + ' ' + MS[D.getMonth()] + ' ' + D.getFullYear() + ' · ' + x.Waktu.substr(11, 5)]], tl = 'Total', tv = C.fmtRp(+x.Jumlah);
+    function add(l, val) { if (val) rows.push([l, String(val)]); }
+    if (j === 'Expense') { add('Kategori', cat); add('Dibayar dari', x.Dompet); add('Toko', x.Toko); add('Lokasi', x.Lokasi); tl = 'Total transaksi'; }
+    else if (j === 'Income') { add('Kategori', cat); add('Masuk ke', x.Dompet); add('Dari', x.Toko); tl = 'Total diterima'; }
+    else if (j === 'Transfer') { add('Dari akun', x.Dompet); add('Ke akun', x.DompetTujuan); if (+x.BiayaAdmin) add('Biaya admin', C.fmtRp(+x.BiayaAdmin)); tl = 'Total keluar dari ' + (x.Dompet || ''); tv = C.fmtRp((+x.Jumlah) + (+x.BiayaAdmin || 0)); }
+    else if (j === 'Utang/Piutang') {
+      var ref = x.Referensi && S.tx[x.Referensi] ? S.tx[x.Referensi] : null;
+      add('Jenis', sj); add('Pihak', x.Pihak); add(inc ? 'Masuk ke' : 'Dari akun', x.Dompet); if (ref) add('Pelunasan untuk', C.fmtTgl(ref.Waktu.substr(0, 10)) + ' · ' + C.fmtRp(+ref.Jumlah)); if (x.JatuhTempo) add('Jatuh tempo', C.fmtTgl(x.JatuhTempo));
+      tl = sj === 'Beri pinjaman' ? 'Total dipinjamkan' : sj === 'Pinjam' ? 'Total dipinjam' : sj === 'Terima pelunasan' ? 'Total pelunasan diterima' : sj === 'Bayar utang' ? 'Total dibayar' : 'Total';
+    } else add('Akun', x.Dompet || x.Pihak);
+    add('Catatan', x.Catatan); add('Tag', tg);
+    var jl = {Expense: 'Pengeluaran', Income: 'Pemasukan', Transfer: 'Transfer', 'Utang/Piutang': sj || 'Utang / Piutang'}[j] || j;
+    return {ty: jl + (x.Status !== 'Aktif' ? ' · dibatalkan' : ''), title: v.title, amount: (v.sign > 0 ? '+' : v.sign < 0 ? '−' : '') + C.fmtRp(+x.Jumlah), color: color, idline: '#' + x.ID + ' · dicatat ' + v.who, rows: rows, tl: tl, tv: tv};
+  }
+  X.notaSpec = notaSpec;
   function openDetail(id) {
     var x = S.tx[id]; if (!x) return;
     if (x._error && X.A && X.A._tx0) { X.A._tx0({dataset: {id: id}}); return; }
@@ -170,9 +202,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     jr = '<details class="t5jr"><summary>Detail akuntansi</summary>' + (lines.length ? '<div class="t5bx col">' + lines.map(function (l) { var nm = dn(S.M.akun[l.kode] ? S.M.akun[l.kode].Nama : l.kode); return '<div class="rw' + (l.debit ? '' : ' k') + '"><span>' + esc(nm) + '</span><b>' + esc(C.fmtNum(l.debit || l.kredit)) + '</b></div>'; }).join('') + '</div>' : '') +
       '<div class="t5bx col">' + [['Pemilik akun', x.PemilikDompet], ['Mengoreksi', x.Mengoreksi], ['ID', x.ID]].filter(function (r) { return r[1]; }).map(function (r) { return '<div class="rw"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div></details>';
     var can = j !== 'Saldo awal' && act && !blocked;
-    sheet('<div class="t5dty"><span class="t5ti" style="background:' + ucol(v.who) + '">' + v.ico + '</span><span>' + esc(jl) + st + '</span><span class="who">dicatat ' + esc(v.who) + '</span></div><div class="t5dtl">' + h + loan + '</div>' +
-      (blocked && act ? '<div class="t5nt">' + esc(X.t ? X.t('d.blocked') : 'Pinjaman ini sudah punya pelunasan. Batalkan pelunasannya dulu.') + '</div>' : '') +
-      (act && (j === 'Income' || j === 'Expense') && X.plan ? '<button class="t5lk" data-t5="recur" data-id="' + esc(id) + '">↻ Jadikan rutin</button>' : '') + jr +
+    var ns = notaSpec(x), shIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
+    var tkt = '<div class="t5rc" style="--nc:' + ns.color + '"><button class="t5shi" data-t5="share" data-id="' + esc(id) + '" aria-label="Bagikan nota">' + shIc + '</button><div class="ok">● ' + esc(ns.ty) + '</div><h5>' + esc(ns.title) + '</h5><div class="amt">' + esc(ns.amount) + '</div><div class="idl">' + esc(ns.idline) + '</div><div class="dsh"></div>' +
+      ns.rows.map(function (r) { return '<div class="kv"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '<div class="dsh"></div><div class="kv tt"><span>' + esc(ns.tl) + '</span><b>' + esc(ns.tv) + '</b></div></div>';
+    sheet(tkt + loan + (blocked && act ? '<div class="t5nt">' + esc(X.t ? X.t('d.blocked') : 'Pinjaman ini sudah punya pelunasan. Batalkan pelunasannya dulu.') + '</div>' : '') +
+      jr +
       '<div class="t5ac">' + (can ? '<button class="t5bt p" data-t5="edit" data-id="' + esc(id) + '">Ubah</button>' : '') + (j !== 'Saldo awal' ? '<button class="t5bt" data-t5="dup" data-id="' + esc(id) + '">Duplikat</button>' : '') + (can ? '<button class="t5bt d" data-t5="void" data-id="' + esc(id) + '">Batalkan</button>' : '') + '</div>');
   }
   function openCal() {
@@ -272,6 +306,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     else if (a === 'clr') { fclear(); T.q = ''; T.type = 'all'; rerender(); sync(); }
     else if (a === 'edit') { var x = S.tx[id]; shx(); if (x) X.openForm(X.txRowToForm(x), {edit: x.ID}); }
     else if (a === 'recur') { var x3 = S.tx[id]; shx(); if (x3 && X.plan) X.plan.rutinFromTx(x3); }
+    else if (a === 'share') { if (X.nota) X.nota.shareTx(id); }
     else if (a === 'dup') { var x2 = S.tx[id]; shx(); if (x2) X.copyTx(x2); }
     else if (a === 'void') { shx(); X.cancelTx(id); }
     else if (a === 'catat') { if (X.m5c) X.m5c.open({jenis: 'Expense'}); }

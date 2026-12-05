@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.1.0';
-/* Do it v5.1.0 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.0';
+/* Do it v5.2.0 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -169,10 +169,19 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.1.0';
   }
   function sync() {
     var top = $('.v50-top'), tx = !top && $('#t5.v51 .t5sheet'); document.body.classList.toggle('v50h', !!top || !!tx); document.body.classList.toggle('v51t', !!tx);
-    if (tx) document.documentElement.style.setProperty('--v50-h', (tx.getBoundingClientRect().top + (window.pageYOffset || 0)).toFixed(1) + 'px');
+    if (!tx) { document.body.classList.remove('v51c'); var ob0 = document.querySelector('body > #t5cb'); if (ob0) ob0.remove(); }
+    if (tx) {
+      var tb = $('#t5cb'), mt = $('.m-top'), hb = mt ? mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) : 70, F = 120, rt = tx.getBoundingClientRect().top, ys = window.pageYOffset || 0;
+      var cmp = !!tb && rt <= F;
+      document.body.classList.toggle('v51c', cmp);
+      var ob = document.querySelector('body > #t5cb'); if (ob && tb && ob !== tb) ob.remove();
+      if (cmp && tb && tb.parentNode !== document.body) document.body.appendChild(tb);
+      if (cmp) { tb.style.top = '14px'; document.documentElement.style.setProperty('--v50-h', F + 'px'); }
+      else document.documentElement.style.setProperty('--v50-h', (rt + ys).toFixed(1) + 'px');
+    }
     if (top) {
       var c0 = top.querySelector('.v50-cd'), r = c0 ? c0.getBoundingClientRect() : top.getBoundingClientRect(), y = (window.pageYOffset || 0);
-      document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height * .7 : 0)).toFixed(1) + 'px');
+      document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height * .69 : 0)).toFixed(1) + 'px');
       [['#v50car', '#v50dots'], ['.v5rem .rm-grid', '#v5rd']].forEach(function (p) {
         var sc = $(p[0]), dots = $(p[1]); if (!sc || !dots || sc._v50) return; sc._v50 = 1; sc.addEventListener('scroll', function () { dotsOf(sc, dots); }, {passive: true});
       });
@@ -184,8 +193,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.1.0';
     new MutationObserver(function () { if (!q) { q = true; requestAnimationFrame(function () { q = false; sync(); }); } }).observe(app, {childList: true, subtree: true});
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
-  window.addEventListener('resize', sync); setTimeout(sync, 300);
-  /* v5.1.0: sakelar getar tombol (Pengaturan) */
+  window.addEventListener('resize', sync); window.addEventListener('scroll', function () { if (!q2) { q2 = true; requestAnimationFrame(function () { q2 = false; if (document.body.classList.contains('v51t')) sync(); }); } }, {passive: true}); var q2 = false; setTimeout(sync, 300);
+  /* v5.2.0: sakelar getar tombol (Pengaturan) */
   function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {

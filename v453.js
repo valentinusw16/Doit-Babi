@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.1.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.0';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -32,7 +32,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.1.0';
   function isNow(k) { return k === today().substr(0, 7); }
   function allLines() { return X.plan.allBudgetLines(); }
   function katOf(kode) { return S.M.katByKode[kode]; }
-  /* v5.1.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
+  /* v5.2.0: jadwal tagihan: bulanan (tanggal) atau mingguan (hari), per baris rincian */
   var WDS = [['', ''], ['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']];
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function dim(k) { return new Date(+k.substr(0, 4), +k.substr(5, 2), 0).getDate(); }
@@ -107,7 +107,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.1.0';
     if (!m.items.length) return '<div class="bu-empty"><b>' + L('Belum ada anggaran bulan ini', 'No budget this month') + '</b><p>' + L('Susun dari pemasukan, lalu isi tiap kategori.', 'Start with income, then fill each category.') + '</p><button class="bu-btn pri" data-act="bu-wiz">' + Ic(P.plan) + L('Susun anggaran', 'Plan budget') + '</button></div>';
     h += '<div class="bu-hero"><div class="lb">' + (inc ? L('Diterima bulan ini', 'Received this month') : L('Sisa bulan ini', 'Left this month')) + '</div><div class="big"><small>Rp</small>' + num(inc ? T.terpakai : T.tersedia - T.terpakai) + '</div><div class="sub">' + (inc ? L('dari target ', 'of target ') + rp(T.tersedia) : L('Terpakai ', 'Spent ') + rp(T.terpakai) + L(' dari ', ' of ') + rp(T.tersedia)) + '</div><div class="bu-stk"><i style="width:' + Math.min(100, T.tersedia ? (T.terpakai / T.tersedia * 100) : 0) + '%"></i></div></div>';
     var xo = (!inc && X.ev490) ? X.ev490.out(k) : null;
-    if (xo && xo.total) h += '<button class="bu-ln bu-evx" data-x="go" data-v="ev"><div class="bu-h"><span class="bu-ci bu-i2">' + Ic(P.swap) + '</span><div class="bu-nm"><b>' + L('Di luar budget · Event', 'Outside budget · Events') + '</b><small>' + esc(xo.events.map(function (e) { return e.nama; }).join(', ')) + '</small></div><div class="bu-rt"><b>' + num(xo.total) + '</b><small>' + L('tidak menggerus kuota', 'not in quotas') + '</small></div></div></button>';
+    /* v5.2: tautan Event dihapus */
     if (m.fixed.length) {
       h += '<div class="bu-grp"><span>' + (inc ? L('Pemasukan tetap', 'Fixed income') : L('Tagihan tetap', 'Fixed bills')) + '</span><span>' + np + L(' dari ', ' of ') + m.fixed.length + (inc ? L(' diterima', ' received') : L(' terbayar', ' paid')) + '</span></div>';
       h += m.fixed.filter(function (i) { return !i.paid; }).map(function (i) { return fixRow(i, k, inc); }).join('');
@@ -299,7 +299,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.1.0';
     W._s0 = wdSig(W);
     return W;
   }
-  /* v5.1.0: draf Penyusunan tersimpan otomatis di perangkat */
+  /* v5.2.0: draf Penyusunan tersimpan otomatis di perangkat */
   function wdKey() { return 'doit_wizdraft_' + (S.cfg && S.cfg.user || ''); }
   function wdSig(W) { return JSON.stringify([W.base, W.v, W.kd, W.hr, W.dt]); }
   function wdLoad() { try { var d = JSON.parse(localStorage.getItem(wdKey()) || 'null'); if (d && d.W && d.W.k >= today().substr(0, 7)) return d; } catch (e) {} return null; }
