@@ -1,6 +1,6 @@
 /* Service worker: cangkang aplikasi tersedia offline. Permintaan ke server data tidak pernah disimpan di sini. */
-var CACHE = 'doit-v4.9.6', FONTS = 'doit-fonts-1';
-var SHELL = ['./', 'index.html', 'style.css', 'core.js', 'core2.js', 'i18n.js', 'i18n2.js', 'i18n3.js', 'jpg.js', 'app.js', 'chart.js', 'plan.js', 'port.js', 'analisis.js', 'lap.js', 'foto.js', 'ikon.js', 'logo.js', 'viz.js', 'desk.js', 'calc.js', 'saldo.js', 'v35.js', 'ubah.js', 'v36.js', 'v361.js', 'v37.js', 'v371.js', 'v400.js', 'v405ce.js', 'v422c.js', 'v405t.js', 'v405o.js', 'v405w.js', 'v42.js', 'v42p.js', 'v42r.js', 'v42k.js', 'v453.js', 'v480.js', 'v490.js', 'v405.css', 'v422c.css', 'v405t.css', 'v405w.css', 'v42.css', 'v453.css', 'v400.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var CACHE = 'doit-v5.0.0', FONTS = 'doit-fonts-1';
+var SHELL = ['./', 'index.html', 'style.css', 'core.js', 'core2.js', 'i18n.js', 'i18n2.js', 'i18n3.js', 'jpg.js', 'app.js', 'chart.js', 'plan.js', 'port.js', 'analisis.js', 'lap.js', 'foto.js', 'ikon.js', 'logo.js', 'viz.js', 'desk.js', 'calc.js', 'saldo.js', 'v35.js', 'ubah.js', 'v36.js', 'v361.js', 'v37.js', 'v371.js', 'v400.js', 'v405ce.js', 'v422c.js', 'v405t.js', 'v405o.js', 'v405w.js', 'v42.js', 'v42p.js', 'v42r.js', 'v42k.js', 'v453.js', 'v480.js', 'v490.js', 'v50.js', 'v50.css', 'v405.css', 'v422c.css', 'v405t.css', 'v405w.css', 'v42.css', 'v453.css', 'v400.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, {cache: 'reload'}); })); }).then(function () { return self.skipWaiting(); }));

@@ -1,0 +1,36 @@
+/* v5.0 Beranda: duotone + carousel + Menu Cepat satu warna */
+html{--v50-h:330px;--q-c:#7a1f40;--q-t:#f5e4e9}
+html[data-dark="1"]{--q-c:#eeb0c3;--q-t:rgba(255,255,255,.09)}
+html[data-theme="navy"]{--q-c:#2d4660;--q-t:#e4ebf3}
+html[data-theme="navy"][data-dark="1"]{--q-c:#a9c3de;--q-t:rgba(255,255,255,.09)}
+html[data-theme="mono"]{--q-c:#222;--q-t:#e9e9e9}
+html[data-theme="mono"][data-dark="1"]{--q-c:#e4e4e4;--q-t:rgba(255,255,255,.09)}
+body.v50h{position:relative}
+body.v50h::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--v50-h);background:linear-gradient(160deg,var(--wal1),var(--wal2));border-radius:0 0 30px 30px;z-index:0;pointer-events:none}
+body.v50h .app{position:relative;z-index:1}
+body.v50h .app>header.m-top{color:#fff}
+.v50-top{color:#fff;margin:0 0 6px}
+.v50-top .m-gr{margin-bottom:14px}
+.v50-top .m-gr h1{color:#fff;font-size:20px;text-shadow:none}.v50-top .m-gr p{color:rgba(255,255,255,.78);text-shadow:none;font-size:12.5px}
+.v50-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.v50-car::-webkit-scrollbar{display:none}
+.v50-cd{flex:0 0 86%;scroll-snap-align:start;box-sizing:border-box;min-height:132px;border-radius:24px;padding:16px 18px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.v50-cd.nw{cursor:default}
+.v50-hr{display:flex;align-items:center;justify-content:space-between}
+.v50-lb{font-size:13px;font-weight:500;opacity:.9}
+.v50-go{display:flex;align-items:center;gap:2px;font-size:12px;opacity:.85}.v50-go svg{width:14px;height:14px}
+.v50-eye{width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fff;display:grid;place-items:center;padding:0}.v50-eye svg{width:18px;height:18px}
+.v50-big{font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin:8px 0 4px}
+.v50-sub{font-size:12px;opacity:.82}
+.v50-cd .m-gp{margin-top:6px}
+.v50-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}.v50-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}.v50-dots i.on{width:18px;background:#fff}
+/* Menu Cepat: satu warna per tema, kotak membulat bertint, ringkas */
+.x-qk.q422.fv{padding:12px 10px 10px!important;margin:16px 0 12px!important}
+.fv-h{margin:0 4px 10px}
+.fv-g{gap:10px 2px}
+.x-qk.q422 .fv-it{gap:5px}
+.fv-it b{font-size:10.5px;max-width:68px}
+.fv-ic{width:44px;height:44px;border-radius:15px;background:var(--q-t)!important;color:var(--q-c)!important}
+.x-qk.q422 .fv-ic svg,.fv-ic svg{width:21px;height:21px}
+.fv-ic.s{width:36px;height:36px;border-radius:12px}.fv-ic.s svg{width:18px;height:18px}
+.fv-at{color:var(--q-c)}.x-qk.q422 .fv-at{color:var(--q-c)!important}
