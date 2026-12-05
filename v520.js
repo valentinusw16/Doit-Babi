@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.1';
-/* Do it v5.2.1 - Nota PNG: nota transaksi dan Nota Utang Piutang (per pihak), dibagikan lewat Share / WhatsApp.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.2';
+/* Do it v5.2.2 - Nota PNG: nota transaksi dan Nota Utang Piutang (per pihak), dibagikan lewat Share / WhatsApp.
    Digambar di canvas (tanpa library), lalu dibagikan sebagai file PNG; bila Share file tidak didukung, PNG diunduh. */
 (function () {
   'use strict';

@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
-/* Do it v5.2.1 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.2';
+/* Do it v5.2.2 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -149,7 +149,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
       }
       return;
     }
-    /* v5.2.1: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
+    /* v5.2.2: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
   }, true);
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50x="pdim"]') || !TMP) return;
@@ -162,7 +162,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
   
 
 
-  /* ---------- v5.2.1 wallpaper latar lengkung (per perangkat) ---------- */
+  /* ---------- v5.2.2 wallpaper latar lengkung (per perangkat) ---------- */
   var WPS = ['cahaya', 'garis', 'gelombang', 'foto'];
   function wpKey() { return 'doit_wp_' + ((S.cfg && S.cfg.user) || ''); }
   function wpGet() { try { var o = JSON.parse(localStorage.getItem(wpKey()) || 'null'); return o && WPS.indexOf(o.t) >= 0 ? o : {t: 'cahaya'}; } catch (e) { return {t: 'cahaya'}; } }
@@ -181,9 +181,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
     var names = {cahaya: L('Cahaya', 'Glow'), garis: L('Garis', 'Lines'), gelombang: L('Gelombang', 'Waves'), foto: L('Foto', 'Photo')};
     var tiles = WPS.map(function (k) { return '<button class="v5wt' + (WT.t === k ? ' on' : '') + '" data-v50x="wpsel" data-id="' + k + '"><span style="background:' + wpLayers(k === 'foto' ? WT : {t: k}) + ',linear-gradient(160deg,var(--wal1),var(--wal2))"></span>' + names[k] + '</button>'; }).join('');
     return '<h3 class="x-sh-t">' + L('Latar & wallpaper', 'Background & wallpaper') + '</h3><div class="x-sh-s">' + L('Lengkung tetap; isinya bisa diganti. Berlaku di Beranda dan Transaksi, tersimpan di perangkat ini.', 'The curve stays; its fill can change. Applies to Home and Transactions, saved on this device.') + '</div><div class="v5wg">' + tiles + '</div>' +
-      '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih foto sendiri', 'Choose own photo') + '<input type="file" accept="image/*" hidden data-v50w="1"></label></div>';
+      '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih foto sendiri', 'Choose own photo') + '<input type="file" accept="image/*" hidden data-v50w="1"></label></div>' +
+      Z.foot('<button class="x-b2" data-v50x="wpcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="wpsave">' + L('Terapkan', 'Apply') + '</button>');
   }
-  function openWp() { var o = wpGet(); WT = {t: o.t, img: o.img}; Z.sheet('v50w', wpHTML()); Z.foot('<button class="x-b2" data-v50x="wpcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="wpsave">' + L('Terapkan', 'Apply') + '</button>'); }
+  function openWp() { var o = wpGet(); WT = {t: o.t, img: o.img}; Z.sheet('v50w', wpHTML()); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-v50x^="wp"]'); if (!b) return; e.stopPropagation(); var a = b.getAttribute('data-v50x'), id = b.getAttribute('data-id');
     if (a === 'wp') return openWp(); if (!WT) return;
@@ -196,6 +197,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
     Z.shrinkImg(el.files[0], 1000, .74).then(function (img) { WT.t = 'foto'; WT.img = img; Z.resheet(wpHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
   });
   wpApply();
+
+  /* v5.2.2: pill bawah mengikuti area yang benar-benar terlihat (bilah browser/navigasi) sejak awal */
+  function vvFix() {
+    var v = window.visualViewport, d = v ? Math.round(window.innerHeight - v.height - v.offsetTop) : 0;
+    if (d < 0 || d > 200) d = 0;
+    var cur = document.documentElement.style.getPropertyValue('--vvb'); if (cur !== d + 'px') document.documentElement.style.setProperty('--vvb', d + 'px');
+  }
+  vvFix(); [150, 500, 1200, 2500].forEach(function (t) { setTimeout(vvFix, t); });
+  window.addEventListener('resize', vvFix); window.addEventListener('pageshow', vvFix); window.addEventListener('orientationchange', vvFix);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', vvFix); window.visualViewport.addEventListener('scroll', vvFix); }
+  window.addEventListener('scroll', vvFix, {passive: true});
 
   /* ---------- indikator, batas duotone, label bar ---------- */
   function dotsOf(sc, dots, w) {
@@ -216,7 +228,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
     }
     if (top) {
       var c0 = top.querySelector('.v50-cd'), r = c0 ? c0.getBoundingClientRect() : top.getBoundingClientRect(), y = (window.pageYOffset || 0);
-      document.documentElement.style.setProperty('--v50-h', (r.top + y + (c0 ? r.height + 46 : 0)).toFixed(1) + 'px');
+      document.documentElement.style.setProperty('--v50-h', (c0 ? top.getBoundingClientRect().bottom + y : r.top + y).toFixed(1) + 'px');
       [['#v50car', '#v50dots'], ['.v5rem .rm-grid', '#v5rd']].forEach(function (p) {
         var sc = $(p[0]), dots = $(p[1]); if (!sc || !dots || sc._v50) return; sc._v50 = 1; sc.addEventListener('scroll', function () { dotsOf(sc, dots); }, {passive: true});
       });
@@ -229,7 +241,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.1';
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
   window.addEventListener('resize', sync); window.addEventListener('scroll', function () { if (!q2) { q2 = true; requestAnimationFrame(function () { q2 = false; if (document.body.classList.contains('v51t')) sync(); }); } }, {passive: true}); var q2 = false; setTimeout(sync, 300);
-  /* v5.2.1: sakelar getar tombol (Pengaturan) */
+  /* v5.2.2: sakelar getar tombol (Pengaturan) */
   function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {

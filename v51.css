@@ -1,4 +1,4 @@
-/* v5.2.1 Transaksi: blok atas berwarna + sheet melengkung (latar dari body.v50h::before), baris timeline */
+/* v5.2.2 Transaksi: blok atas berwarna + sheet melengkung (latar dari body.v50h::before), baris timeline */
 body.v51t .m-top .w4t b,body.v51t .t5h .m-pt{color:#fff}
 body.v51t .m-top .m-tr{gap:6px}
 body.v51t .m-top .m-tr .t5ib{width:36px;height:36px;background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
@@ -36,7 +36,7 @@ body.v51t .m-top .m-tr .t5ib i{background:var(--out);color:#fff}
 html[data-dark="1"] .t5.v51 .t5r .t5ti,html[data-dark="1"] .t5.v51 .t5r .t5ti svg{color:#fff!important}
 .t5.v51 .t5r.pmode .t5ti{left:100px}
 .t5.v51 .t5dh{margin-top:4px}
-/* ===== v5.2.1 Transaksi: sorotan Selisih, toggle ikon, sheet berwarna tema, baris tanpa timeline, ringkasan ringkas saat ditarik ===== */
+/* ===== v5.2.2 Transaksi: sorotan Selisih, toggle ikon, sheet berwarna tema, baris tanpa timeline, ringkasan ringkas saat ditarik ===== */
 html{--shbg:color-mix(in srgb,var(--wal1) 13%,#fff)}
 html[data-dark="1"]{--shbg:var(--bg)}
 body.v51t{background:var(--shbg)!important}

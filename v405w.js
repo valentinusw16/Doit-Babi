@@ -243,7 +243,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405w'] = '4.0.5';
 
   /* ---------- dok bawah: pill + bar draf + bar aksi akun (+ bilah cari Transaksi) ---------- */
   var DKG = 10, DKB = 14, DKP = 68, probe = null;
-  function sab() { if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(probe); } return parseFloat(getComputedStyle(probe).paddingBottom) || 0; }
+  function sab() { if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(probe); } return (parseFloat(getComputedStyle(probe).paddingBottom) || 0) + (parseFloat(document.documentElement.style.getPropertyValue('--vvb')) || 0); }
   function dkLayout() {
     var bar = document.getElementById('m-bar'); if (!bar) return; var sb = sab(), away = bar.classList.contains('away'), mob = true;
     var yi = DKB + sb + DKP + DKG, y = away ? 20 + sb : yi;

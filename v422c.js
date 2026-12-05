@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.1';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.2';
 /* Do it v4.2.2 - Catat transaksi kotak berurutan (HP). Dasar lama (4.0.5): bentuk kalimat: 4 jenis (Pengeluaran, Pendapatan, Transfer, Utang/Piutang), kalkulator mode lanjutan,
    roda tanggal/jam, saran dari kebiasaan 2 bulan terakhir, pelunasan utang/piutang. Memakai jalur simpan yang sama dengan formulir lama
    (C.makeTx + antrean sinkron), tanpa perubahan server. Mengubah transaksi (v4.4.1) memakai form yang sama: semua kotak terisi, ketuk untuk mengubah, Simpan = koreksi (batalkan lama + catat baru). */
@@ -467,7 +467,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.1';
       if (act) h += er() + '<div id="m5n">' + panel(k) + '</div>';
       h += '</div>';
     });
-    /* v5.2.1: kartu kuota hanya di Tinjau */
+    /* v5.2.2: kartu kuota hanya di Tinjau */
     var bw0 = ls.querySelector('#m5bw'), bwSt = bw0 ? bw0.scrollTop : 0, bwKey = Q.browse || (Q.qs ? '?' : '');
     if (!Q._bk || Q._bk !== bwKey) { bwSt = 0; Q._bk = bwKey; }
     ls.innerHTML = h;
@@ -488,7 +488,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.1';
     if (!isSQ(k) || Q.focusCat) {
       Q.focusCat = 0;
       var fc = function () { try { i.focus({preventScroll: true}); var n = i.value.length; i.setSelectionRange(n, n); } catch (e) {} };
-      fc(); setTimeout(function () { if (i.isConnected && SH.activeElement !== i) fc(); }, 60);   /* v5.2.1: langsung fokus (di dalam ketukan) agar keyboard HP muncul seketika */
+      fc(); setTimeout(function () { if (i.isConnected && SH.activeElement !== i) fc(); }, 60);   /* v5.2.2: langsung fokus (di dalam ketukan) agar keyboard HP muncul seketika */
     }
   }
   function refreshPanel(k) { var n = $('#m5n'); if (n) n.innerHTML = panel(k); }
@@ -529,7 +529,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.1';
   }
 
 
-  /* ---------- v5.2.1: layar Tinjau sebelum Simpan ---------- */
+  /* ---------- v5.2.2: layar Tinjau sebelum Simpan ---------- */
   function walBal() { var m = {}; try { C.walletBalances(X.getLines(), S.M, null).forEach(function (w) { m[w.nama] = w.saldo; }); } catch (e) {} return m; }
   function inSub(sj) { return sj === 'Pinjam' || sj === 'Terima pelunasan'; }
   function effNew() { var a = amt(), e = {}; if (Q.t === 'out') e[Q.acc] = -a; else if (Q.t === 'in') e[Q.acc] = a; else if (Q.t === 'trf') { e[Q.acc] = -(a + (+Q.fee || 0)); e[Q.acc2] = (e[Q.acc2] || 0) + a; } else e[Q.acc] = inSub(SUBJ[Q.arah]) ? a : -a; return e; }
@@ -623,7 +623,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.1';
 
   /* ---------- keyboard sendiri (HP) ---------- */
   var OSK = {sh: 0, sym: 0};
-  function oskOn() { var o = null; try { o = localStorage.getItem('doit_osk'); } catch (e) {} return o === '1'; }  /* v5.2.1: default keyboard bawaan HP; keyboard buatan hanya bila doit_osk=1 */
+  function oskOn() { var o = null; try { o = localStorage.getItem('doit_osk'); } catch (e) {} return o === '1'; }  /* v5.2.2: default keyboard bawaan HP; keyboard buatan hanya bila doit_osk=1 */
   function oskCap(k, val) { if (k === 'tag' || isSQ(k) || k === 'fee') return false; if (k === 'note') return !val || /[.!?]\s$/.test(val); return !val || /\s$/.test(val); }
   function oskHTML(k, nxt) {
     var inp = $('#m5in'), val = inp ? inp.value : (k === 'tag' ? Q.tbuf : k === 'fee' ? String(Q.fee || '') : Q[k] || ''), sh = !!OSK.sh || oskCap(k, val);
@@ -693,10 +693,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.2.1';
     if (SH) return;
     var host = document.createElement('div'); host.id = 'm5h'; host.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none;font-family:inherit;color:var(--ink)';
     SH = host.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=5.2.1"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=5.2.2"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
     document.body.appendChild(host);
     SH.addEventListener('click', onClick);
-    /* v5.2.1: getar tombol keypad + backspace bisa ditahan */
+    /* v5.2.2: getar tombol keypad + backspace bisa ditahan */
     var rep = null, bkLast = 0;
     var hap = function (ms) { try { if (localStorage.getItem('doit_hap') !== '0' && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
     var stopRep = function () { if (rep) { clearTimeout(rep.t); rep = null; bkLast = Date.now(); } };
