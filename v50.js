@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
-/* Do it v5.2.4 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.5';
+/* Do it v5.2.5 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
 (function () {
@@ -149,7 +149,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
       }
       return;
     }
-    /* v5.2.4: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
+    /* v5.2.5: kartu hanya digeser; ketuk kartu tidak membuka halaman lain */
   }, true);
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50x="pdim"]') || !TMP) return;
@@ -162,7 +162,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
   
 
 
-  /* ---------- v5.2.4 wallpaper latar lengkung (per perangkat) ---------- */
+  /* ---------- v5.2.5 wallpaper latar lengkung (per perangkat) ---------- */
   var WPS = ['cahaya', 'garis', 'gelombang', 'foto'];
   function wpKey() { return 'doit_wp_' + ((S.cfg && S.cfg.user) || ''); }
   function wpGet() { try { var o = JSON.parse(localStorage.getItem(wpKey()) || 'null'); return o && WPS.indexOf(o.t) >= 0 ? o : {t: 'cahaya'}; } catch (e) { return {t: 'cahaya'}; } }
@@ -172,8 +172,20 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
     var t = (o && o.t) || 'cahaya';
     if (t === 'garis') return 'repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 16px),radial-gradient(230px 230px at 78% 12%,rgba(255,255,255,.14),transparent 68%)';
     if (t === 'gelombang') return WAVE;
-    if (t === 'foto' && o.img) return 'linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.12) 55%,rgba(0,0,0,.05)),url("' + o.img + '") center/cover no-repeat';
+    if (t === 'foto' && o.img) { var dm = (o.dim == null ? 38 : +o.dim) / 100, im = (+o.blur ? BLR[blk(o)] : '') || o.img; if (+o.blur && !BLR[blk(o)]) blurImg(o); return 'linear-gradient(180deg,rgba(0,0,0,' + dm.toFixed(2) + '),rgba(0,0,0,' + (dm * .55).toFixed(2) + ') 55%,rgba(0,0,0,' + (dm * .3).toFixed(2) + ')),url("' + im + '") center/cover no-repeat'; }
     return 'radial-gradient(260px 260px at 78% 14%,rgba(255,255,255,.2),transparent 68%),radial-gradient(220px 220px at 0% 0%,rgba(255,255,255,.15),transparent 70%)';
+  }
+  /* v5.2.5: blur foto wallpaper dihitung sekali lewat canvas (cache di memori) */
+  var BLR = {}, BLQ = {};
+  function blk(o) { return (o.img || '').length + ':' + (o.img || '').slice(-24) + ':' + o.blur; }
+  function blurImg(o) {
+    var k = blk(o); if (BLQ[k]) return; BLQ[k] = 1; var im = new Image();
+    im.onload = function () { try { var c = document.createElement('canvas'), w = im.width, h = im.height, px = +o.blur, x = c.getContext('2d'); c.width = w; c.height = h;
+      if (typeof x.filter === 'string') { x.filter = 'blur(' + px + 'px)'; x.drawImage(im, -px * 2, -px * 2, w + px * 4, h + px * 4); }
+      else { var s = Math.max(1, Math.round(px / 2)), t = document.createElement('canvas'); t.width = Math.max(8, Math.round(w / (s * 2))); t.height = Math.max(8, Math.round(h / (s * 2))); t.getContext('2d').drawImage(im, 0, 0, t.width, t.height); x.imageSmoothingEnabled = true; x.drawImage(t, 0, 0, w, h); }
+      BLR[k] = c.toDataURL('image/jpeg', .8); } catch (e) { BLR[k] = o.img; }
+      wpApply(); if (WT && WT.t === 'foto') { var g = document.querySelector('.v5wg'); if (g) Z.resheet(wpHTML()); } };
+    im.src = o.img;
   }
   function wpApply() { document.documentElement.style.setProperty('--wpl', wpLayers(wpGet())); }
   var WT = null;
@@ -182,23 +194,32 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
     var tiles = WPS.map(function (k) { return '<button class="v5wt' + (WT.t === k ? ' on' : '') + '" data-v50x="wpsel" data-id="' + k + '"><span style="background:' + wpLayers(k === 'foto' ? WT : {t: k}) + ',linear-gradient(160deg,var(--wal1),var(--wal2))"></span>' + names[k] + '</button>'; }).join('');
     return '<h3 class="x-sh-t">' + L('Latar & wallpaper', 'Background & wallpaper') + '</h3><div class="x-sh-s">' + L('Lengkung tetap; isinya bisa diganti. Berlaku di Beranda dan Transaksi, tersimpan di perangkat ini.', 'The curve stays; its fill can change. Applies to Home and Transactions, saved on this device.') + '</div><div class="v5wg">' + tiles + '</div>' +
       '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih foto sendiri', 'Choose own photo') + '<input type="file" accept="image/*" hidden data-v50w="1"></label></div>' +
+      (WT.t === 'foto' && WT.img ? '<div class="x-fld"><label>' + L('Kegelapan', 'Darkness') + ' · <span id="v5wd">' + (WT.dim == null ? 38 : WT.dim) + '</span>%</label><input type="range" min="0" max="80" value="' + (WT.dim == null ? 38 : WT.dim) + '" data-v50y="dim" class="x-rng"></div><div class="x-fld"><label>Blur · <span id="v5wb">' + (+WT.blur || 0) + '</span>px</label><input type="range" min="0" max="20" value="' + (+WT.blur || 0) + '" data-v50y="blur" class="x-rng"></div>' : '') +
       Z.foot('<button class="x-b2" data-v50x="wpcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="wpsave">' + L('Terapkan', 'Apply') + '</button>');
   }
-  function openWp() { var o = wpGet(); WT = {t: o.t, img: o.img}; Z.sheet('v50w', wpHTML()); }
+  function openWp() { var o = wpGet(); WT = {t: o.t, img: o.img, dim: o.dim, blur: o.blur}; Z.sheet('v50w', wpHTML()); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-v50x^="wp"]'); if (!b) return; e.stopPropagation(); var a = b.getAttribute('data-v50x'), id = b.getAttribute('data-id');
     if (a === 'wp') return openWp(); if (!WT) return;
     if (a === 'wpsel') { if (id === 'foto' && !WT.img) { var f = document.querySelector('[data-v50w]'); if (f) f.click(); return; } WT.t = id; Z.resheet(wpHTML()); }
     else if (a === 'wpcancel') { WT = null; Z.close(); }
-    else if (a === 'wpsave') { var ok = wpSet(WT.t === 'foto' && !WT.img ? {t: 'cahaya'} : {t: WT.t, img: WT.img}); WT = null; if (!ok) X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save')); wpApply(); Z.close(); }
+    else if (a === 'wpsave') { var ok = wpSet(WT.t === 'foto' && !WT.img ? {t: 'cahaya'} : {t: WT.t, img: WT.img, dim: WT.dim, blur: WT.blur}); WT = null; if (!ok) X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save')); wpApply(); Z.close(); }
   }, true);
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50w]') || !el.files || !el.files[0] || !WT) return;
     Z.shrinkImg(el.files[0], 1000, .74).then(function (img) { WT.t = 'foto'; WT.img = img; Z.resheet(wpHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
   });
   wpApply();
+  /* v5.2.5: geser kegelapan & blur -> pratinjau langsung di lengkung */
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.matches || !el.matches('[data-v50y]') || !WT) return; var k = el.getAttribute('data-v50y'); WT[k] = +el.value;
+    var sp = document.getElementById(k === 'dim' ? 'v5wd' : 'v5wb'); if (sp) sp.textContent = el.value;
+    document.documentElement.style.setProperty('--wpl', wpLayers(WT));
+    var tl = document.querySelector('.v5wt[data-id="foto"] span'); if (tl) tl.style.background = wpLayers(WT) + ',linear-gradient(160deg,var(--wal1),var(--wal2))';
+  });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-v50x="wpcancel"]'); if (b) setTimeout(wpApply, 0); }, true);
 
-  /* v5.2.4: pill bawah mengikuti area yang benar-benar terlihat (bilah browser/navigasi) sejak awal */
+  /* v5.2.5: pill bawah mengikuti area yang benar-benar terlihat (bilah browser/navigasi) sejak awal */
   function vvFix() {
     var v = window.visualViewport, d = v ? Math.round(window.innerHeight - v.height - v.offsetTop) : 0;
     if (d < 0 || d > 200) d = 0;
@@ -216,12 +237,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
   }
   function sync() {
     var top = $('.v50-top'), tx2 = !top && $('#t5.v52 .t5sheet'), tx = !top && !tx2 && $('#t5.v51 .t5sheet'), mt = $('.m-top') || $('.app > header.top'), mob = !!(X.m4 && X.m4.on && X.m4.on());
-    /* v5.2.4: semua halaman lain (HP) memakai lengkung lebar yang sama di belakang header */
+    /* v5.2.5: semua halaman lain (HP) memakai lengkung lebar yang sama di belakang header */
     var gen = !top && !tx2 && !tx && mob && !!mt && !document.querySelector('#m5c.on');
     document.body.classList.toggle('v50h', !!top || !!tx || !!tx2 || gen); document.body.classList.toggle('v51t', !!tx); document.body.classList.toggle('v52t', !!tx2); document.body.classList.toggle('v52g', gen);
-    document.documentElement.classList.toggle('v52lock', !!tx2);
+    var a5h = gen && $('.a5hero'), a5s = gen && $('.a5sheet'); document.body.classList.toggle('v55', !!a5h); document.documentElement.classList.toggle('v52lock', !!tx2 || !!a5s);
     if (tx2) { var ty2 = $('#t5ty'); if (ty2) document.documentElement.style.setProperty('--v50-h', (ty2.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 26).toFixed(1) + 'px'); }
-    if (gen && ((window.pageYOffset || 0) < 4 || mt.classList.contains('m-top'))) document.documentElement.style.setProperty('--v50-h', (mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 50).toFixed(1) + 'px');
+    if (gen && a5h) { var a5b = $('#a5acts') || a5h; document.documentElement.style.setProperty('--v50-h', (a5b.getBoundingClientRect().bottom + (window.pageYOffset || 0) + (a5s ? 30 : 46)).toFixed(1) + 'px'); }
+    else if (gen && ((window.pageYOffset || 0) < 4 || mt.classList.contains('m-top'))) document.documentElement.style.setProperty('--v50-h', (mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 50).toFixed(1) + 'px');
     if (!tx) { document.body.classList.remove('v51c'); var ob0 = document.querySelector('body > #t5cb'); if (ob0) ob0.remove(); }
     if (tx) {
       var tb = $('#t5cb'), mt = $('.m-top'), hb = mt ? mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) : 70, F = 120, rt = tx.getBoundingClientRect().top, ys = window.pageYOffset || 0;
@@ -239,7 +261,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
         var sc = $(p[0]), dots = $(p[1]); if (!sc || !dots || sc._v50) return; sc._v50 = 1; sc.addEventListener('scroll', function () { dotsOf(sc, dots); }, {passive: true});
       });
     }
-    var bar = $('#m-bar'); if (bar) { var t = bar.querySelectorAll('.m-tab')[3]; if (t) { var sp = t.querySelector('span'); if (sp && sp.textContent !== L('Portofolio', 'Portfolio')) sp.textContent = L('Portofolio', 'Portfolio'); } }
+    var bar = $('#m-bar'); if (bar) { var t = bar.querySelectorAll('.m-tab')[3]; if (t) { var sp = t.querySelector('span'); if (sp && sp.textContent !== L('Aset', 'Assets')) sp.textContent = L('Aset', 'Assets'); } }
   }
   var app = document.getElementById('app') || document.body, q = false;
   if (window.MutationObserver) {
@@ -247,7 +269,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.4';
     var bi = setInterval(function () { var b = $('#m-bar'); if (!b) return; clearInterval(bi); new MutationObserver(function () { sync(); }).observe(b, {childList: true, subtree: true, characterData: true}); sync(); }, 300);
   }
   window.addEventListener('resize', sync); window.addEventListener('scroll', function () { if (!q2) { q2 = true; requestAnimationFrame(function () { q2 = false; if (document.body.classList.contains('v51t')) sync(); }); } }, {passive: true}); var q2 = false; setTimeout(sync, 300);
-  /* v5.2.4: sakelar getar tombol (Pengaturan) */
+  /* v5.2.5: sakelar getar tombol (Pengaturan) */
   function hapOn() { try { return localStorage.getItem('doit_hap') !== '0'; } catch (e) { return true; } }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {
