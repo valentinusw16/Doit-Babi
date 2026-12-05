@@ -1,11 +1,11 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.5';
-/* Do it v4.9.5 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.6';
+/* Do it v4.9.6 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
    dan penanda "Saldo masih cocok" (disimpan di Rencana, tanpa transaksi 0). */
 (function () {
   'use strict';
   var X = window.DoIt; if (!X || !X.x42 || !X.bu) return;
   var S = X.S, C = X.C, C2 = X.C2, esc = X.esc, Z = X.x42, L = Z.L, rp = Z.rp, IX = Z.IX, IC = X.m4.int.IC, DOTS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
-  var LS = 'doit_rem', WIN = 7, STALE = 7;
+  var LS = 'doit_rem', WIN = 2, STALE = 7;
   function today() { return C.todayLocal(); }
   function hid() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
   function hset(k, u) { var h = hid(), t = today(); Object.keys(h).forEach(function (q) { if (h[q] <= t) delete h[q]; }); h[k] = u; try { localStorage.setItem(LS, JSON.stringify(h)); } catch (e) {} }
@@ -29,8 +29,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.5';
         m.fixed.forEach(function (e) {
           if (e.paid || e.date > soon) return; var key = 'bill:' + J + ':' + e.id + ':' + k; if (hidden(key)) return;
           var d = C2.daysBetween(t, e.date), inc = J === 'Income';
-          out.push({g: 'bill', key: key, J: J, e: e, ic: IX.bud, c: inc ? 'var(--in)' : 'var(--out)', n: e.name, amt: Math.round(e.amt), inc: inc,
-            s: (d < 0 ? L('Lewat ' + (-d) + ' hari', (-d) + ' days late') : d === 0 ? L('Hari ini', 'Today') : L(d + ' hari lagi', 'In ' + d + ' days')) + ' · ' + rp(e.amt) + (e.sub ? ' · ' + e.sub : ''), o: e.date,
+          out.push({g: 'bill', lv: d <= 0 ? 0 : 1, late: d < 0, key: key, J: J, e: e, ic: IX.bud, c: inc ? 'var(--in)' : 'var(--out)', n: e.name, amt: Math.round(e.amt), inc: inc,
+            s: (d < 0 ? L('Lewat ' + (-d) + ' hari', (-d) + ' days late') : d === 0 ? L('Hari ini', 'Today') : d === 1 ? L('Besok', 'Tomorrow') : L(d + ' hari lagi', 'In ' + d + ' days')) + ' · ' + rp(e.amt) + (e.sub ? ' · ' + e.sub : ''), o: e.date,
             btn: {x: 'rembill', v: key, t: inc ? L('Terima', 'Receive') : L('Catat', 'Record')}, ign: L('Abaikan kemunculan ini', 'Ignore this occurrence')});
         });
       });
@@ -56,8 +56,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.5';
     var D; try { D = X.debtPeople(X.fObj(S.owner)); } catch (e) { return; }
     D.people.forEach(function (p) { p.piutang.concat(p.utang).forEach(function (l) {
       if (!l.jatuhTempo || l.jatuhTempo > soon) return; var pi = l.kind === 'Piutang', key = 'dp:' + l.kind + ':' + p.nama + ':' + l.jatuhTempo; if (hidden(key)) return;
-      out.push({g: pi ? 'piutang' : 'utang', key: key, ic: IC.clock, c: pi ? 'var(--in)' : 'var(--out)', n: p.nama, amt: l.sisa, party: p.nama, o: l.jatuhTempo,
-        s: (l.jatuhTempo < t ? L('Lewat ', 'Overdue ') : L('Jatuh tempo ', 'Due ')) + C.fmtTgl(l.jatuhTempo) + ' · ' + rp(l.sisa), btn: {x: 'person', v: p.nama, t: L('Lihat', 'View')}, ign: L('Abaikan sampai jatuh tempo baru', 'Ignore until a new due date')});
+      var dd = C2.daysBetween(t, l.jatuhTempo); out.push({g: pi ? 'piutang' : 'utang', lv: dd <= 0 ? 0 : 1, late: dd < 0, key: key, ic: IC.clock, c: pi ? 'var(--in)' : 'var(--out)', n: p.nama, amt: l.sisa, party: p.nama, o: l.jatuhTempo,
+        s: (dd < 0 ? L('Lewat ' + (-dd) + ' hari · ', (-dd) + ' days overdue · ') : dd === 0 ? L('Jatuh tempo hari ini · ', 'Due today · ') : dd === 1 ? L('Jatuh tempo besok · ', 'Due tomorrow · ') : L('Jatuh tempo ' + dd + ' hari lagi · ', 'Due in ' + dd + ' days · ')) + C.fmtTgl(l.jatuhTempo) + ' · ' + rp(l.sisa), btn: {x: 'person', v: p.nama, t: L('Lihat', 'View')}, ign: L('Abaikan sampai jatuh tempo baru', 'Ignore until a new due date')});
     }); });
   }
   function anggaran(out, t) {
@@ -69,22 +69,25 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.5';
         s: st === 'over' ? L('Lewat ', 'Over ') + rp(c.used - c.bud) : L('Terpakai ' + p + '% · sisa ', p + '% used · left ') + rp(c.bud - c.used), btn: {x: 'go', v: 'bud', t: L('Buka', 'Open')}, ign: L('Abaikan bulan ini', 'Ignore this month')});
     });
   }
-  var ORDER = ['bill', 'saldo', 'draf', 'piutang', 'utang', 'ang'];
+  var ORDER = ['bill0', 'bill1', 'saldo', 'draf', 'piutang0', 'piutang1', 'utang0', 'utang1', 'ang'];
+  function gk(i) { return (i.g === 'bill' || i.g === 'piutang' || i.g === 'utang') ? i.g + i.lv : i.g; }
   function items() {
     var out = [], t = today(), soon = C2.addDays(t, WIN);
     try { bills(out, t, soon); } catch (e) {} try { saldo(out, t); } catch (e) {} try { draf(out); } catch (e) {} try { debts(out, t, soon); } catch (e) {} try { anggaran(out, t); } catch (e) {}
-    out.sort(function (a, b) { return ORDER.indexOf(a.g) - ORDER.indexOf(b.g) || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
+    out.forEach(function (i) { i.gk = gk(i); });
+    out.sort(function (a, b) { return ORDER.indexOf(a.gk) - ORDER.indexOf(b.gk) || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
     return out;
   }
   function count() { try { return items().length; } catch (e) { return 0; } }
-  var TT = function (g) { return {bill: L('Tagihan jatuh tempo', 'Bills due'), saldo: L('Saldo perlu cocok', 'Balances to check'), draf: L('Draf belum selesai', 'Unfinished drafts'), piutang: L('Piutang jatuh tempo', 'Receivables due'), utang: L('Utang jatuh tempo', 'Debts due'), ang: L('Anggaran perlu perhatian', 'Budgets to watch')}[g]; };
-  var TC = {bill: '#b4452f', saldo: '#a07a1c', draf: '#2f4156', piutang: '#1f7a55', utang: '#b4452f', ang: '#c98a1c'};
+  var TT = function (g) { return {bill0: L('Tagihan jatuh tempo', 'Bills due'), bill1: L('Tagihan segera', 'Bills soon'), saldo: L('Saldo perlu cocok', 'Balances to check'), draf: L('Draf belum selesai', 'Unfinished drafts'), piutang0: L('Piutang jatuh tempo', 'Receivables due'), piutang1: L('Piutang segera', 'Receivables soon'), utang0: L('Utang jatuh tempo', 'Debts due'), utang1: L('Utang segera', 'Debts soon'), ang: L('Anggaran perlu perhatian', 'Budgets to watch')}[g]; };
+  var TC = {bill0: '#b4452f', bill1: '#a67c1b', saldo: '#a07a1c', draf: '#2f4156', piutang0: '#1f7a55', piutang1: '#1f7a55', utang0: '#b4452f', utang1: '#a67c1b', ang: '#c98a1c'};
+  function tag(g, a) { if (!/0$/.test(g) && !/1$/.test(g)) return ''; var hot = /0$/.test(g), late = a.some(function (i) { return i.late; }); return hot ? '<i class="rm-tg r">' + (late ? L('TERLEWAT', 'OVERDUE') : L('HARI INI', 'TODAY')) + '</i>' : '<i class="rm-tg y">' + L('1–2 HARI', '1–2 DAYS') + '</i>'; }
   function sum(a) { return a.reduce(function (s, i) { return s + (i.amt || 0); }, 0); }
   function tileSub(g, a) {
-    if (g === 'bill') { var ex = a.filter(function (i) { return !i.inc; }), nin = a.length - ex.length; return (ex.length ? rp(sum(ex)) : '') + (nin ? (ex.length ? ' · ' : '') + nin + L(' pemasukan', ' income') : ''); }
+    if (g === 'bill0' || g === 'bill1') { var ex = a.filter(function (i) { return !i.inc; }), nin = a.length - ex.length; return (ex.length ? rp(sum(ex)) : '') + (nin ? (ex.length ? ' · ' : '') + nin + L(' pemasukan', ' income') : ''); }
     if (g === 'saldo') { var kk = Math.max.apply(null, a.map(function (i) { return i.k; })); return kk >= 9999 ? L('Ada yang belum pernah', 'Some never checked') : L('Terlama ' + kk + ' hari', 'Oldest ' + kk + ' days'); }
     if (g === 'draf') return a[0].s;
-    if (g === 'piutang' || g === 'utang') { var np = {}; a.forEach(function (i) { np[i.party] = 1; }); return rp(sum(a)) + ' · ' + Object.keys(np).length + L(' pihak', ' people'); }
+    if (/^(piutang|utang)[01]$/.test(g)) { var np = {}; a.forEach(function (i) { np[i.party] = 1; }); return rp(sum(a)) + ' · ' + Object.keys(np).length + L(' pihak', ' people'); }
     if (g === 'ang') { var ov = a.filter(function (i) { return i.over; }).length; return ov ? ov + L(' terlewati', ' over') : L('Hampir habis', 'Nearly used up'); }
     return '';
   }
@@ -92,8 +95,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.5';
     var all = items(); if (!all.length) return '';
     var h = '<div class="m-sh"><h2>' + L('Pengingat', 'Reminders') + '</h2><span class="x-mut">' + all.length + L(' item', ' items') + '</span></div><div class="rm-grid">';
     ORDER.forEach(function (g) {
-      var a = all.filter(function (i) { return i.g === g; }); if (!a.length) return;
-      h += '<button class="m-panel rm-t" style="--c:' + TC[g] + '" data-x="ling" data-v="' + g + '"><b class="rm-n">' + a.length + '</b><span><b>' + esc(TT(g)) + '</b><small>' + esc(tileSub(g, a)) + '</small></span></button>';
+      var a = all.filter(function (i) { return i.gk === g; }); if (!a.length) return;
+      h += '<button class="m-panel rm-t' + (/^(bill|piutang|utang)0$/.test(g) ? ' rm-hot' : /^(bill|utang)1$/.test(g) || g === 'piutang1' ? ' rm-warm' : '') + '" style="--c:' + TC[g] + '" data-x="ling" data-v="' + g + '"><b class="rm-n">' + a.length + '</b><span><b>' + esc(TT(g)) + '</b><small>' + esc(tileSub(g, a)) + '</small>' + tag(g, a) + '</span></button>';
     });
     return h + '</div>';
   }
@@ -106,7 +109,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '4.9.5';
       var un = 0; try { un = X.unreadCount(); } catch (e) {}
       if (!all.length) h += '<div class="m-empty">' + L('Semua beres. Tidak ada yang perlu ditindaklanjuti.', 'All clear. Nothing needs your attention.') + '</div>';
       ORDER.forEach(function (g) {
-        var a = all.filter(function (i) { return i.g === g; }); if (!a.length) return;
+        var a = all.filter(function (i) { return i.gk === g; }); if (!a.length) return;
         h += '<div class="m-sh" id="rm-g-' + g + '"><h2>' + esc(TT(g)) + '</h2><span class="x-mut">' + a.length + '</span></div><div class="m-panel x-list">' + a.map(function (i) {
           return '<div class="x-row rm-r"><span class="x-dot" style="--c:' + i.c + '">' + i.ic + '</span><span class="x-rm"><b>' + esc(i.n) + '</b><small>' + esc(i.s) + '</small></span><button class="x-ok" data-x="' + i.btn.x + '"' + (i.btn.v != null ? ' data-v="' + esc(i.btn.v) + '"' : '') + '>' + esc(i.btn.t) + '</button><button class="rm-mo" data-x="remm" data-v="' + esc(i.key) + '" aria-label="' + L('Tunda atau abaikan', 'Snooze or ignore') + '">' + DOTS + '</button></div>';
         }).join('') + '</div>';

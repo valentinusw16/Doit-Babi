@@ -100,3 +100,7 @@ html.x42pg .m-top{padding-left:0;padding-right:0}
 .rm-ck.on{background:var(--in);color:#fff;border-color:var(--in)}
 .bu-pc{display:block;font-style:normal;font-size:9.5px;font-weight:600;color:var(--muted);line-height:1;margin-top:2px}
 .bu-pc{display:block;font-style:normal;font-size:9.5px;font-weight:600;color:var(--muted);line-height:1;margin-top:2px}
+
+/* v4.9.6 pengingat: urgensi */
+.rm-t.rm-hot{background:#fbeeea!important;border:1px solid #f1d3ca}.rm-t.rm-warm{background:#fbf3e0!important;border:1px solid #f0e0b4}
+.rm-tg{display:inline-block;font-style:normal;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:4px;align-self:flex-start;letter-spacing:.2px}.rm-tg.r{background:#b5452f;color:#fff}.rm-tg.y{background:#e6c46a;color:#4a3a0a}
