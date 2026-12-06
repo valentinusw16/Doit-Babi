@@ -25,7 +25,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
   function icOf(x) { return X.catIcon ? X.catIcon(x.Kategori, x.SubKategori, x.KodeAkun) : IC.out; }
   /* budget per kategori untuk bulan k */
   function budgets(kind, k) {
-    var out = {}, tot = 0; try {
+    var out = {}, tot = 0;
+    if (X.b5 && X.b5.hasDocs()) { var us = (S.owner && S.owner !== 'Semua') ? [S.owner] : ((S.M && S.M.users) || []); us.forEach(function (o) { var E = X.b5.eff(o, k); if (!E.d) return; E.d.lines.filter(function (l) { return kind === 'exp' ? l.k === 'out' : l.k === 'in' && l.m === 't'; }).forEach(function (l) { var v = X.b5.pagu(l, k); out[l.g] = (out[l.g] || 0) + v; tot += v; }); }); return {by: out, tot: tot}; }
+    try {
       var B = X.plan && X.plan.bud, lines = X.plan.allBudgetLines().filter(function (l) { return B.lineJenis(l) === J(kind); }), bm = C2.budgetMonth(lines, S.tx, k, S.owner);
       bm.rows.forEach(function (r) { var g = B.lineGroup(r.line); out[g] = (out[g] || 0) + (+r.tersedia || 0); tot += +r.tersedia || 0; });
     } catch (e) {}
