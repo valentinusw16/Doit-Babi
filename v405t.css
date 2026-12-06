@@ -108,9 +108,9 @@
 .sbx.f2 input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:14px;font-family:inherit;color:var(--ink)}
 @media(min-width:700px){#t5f{left:0;right:0;width:488px;max-width:calc(100vw - 24px);margin:0 auto}}
 
-/* v5.2.6: filter pindah ke header; bar hanya untuk cari */
+/* v5.2.7: filter pindah ke header; bar hanya untuk cari */
 #t5f .fb{display:none}
-/* v5.2.6 nota transaksi */
+/* v5.2.7 nota transaksi */
 .t5rc{position:relative;background:#fff;color:#1f2b3a;border-radius:6px;padding:20px 18px 16px;margin:4px 0 14px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.14));-webkit-mask:radial-gradient(circle 7px at 7px 0,#0000 98%,#000) top/14px 51% repeat-x,radial-gradient(circle 7px at 7px 100%,#0000 98%,#000) bottom/14px 51% repeat-x;mask:radial-gradient(circle 7px at 7px 0,#0000 98%,#000) top/14px 51% repeat-x,radial-gradient(circle 7px at 7px 100%,#0000 98%,#000) bottom/14px 51% repeat-x}
 .t5rc .ok{text-align:center;font-size:13px;font-weight:700;color:var(--nc)}.t5rc h5{text-align:center;font-size:16px;margin:6px 0 0;font-weight:700}
 .t5rc .amt{text-align:center;font-size:28px;font-weight:700;color:var(--nc);margin-top:4px}.t5rc .idl{text-align:center;font-size:10.5px;color:#7a7f87;margin-top:2px;word-break:break-all}
@@ -118,7 +118,7 @@
 .t5rc .kv{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:5px 0}.t5rc .kv span{color:#7a7f87;flex:none}.t5rc .kv b{text-align:right;font-weight:600;word-break:break-word}
 .t5rc .kv.tt{font-size:13px}.t5rc .kv.tt b{color:var(--nc)}
 .t5shi{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb,var(--nc) 12%,#fff);color:var(--nc);display:grid;place-items:center;cursor:pointer;padding:0}.t5shi svg{width:18px;height:18px}
-/* v5.2.6 nota rincian: kode + barcode, terbaca di mode malam; filter bagian per jenis (saran 2 baris) */
+/* v5.2.7 nota rincian: kode + barcode, terbaca di mode malam; filter bagian per jenis (saran 2 baris) */
 .t5rc .t5bcx{height:30px;margin:14px 34px 0;background:repeating-linear-gradient(90deg,#1f2b3a 0 2px,transparent 2px 4px,#1f2b3a 4px 5px,transparent 5px 8px,#1f2b3a 8px 11px,transparent 11px 12px);opacity:.75}
 .t5rc .t5code{text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:2px;margin-top:6px;color:#1f2b3a}
 .t5rc .kv b{color:#1f2b3a}
@@ -135,7 +135,7 @@
 #t5s .sbx.f3{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:14px;background:var(--bg,#f4f0ea);border:1px solid var(--line);color:var(--muted)}
 #t5s .sbx.f3 svg{width:16px;height:16px;flex:none}#t5s .sbx.f3 input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:13px;color:var(--ink)}
 .t5fh{font-size:12px;color:var(--muted);margin:-4px 0 4px}
-/* v5.2.6 filter tanggal */
+/* v5.2.7 filter tanggal */
 .t5dr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}.t5dr label{font-size:11.5px;color:var(--muted);font-weight:600}
 .t5dr input{width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg,#f4f0ea);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;box-sizing:border-box}
 #t5s .chs.t5dq{margin-bottom:8px}
