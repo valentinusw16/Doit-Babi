@@ -124,6 +124,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'trf', t: 'Transfer', a: 'log', v: 'Transfer', c: '#2a62b0', b: '#dde8f6', i: fsv('<path d="M4 8h14"/><path d="m14 4 4 4-4 4"/><path d="M20 16H6"/><path d="m10 12-4 4 4 4"/>')},
       {k: 'dp', t: id ? 'Utang Piutang' : 'Debts', a: 'go', v: 'dp', c: '#8a6a2f', b: '#f3e8cf', i: fsv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>')},
       {k: 'bud', t: 'Budget', a: 'go', v: 'bud', c: '#5b4a86', b: '#e7e1f2', i: IX.bud},
+      {k: 'evt', t: 'Event', a: 'go', v: 'e5', c: '#c0533b', b: '#f6e1da', i: fsv('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14l2 2 4-4"/>')},
       {k: 'eb', t: id ? 'Cocokkan saldo' : 'Edit balance', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
       {k: 'kat', t: id ? 'Kategori' : 'Categories', a: 'mgo', v: 'kat', c: '#a08545', b: '#f1ead7', i: IX.tag},
       {k: 'trx', t: id ? 'Transaksi' : 'Transactions', a: 'qtab', v: 'transaksi', c: '#4f5f78', b: '#e1e5ec', i: IC.rec},
@@ -131,7 +132,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
     ];
   }
-  var FAVDEF = ['aset', 'liab', 'inc', 'exp', 'dp', 'bud', 'trx'];
+  var FAVDEF = ['aset', 'liab', 'inc', 'exp', 'dp', 'bud', 'evt'];
   function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
   function favGet() {
     var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
@@ -139,6 +140,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     if (!Array.isArray(a)) a = FAVDEF;
     /* v5.2.6: sekali saja, modul baru ditaruh di depan Menu Cepat yang sudah diatur */
     else { var mg = 'doit_fav526_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg)) { var nw = ['aset', 'liab', 'inc', 'exp']; a = nw.concat(a.filter(function (k) { return nw.indexOf(k) < 0; })).slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); localStorage.setItem(mg, '1'); } } catch (e) {} }
+    /* v5.2.9: sekali saja, Event ditaruh setelah Budget */
+    var mg9 = 'doit_fav529_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg9)) { if (a.indexOf('evt') < 0) { a = a.slice(); var bi = a.indexOf('bud'); a.splice(bi >= 0 ? bi + 1 : a.length, 0, 'evt'); a = a.slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); } localStorage.setItem(mg9, '1'); } } catch (e) {}
     return a.filter(function (k, i) { return ok[k] && a.indexOf(k) === i; }).slice(0, FAVMAX);
   }
   function favSet(a) { try { localStorage.setItem(favKey(), JSON.stringify(a)); } catch (e) {} }
