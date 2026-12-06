@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.5';
-/* Do it v5.2.5 - Nota PNG: nota transaksi dan Nota Utang Piutang (per pihak), dibagikan lewat Share / WhatsApp.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.6';
+/* Do it v5.2.6 - Nota PNG: nota transaksi dan Nota Utang Piutang (per pihak), dibagikan lewat Share / WhatsApp.
    Digambar di canvas (tanpa library), lalu dibagikan sebagai file PNG; bila Share file tidak didukung, PNG diunduh. */
 (function () {
   'use strict';
@@ -92,7 +92,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v520'] = '5.2.5';
   }
   function fonts() { try { return Promise.race([document.fonts.load('600 12px Poppins'), new Promise(function (r) { setTimeout(r, 800); })]); } catch (e) { return Promise.resolve(); } }
 
-  /* v5.2.5: barcode hiasan + kode transaksi */
+  /* v5.2.6: barcode hiasan + kode transaksi */
   function bars(p, code) {
     if (!code) return; p.gap(12); var x = 60, i = 0, h = hash(code);
     if (!p.dry) { p.c.fillStyle = '#1f2b3a'; while (x < W - 60) { var w = 1 + ((h >> (i % 24)) & 3) % 3; p.c.fillRect(x, p.y, w, 30); x += w + 1 + ((h >> ((i + 5) % 24)) & 1) * 2; i++; } }

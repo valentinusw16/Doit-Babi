@@ -65,7 +65,7 @@
     return x.Kategori === line.key;
   }
   /** Pengeluaran per bulan untuk satu baris anggaran: {'YYYY-MM': jumlah}. */
-  /* v5.2.5: transaksi bertag event yang "di luar budget" tidak menggerus kuota (penyedia diatur plan/v490) */
+  /* v5.2.6: transaksi bertag event yang "di luar budget" tidak menggerus kuota (penyedia diatur plan/v490) */
   var EVX = null, EVOFF = false;
   function setEvEx(fn) { EVX = fn; }
   function evTags(x) { return String(x.Tag || '').toLowerCase().split(/[\s,]+/).map(function (s) { return s.replace(/^#/, ''); }).filter(Boolean); }

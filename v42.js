@@ -115,6 +115,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   function favCat() {
     var id = S.pref && S.pref.lang !== 'en';
     return [
+      {k: 'aset', t: id ? 'Aset' : 'Assets', a: 'qtab', v: 'dompet', c: '#3f6aa8', b: '#dfe8f4', i: fsv('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>')},
+      {k: 'liab', t: id ? 'Liabilitas' : 'Liabilities', a: 'go', v: 'l5', c: '#b5452f', b: '#f6e1da', i: fsv('<path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2M12 11v4M10 13h4"/>')},
+      {k: 'inc', t: id ? 'Pemasukan' : 'Income', a: 'go', v: 'f5inc', c: '#2f7a58', b: '#dcefe5', i: fsv('<path d="M12 20V6M6 12l6-6 6 6"/><path d="M4 20h16"/>')},
+      {k: 'exp', t: id ? 'Pengeluaran' : 'Expenses', a: 'go', v: 'f5exp', c: '#c0533b', b: '#f6e1da', i: fsv('<path d="M12 4v14M6 12l6 6 6-6"/><path d="M4 4h16"/>')},
       {k: 'out', t: L('Keluar', 'Expense'), a: 'log', v: 'Expense', c: '#b5452f', b: '#f6e1da', i: fsv('<path d="M12 20V7"/><path d="M6.5 12.5 12 7l5.5 5.5"/><path d="M5 4h14"/>')},
       {k: 'in', t: L('Masuk', 'Income'), a: 'log', v: 'Income', c: '#2f7a58', b: '#dcefe5', i: fsv('<path d="M12 4v13"/><path d="M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20h14"/>')},
       {k: 'trf', t: 'Transfer', a: 'log', v: 'Transfer', c: '#2a62b0', b: '#dde8f6', i: fsv('<path d="M4 8h14"/><path d="m14 4 4 4-4 4"/><path d="M20 16H6"/><path d="m10 12-4 4 4 4"/>')},
@@ -127,12 +131,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
     ];
   }
-  var FAVDEF = ['out', 'in', 'trf', 'dp', 'bud', 'eb', 'kat'];
+  var FAVDEF = ['aset', 'liab', 'inc', 'exp', 'dp', 'bud', 'trx'];
   function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
   function favGet() {
     var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
     var a = null; try { a = JSON.parse(localStorage.getItem(favKey()) || 'null'); } catch (e) {}
     if (!Array.isArray(a)) a = FAVDEF;
+    /* v5.2.6: sekali saja, modul baru ditaruh di depan Menu Cepat yang sudah diatur */
+    else { var mg = 'doit_fav526_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg)) { var nw = ['aset', 'liab', 'inc', 'exp']; a = nw.concat(a.filter(function (k) { return nw.indexOf(k) < 0; })).slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); localStorage.setItem(mg, '1'); } } catch (e) {} }
     return a.filter(function (k, i) { return ok[k] && a.indexOf(k) === i; }).slice(0, FAVMAX);
   }
   function favSet(a) { try { localStorage.setItem(favKey(), JSON.stringify(a)); } catch (e) {} }
