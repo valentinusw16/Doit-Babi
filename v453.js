@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.9';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.3.0';
 /* Do it v4.5.3 - Budget baru: beranda sederhana, detail kategori, Penyusunan 3 langkah, Pengaturan dasar.
    Memakai data 'anggaran' yang sudah ada (+ kind, hari, rincian). Rutin dihapus dari tampilan; tombol + membuka formulir Catat asli. */
 (function () {
@@ -473,5 +473,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v453'] = '5.2.9';
   // Rutin dihapus: kartu jatuh tempo & saran rutin tidak lagi tampil
   X.hooks.homeTop = function () { return ''; };
   X.hooks.txTop = function () { return ''; };
-  X.bu = {wd: {get: function () { var d = wdLoad(); return d ? {k: d.W.k, step: d.W.step, t: d.t, ago: wdAgo(d.t)} : null; }, resume: function () { var d = wdLoad(); if (!d) return; S.bu = S.bu || {scr: 'home', cat: '', paid: {}, sh: null}; S.bu.W = d.W; S.bu.scr = 'wiz'; X.render(); }, clear: wdClear}, pay: payEntry, cls: cls, render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
+  X.bu = {cfg: cfg, wd: {get: function () { var d = wdLoad(); return d ? {k: d.W.k, step: d.W.step, t: d.t, ago: wdAgo(d.t)} : null; }, resume: function () { var d = wdLoad(); if (!d) return; S.bu = S.bu || {scr: 'home', cat: '', paid: {}, sh: null}; S.bu.W = d.W; S.bu.scr = 'wiz'; X.render(); }, clear: wdClear}, pay: payEntry, cls: cls, render: function () { return '<div class="bu">' + body() + '</div>'; }, model: model, cfg: cfg, wizItems: wizItems, wizInit: wizInit, withAmount: withAmount};
 })();

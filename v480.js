@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '5.2.9';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '5.3.0';
 /* Do it v5.2.9 - Pengingat: kotak ringkas di Beranda + halaman Lonceng (detail, Tunda/Abaikan per perangkat)
    dan penanda "Saldo masih cocok" (disimpan di Rencana, tanpa transaksi 0). */
 (function () {
@@ -72,10 +72,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '5.2.9';
   var ORDER = ['bill0', 'bill1', 'saldo', 'draf', 'piutang0', 'piutang1', 'utang0', 'utang1', 'ang'];
   function gk(i) { return (i.g === 'bill' || i.g === 'piutang' || i.g === 'utang') ? i.g + i.lv : i.g; }
   function items() {
-    var out = [], t = today(), soon = C2.addDays(t, WIN);
-    try { bills(out, t, soon); } catch (e) {} try { saldo(out, t); } catch (e) {} try { draf(out); } catch (e) {} try { debts(out, t, soon); } catch (e) {} try { anggaran(out, t); } catch (e) {}
-    try { if (X.e5 && X.e5.reminders) X.e5.reminders().forEach(function (r) { if (hidden(r.key)) return; out.push({g: 'draf', key: r.key, ic: IX.bud, c: r.c, n: r.n, s: r.s, o: '0', e5r: r, btn: {x: 'e5rem', v: r.key, t: r.btn}, ign: L('Abaikan', 'Dismiss')}); }); } catch (e) {}
-    try { if (X.b5 && X.b5.reminders) X.b5.reminders().forEach(function (r) { if (hidden(r.key)) return; out.push({g: 'draf', key: r.key, ic: IX.bud, c: r.c, n: r.n, s: r.s, o: '1', b5r: r, btn: {x: 'b5rem', v: r.key, t: r.btn}, ign: L('Abaikan', 'Dismiss')}); }); } catch (e) {}
+    var RC = X.s5 ? X.s5.get() : {}, on = function (k) { return !RC.rem || RC.rem[k] !== 0; }, out = [], t = today(), soon = C2.addDays(t, RC.lead != null ? +RC.lead : WIN);
+    if (on('bill')) try { bills(out, t, soon); } catch (e) {} if (on('bal')) try { saldo(out, t); } catch (e) {} if (on('draf')) try { draf(out); } catch (e) {} if (on('debt')) try { debts(out, t, soon); } catch (e) {} if (on('bud')) try { anggaran(out, t); } catch (e) {}
+    var apOk = function (r) { return /^(e5a|e5u|b5a|g5a|g5u|g5c):/.test(r.key) ? on('appr') : null; };
+    try { if (X.g5 && X.g5.reminders) X.g5.reminders().forEach(function (r) { if (hidden(r.key)) return; var ap = apOk(r); if (ap === false || (ap === null && !on('goal'))) return; out.push({g: 'draf', key: r.key, ic: IX.bud, c: r.c, n: r.n, s: r.s, o: '0', g5r: r, btn: {x: 'g5rem', v: r.key, t: r.btn}, ign: L('Abaikan', 'Dismiss')}); }); } catch (e) {}
+    try { if (X.e5 && X.e5.reminders) X.e5.reminders().forEach(function (r) { if (hidden(r.key)) return; var ap = apOk(r); if (ap === false || (ap === null && !on('event'))) return; out.push({g: 'draf', key: r.key, ic: IX.bud, c: r.c, n: r.n, s: r.s, o: '0', e5r: r, btn: {x: 'e5rem', v: r.key, t: r.btn}, ign: L('Abaikan', 'Dismiss')}); }); } catch (e) {}
+    try { if (X.b5 && X.b5.reminders) X.b5.reminders().forEach(function (r) { if (hidden(r.key)) return; var ap = apOk(r); if (ap === false || (ap === null && !on('bud'))) return; out.push({g: 'draf', key: r.key, ic: IX.bud, c: r.c, n: r.n, s: r.s, o: '1', b5r: r, btn: {x: 'b5rem', v: r.key, t: r.btn}, ign: L('Abaikan', 'Dismiss')}); }); } catch (e) {}
     out.forEach(function (i) { i.gk = gk(i); });
     out.sort(function (a, b) { return ORDER.indexOf(a.gk) - ORDER.indexOf(b.gk) || (a.o < b.o ? -1 : a.o > b.o ? 1 : 0); });
     return out;
@@ -131,6 +133,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v480'] = '5.2.9';
     else if (a === 'remsnz') { stop(); hset(v, C2.addDays(today(), 1)); afterHide(); }
     else if (a === 'remign') { stop(); var i = CACHE[v]; if (i && i.discardFn) i.discardFn(); else if (i && i.discard && X.m5c && X.m5c.discard) X.m5c.discard(); else hset(v, i && i.ignUntil ? i.ignUntil : '9999-12-31'); afterHide(); }
     else if (a === 'rembill') { stop(); var q = CACHE[v] || items().filter(function (z) { return z.key === v; })[0]; if (q) X.bu.pay(q.J, q.e); }
+    else if (a === 'g5rem') { stop(); var q7 = CACHE[v] || items().filter(function (z) { return z.key === v; })[0]; if (q7 && q7.g5r && X.g5) X.g5.openRem(q7.g5r); }
     else if (a === 'e5rem') { stop(); var q6 = CACHE[v] || items().filter(function (z) { return z.key === v; })[0]; if (q6 && q6.e5r && X.e5) X.e5.openRem(q6.e5r); }
     else if (a === 'b5rem') { stop(); var q5 = CACHE[v] || items().filter(function (z) { return z.key === v; })[0]; if (q5 && q5.b5r && X.b5) X.b5.openRem(q5.b5r); }
     else if (a === 'wdres') { stop(); X.bu.wd.resume(); Z.go('bud'); }

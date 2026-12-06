@@ -200,10 +200,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
     var b = document.getElementById('m-bar'); if (!b) return; var t = b.querySelectorAll('.m-tab')[3]; if (!t) return;
     if (!t._f5) { t._f5 = 1; t.removeAttribute('data-act'); t.removeAttribute('data-v'); t.setAttribute('data-f5tab', 'set'); var ic = t.querySelector('svg'); if (ic) ic.outerHTML = GEAR; }
     var sp = t.querySelector('span'), lb = L('Pengaturan', 'Settings'); if (sp && sp.textContent !== lb) sp.textContent = lb;
-    var on = !!(S.page && S.page.name === 'settings'); if (t.classList.contains('on') !== on) t.classList.toggle('on', on);
+    var on = !!(S.page && (S.page.name === 'settings' || (S.page.name === 'x42' && S.page.arg === 's5'))); if (t.classList.contains('on') !== on) t.classList.toggle('on', on);
     if (on) [].forEach.call(b.querySelectorAll('.m-tab'), function (x, i) { if (i !== 3 && i !== 2 && x.classList.contains('on')) x.classList.remove('on'); });
   }
-  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#m-bar [data-f5tab]'); if (!t) return; e.stopPropagation(); e.preventDefault(); if (S.page && S.page.name === 'settings') return; S.page = null; S.stack = []; X.openPage('settings'); }, true);
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#m-bar [data-f5tab]'); if (!t) return; e.stopPropagation(); e.preventDefault(); if (S.page && (S.page.name === 'settings' || (S.page.name === 'x42' && S.page.arg === 's5'))) return; S.page = null; S.stack = []; X.openPage('settings'); }, true);
   setInterval(setTabFix, 400); var oa2 = X.m4.after; X.m4.after = function () { var r = oa2.apply(this, arguments); try { setTabFix(); } catch (e) {} return r; };
   X.f5 = {main: main, st: st, sub: function () { return SS; }, lay: lay, setExp: setExp, budgets: budgets};
 })();

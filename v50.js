@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.2.9';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.0';
 /* Do it v5.2.9 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */

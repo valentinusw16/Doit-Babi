@@ -125,6 +125,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'dp', t: id ? 'Utang Piutang' : 'Debts', a: 'go', v: 'dp', c: '#8a6a2f', b: '#f3e8cf', i: fsv('<circle cx="12" cy="8" r="5"/><path d="M12 6v4"/><path d="M5 17h13l-2.5-2.5M19 21H6l2.5 2.5"/>')},
       {k: 'bud', t: 'Budget', a: 'go', v: 'bud', c: '#5b4a86', b: '#e7e1f2', i: IX.bud},
       {k: 'evt', t: 'Event', a: 'go', v: 'e5', c: '#c0533b', b: '#f6e1da', i: fsv('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14l2 2 4-4"/>')},
+      {k: 'tuj', t: id ? 'Dana Tujuan' : 'Goals', a: 'go', v: 'g5', c: '#2f7a58', b: '#dcefe5', i: fsv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>')},
       {k: 'eb', t: id ? 'Cocokkan saldo' : 'Edit balance', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
       {k: 'kat', t: id ? 'Kategori' : 'Categories', a: 'mgo', v: 'kat', c: '#a08545', b: '#f1ead7', i: IX.tag},
       {k: 'trx', t: id ? 'Transaksi' : 'Transactions', a: 'qtab', v: 'transaksi', c: '#4f5f78', b: '#e1e5ec', i: IC.rec},
@@ -132,7 +133,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
     ];
   }
-  var FAVDEF = ['aset', 'liab', 'inc', 'exp', 'dp', 'bud', 'evt'];
+  var FAVDEF = ['aset', 'liab', 'inc', 'exp', 'bud', 'evt', 'tuj'];
   function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
   function favGet() {
     var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
@@ -142,6 +143,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     else { var mg = 'doit_fav526_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg)) { var nw = ['aset', 'liab', 'inc', 'exp']; a = nw.concat(a.filter(function (k) { return nw.indexOf(k) < 0; })).slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); localStorage.setItem(mg, '1'); } } catch (e) {} }
     /* v5.2.9: sekali saja, Event ditaruh setelah Budget */
     var mg9 = 'doit_fav529_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg9)) { if (a.indexOf('evt') < 0) { a = a.slice(); var bi = a.indexOf('bud'); a.splice(bi >= 0 ? bi + 1 : a.length, 0, 'evt'); a = a.slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); } localStorage.setItem(mg9, '1'); } } catch (e) {}
+    /* v5.3.0: sekali saja, Dana Tujuan setelah Event; Utang Piutang pindah ke More */
+    var mg0 = 'doit_fav530_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg0)) { if (a.indexOf('tuj') < 0) { a = a.filter(function (k) { return k !== 'dp'; }); var ei = a.indexOf('evt'); a.splice(ei >= 0 ? ei + 1 : a.length, 0, 'tuj'); a = a.slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); } localStorage.setItem(mg0, '1'); } } catch (e) {}
     return a.filter(function (k, i) { return ok[k] && a.indexOf(k) === i; }).slice(0, FAVMAX);
   }
   function favSet(a) { try { localStorage.setItem(favKey(), JSON.stringify(a)); } catch (e) {} }
@@ -149,14 +152,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     var cat = favCat(), by = {}; cat.forEach(function (c) { by[c.k] = c; });
     var nb = 0; try { nb = X.rem ? X.rem.items().filter(function (i) { return i.g === 'piutang' || i.g === 'utang'; }).length : 0; } catch (e) {}
     function it(c, bd) { return '<button class="fv-it" data-x="' + c.a + '" data-v="' + c.v + '" aria-label="' + esc(c.t) + '"><span class="fv-ic" style="background:' + c.b + ';color:' + c.c + '">' + c.i + (bd ? '<i class="qbd">' + bd + '</i>' : '') + '</span><b>' + esc(c.t) + '</b></button>'; }
-    var h = favGet().map(function (k) { return it(by[k], k === 'dp' ? nb : 0); }).join('') + '<button class="fv-it" data-x="more" data-v="more" aria-label="' + L('Lihat semua', 'See all') + '"><span class="fv-ic" style="background:#e6e8ec;color:#1f2b3a">' + fsv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>') + '</span><b>' + L('Lihat semua', 'See all') + '</b></button>';
+    var h = favGet().map(function (k) { return it(by[k], k === 'dp' ? nb : 0); }).join('') + '<button class="fv-it" data-x="more" data-v="more" aria-label="' + L('Lihat semua', 'See all') + '"><span class="fv-ic" style="background:#e6e8ec;color:#1f2b3a">' + fsv('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>') + '</span><b>More</b></button>';
     return '<div class="m-panel x-qk q422 fv"><div class="fv-h"><b>' + L('Menu Cepat', 'Quick menu') + '</b><button class="fv-at" data-x="favset" data-v="1">' + L('Atur', 'Edit') + ' ' + IC.gear + '</button></div><div class="fv-g">' + h + '</div></div>';
   }
   function favSheet() {
     var cat = favCat(), cur = favGet();
     var on = cur.map(function (k, n) { var c = cat.filter(function (x) { return x.k === k; })[0]; return '<div class="fv-r"><span class="fv-ic s" style="background:' + c.b + ';color:' + c.c + '">' + c.i + '</span><b>' + esc(c.t) + '</b><span class="fv-mv"><button data-x="favup" data-v="' + k + '"' + (n ? '' : ' disabled') + ' aria-label="Naik">▲</button><button data-x="favdn" data-v="' + k + '"' + (n < cur.length - 1 ? '' : ' disabled') + ' aria-label="Turun">▼</button><button data-x="favtog" data-v="' + k + '" aria-label="Hapus">✕</button></span></div>'; }).join('');
     var off = cat.filter(function (c) { return cur.indexOf(c.k) < 0; }).map(function (c) { return '<div class="fv-r"><span class="fv-ic s" style="background:' + c.b + ';color:' + c.c + '">' + c.i + '</span><b>' + esc(c.t) + '</b><span class="fv-mv"><button data-x="favtog" data-v="' + c.k + '"' + (cur.length >= FAVMAX ? ' disabled' : '') + '>+ ' + L('Tambah', 'Add') + '</button></span></div>'; }).join('');
-    return '<h3>' + L('Atur Menu Cepat', 'Edit quick menu') + '</h3><p class="x-note">' + L('Pilih sampai ' + FAVMAX + ' menu dan atur urutannya. “Lihat semua” selalu ada di ujung.', 'Pick up to ' + FAVMAX + ' menus and set their order. “See all” always stays last.') + '</p><div class="m-sh x-sm"><h2>' + L('Menu Cepat', 'Quick menu') + '</h2><span class="x-mut">' + cur.length + '/' + FAVMAX + '</span></div><div class="m-panel x-list">' + (on || '<div class="m-empty">' + L('Belum ada', 'None') + '</div>') + '</div>' +
+    return '<h3>' + L('Atur Menu Cepat', 'Edit quick menu') + '</h3><p class="x-note">' + L('Pilih sampai ' + FAVMAX + ' menu dan atur urutannya. “More” selalu ada di ujung, berisi menu lainnya.', 'Pick up to ' + FAVMAX + ' menus and set their order. “More” always stays last.') + '</p><div class="m-sh x-sm"><h2>' + L('Menu Cepat', 'Quick menu') + '</h2><span class="x-mut">' + cur.length + '/' + FAVMAX + '</span></div><div class="m-panel x-list">' + (on || '<div class="m-empty">' + L('Belum ada', 'None') + '</div>') + '</div>' +
       (off ? '<div class="m-sh x-sm"><h2>' + L('Menu lain', 'Other menus') + '</h2></div><div class="m-panel x-list">' + off + '</div>' : '') +
       foot('<button class="x-b2" data-x="favreset" data-v="1">' + L('Atur ulang', 'Reset') + '</button>', '<button class="x-b1" data-x="favdone" data-v="1">' + L('Selesai', 'Done') + '</button>');
   }
@@ -289,8 +292,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
 
   /* ---------- More ---------- */
   function moreOpen() {
-    var x = [['bud', IX.bud, 'Budget'], ['eb', IX.scale, 'Edit balance'], ['kat', IX.tag, L('Kategori', 'Categories')], ['set', IX.gear, L('Pengaturan', 'Settings')]];
-    sheet('more', '<h3>More</h3><div class="x-mg">' + x.map(function (a) { return '<button data-x="mgo" data-v="' + a[0] + '"><span class="x-mi m-panel">' + a[1] + '</span>' + a[2] + '</button>'; }).join('') + '</div>');
+    var fv = favGet(), x = favCat().filter(function (c) { return fv.indexOf(c.k) < 0 && ['out', 'in', 'trf'].indexOf(c.k) < 0; });
+    sheet('more', '<h3>More</h3><p class="x-note">' + L('Menu lain. Ikon di Menu Cepat bisa diatur lewat Atur.', 'Other menus. Edit the quick menu with Edit.') + '</p><div class="x-mg">' + x.map(function (c) { return '<button data-x="' + c.a + '" data-v="' + c.v + '"><span class="x-mi m-panel" style="color:' + c.c + '">' + c.i + '</span>' + esc(c.t) + '</button>'; }).join('') + '</div>');
   }
   function mgo(v) {
     if (v === 'kat') { close(function () { X.openPage('categories'); }); return; }
@@ -318,7 +321,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     else if (a === 'more') { stop(); moreOpen(); }
     else if (a === 'favset') { stop(); sheet('favset', favSheet()); }
     else if (/^fav(tog|up|dn|reset|done)$/.test(a)) { stop(); favAct(a, v); }
-    else if (a === 'qtab') { stop(); X.setTab(v); }
+    else if (a === 'qtab') { stop(); if (M.sheet) close(function () { X.setTab(v); }); else X.setTab(v); }
     else if (a === 'mgo') { stop(); mgo(v); }
     else if (a === 'log') { stop(); logOpen(v); }
     else if (a === 'sclose') { stop(); close(); }
