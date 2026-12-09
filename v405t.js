@@ -453,6 +453,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   new MutationObserver(function () { var on = psOn(); if (on !== T._ps) { T._ps = on; if (SH) sync(); } }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
   var oa = X.m4.after; X.m4.after = function () { var r = oa.apply(this, arguments); try { sync(); if (S.tab === 'transaksi' && !S.page) { lay(); requestAnimationFrame(lay); setTimeout(lay, 120); } } catch (e) { } return r; };
   var ob = X.m4.back; X.m4.back = function () { if (T.sheet) { shx(); return true; } if (psOn() && S.tab === 'transaksi') { X.pilih.exit(); sync(); return true; } return ob ? ob.apply(this, arguments) : false; };
+  X.t5k = {vw: vw, kind: kindOf, TI: TI, nf: nf};
   X.m5t = {listHTML: listHTML, view: view, title: title, hold: hold, state: T, filterPihak: function (n) { fclear(); T.q = ''; T.types = []; T.pihak = [n]; X.setTab('transaksi'); }, ext: function (on) { T.ext = !!on; if (SH) sync(); }};
 
   /* semua jalan masuk ke rincian transaksi (Portofolio, Beranda, cari, notifikasi) memakai rincian ini */

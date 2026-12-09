@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.0';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
 /* Do it v5.2.9 - Beranda baru (HP): blok duotone mengikuti tema; carousel kartu Net Worth / Aset / Liabilitas
    (rasio kartu, aksen sendiri, "Valid from", foto per kartu); Menu Cepat; Pengingat dan Transaksi terbaru dalam kartu;
    bottom pill 3 modul. Data dan jalur simpan tidak berubah. */
@@ -80,18 +80,18 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.0';
       var x = S.tx[id]; if (x.Status !== 'Aktif') return; var o = tot[x.Waktu.substr(0, 10)]; if (!o || X.isNonOp(x.KodeAkun)) return;
       if (x.Jenis === 'Income') o.i += +x.Jumlah; else if (x.Jenis === 'Expense') o.o += +x.Jumlah; else if (x.Jenis === 'Transfer' && +x.BiayaAdmin) o.o += +x.BiayaAdmin;
     });
-    var dn = X.L && X.L.dn ? X.L.dn : function (q) { return q; }, nm = I.nm || function (n) { return C.fmtRp(n); }, h = '';
+    var K = X.t5k, h = '', nfm = function (n) { return C.fmtNum(Math.round(Math.abs(+n))); };
     groups.forEach(function (g) {
-      var o = tot[g.d];
-      h += '<div class="v5dg"><span>' + esc(dayLbl(g.d)) + '</span><span>' + (o.i ? '<b class="in">+' + esc(nm(o.i)) + '</b>' : '') + (o.o ? '<b class="out">−' + esc(nm(o.o)) + '</b>' : '') + '</span></div><div class="v5tl">';
+      var o = tot[g.d], net = o.i - o.o;
+      h += '<div class="v5ndh"><span>' + esc(dayLbl(g.d)).toUpperCase() + '</span><span>' + (o.i || o.o ? (M.hide ? '••••' : (net < 0 ? '−' : '+') + 'Rp ' + nfm(net)) : '') + '</span></div>';
       g.r.forEach(function (x) {
-        var v = X.txView(x), item = (x.Jenis === 'Income' || x.Jenis === 'Expense') ? [x.Barang || x.Catatan, x.Toko].filter(Boolean).join(' · ') : v.sub, cat = (x.Jenis === 'Income' || x.Jenis === 'Expense') && x.Kategori && x.Kategori !== x.SubKategori ? esc(dn(x.Kategori)) + ' › ' : '';
-        h += '<div class="v5tr" data-act="tx-open" data-id="' + esc(x.ID) + '"><span class="v5tm">' + esc(x.Waktu.substr(11, 5)) + '</span><span class="v5cd"><span class="v5ci">' + v.ico + '</span><span class="v5cm"><b>' + cat + esc(v.title) + '</b><small>' + esc(item || '') + '</small></span><span class="v5ca ' + (v.sign > 0 ? 'in' : (v.sign < 0 ? 'out' : '')) + '">' + (M.hide ? '••••' : esc(X.signAmt(v, x.Jumlah))) + '<small>' + esc(x.Dompet || '') + '</small></span></span></div>';
+        var v = K ? K.vw(x) : X.txView(x), k = K ? K.kind(x) : 'other', sg = v.sign > 0 ? '+' : v.sign < 0 ? '−' : '';
+        var meta = [x.Waktu.substr(11, 5), v.cat && v.cat !== v.title ? v.cat : '', x.Jenis === 'Transfer' ? '' : (x.Dompet || '')].filter(Boolean);
+        h += '<div class="v5nr k-' + k + '" data-act="tx-open" data-id="' + esc(x.ID) + '"><span class="v5ni">' + (K ? (K.TI[k] || K.TI.other) : '') + '</span><span class="v5nt"><b>' + esc(v.title) + '</b><small>' + esc(meta.join(' · ')) + '</small></span><span class="v5na">' + (M.hide ? '••••' : sg + 'Rp ' + nfm(x.Jumlah)) + '</span></div>';
       });
-      h += '</div>';
     });
     if (!rows.length) h = '<div class="m-empty">' + L('Belum ada transaksi.', 'No transactions yet.') + '</div>';
-    return '<div class="v5c v5tx"><div class="v5h"><b>' + L('Transaksi terbaru', 'Recent transactions') + '</b><button data-act="tab" data-v="transaksi">' + L('Lihat semua', 'See all') + ' ›</button></div>' + h + '</div>';
+    return '<div class="v5c v5tx v5nota"><div class="v5nh"><div class="v5nrh">' + L('NOTA TERAKHIR', 'LATEST RECEIPT') + '<b>' + L('Transaksi terbaru', 'Recent transactions') + '</b><span>' + rows.length + L(' transaksi', ' transactions') + '</span></div><button class="v5nsa" data-act="tab" data-v="transaksi">' + L('Lihat semua', 'See all') + ' ›</button></div><div class="v5nds"></div>' + h + '<div class="v5nbc"></div><div class="v5nty">' + L('TERIMA KASIH · DO IT', 'THANK YOU · DO IT') + '</div></div>';
   }
   function remCard(r) {
     if (!r) return '';

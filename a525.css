@@ -344,3 +344,47 @@ button.e5ag{cursor:pointer}.e5ag .ei{color:var(--muted);align-self:center}.e5ag 
 .s5sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.s5sw button{border-radius:14px;padding:8px 4px;background:color-mix(in srgb,var(--ink) 6%,transparent);display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:11px;font-weight:600;border:2px solid transparent;color:var(--ink);cursor:pointer}.s5sw button.on{border-color:var(--wal1)}
 .s5sw i{width:100%;height:24px;border-radius:9px;display:block}
 .s5note{margin:14px 22px 0}
+
+/* v5.3.1 Event: navigasi, saran, hapus/batalkan */
+.b5nx.e5nv{display:flex;gap:10px}.b5nx.e5nv>button{flex:1.5;width:auto;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}.b5nx.e5nv>button small{font-size:10.5px;font-weight:500;opacity:.8}
+.b5btn.k{flex:1!important;background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--ink)}
+.e5opt2{font-weight:400;opacity:.8}
+.e5sg button::before{content:"+ ";opacity:.6}
+.e5sg button{background:color-mix(in srgb,var(--wal1) 10%,var(--card))!important;border-color:transparent!important;color:var(--wal1)!important}
+html[data-dark="1"] .e5sg button{color:var(--ink)!important}
+.e5ch button.on{background:var(--wal1);color:#fff;border-color:var(--wal1)}
+.e5pw{border-top:1px solid var(--line);padding-bottom:8px}.e5pw:first-of-type{border-top:0}
+.e5pw>.b5lr{border-top:0!important}
+.e5mini{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px 54px}.e5mini button{font:inherit;font-size:11px;font-weight:700;border:0;border-radius:99px;padding:4px 10px;background:color-mix(in srgb,var(--wal1) 12%,var(--card));color:var(--wal1);cursor:pointer}
+.e5clt{font-size:11px;font-weight:600;color:#9a6a12;background:#fdf1dc;border-radius:99px;padding:4px 10px}
+.e5tg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:10px 12px;margin-top:12px;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--wal1) 9%,var(--card));cursor:pointer}
+.e5tg span{flex:1}.e5tg b{display:block;font-size:13.5px}.e5tg small{display:block;font-size:11.5px;color:var(--muted)}
+.e5tg i{width:40px;height:24px;border-radius:99px;background:color-mix(in srgb,var(--ink) 22%,transparent);position:relative;flex:none;transition:.2s}.e5tg i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.e5tg.on i{background:var(--wal1)}.e5tg.on i::after{left:19px}
+.e5sub{border-left:3px solid color-mix(in srgb,var(--wal1) 18%,transparent);margin:8px 0 0 12px;padding:0 0 4px 12px}
+.e5pv{margin-top:12px;font-size:12px;font-weight:600;text-align:center;border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--wal1) 10%,var(--card));color:var(--wal1)}
+html[data-dark="1"] .e5pv{color:var(--ink)}
+.e5mn{display:flex;flex-direction:column}.e5mn button{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}.e5mn button:first-child{border-top:0}
+.e5mn button i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);flex:none}.e5mn button i svg{width:18px;height:18px}
+.e5mn button b{display:block;font-size:14px}.e5mn button small{display:block;font-size:11.5px;color:var(--muted)}
+.e5mn button.red{color:var(--rc-out)}.e5mn button.red i{background:color-mix(in srgb,var(--rc-out) 14%,transparent)}
+.e5opt{display:flex;gap:10px;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;cursor:pointer}.e5opt.on{border-color:var(--wal1);background:color-mix(in srgb,var(--wal1) 7%,var(--card))}
+.e5opt .rd{width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);flex:none;margin-top:2px}.e5opt.on .rd{border:6px solid var(--wal1)}
+.e5opt b{display:block;font-size:14px}.e5opt small{display:block;font-size:12px;color:var(--muted)}
+.e5kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;border-top:1px solid var(--line)}.e5kv:first-of-type{margin-top:10px}.e5kv span{color:var(--muted)}
+.x-b1.e5red{background:var(--rc-out)!important}
+
+/* v5.3.1 Beranda: Transaksi terbaru gaya nota */
+.v5nota{background:var(--paper)!important;color:var(--ink)}
+.v5nota .v5nh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.v5nota .v5nrh{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.5px;font-size:10.5px;color:var(--pmut)}
+.v5nota .v5nrh b{display:block;font-family:Poppins,system-ui,sans-serif;letter-spacing:0;font-size:16px;color:var(--ink);margin-top:2px}
+.v5nota .v5nrh span{display:block;letter-spacing:.4px;margin-top:1px}
+.v5nota .v5nsa{border:0;border-radius:99px;background:var(--pchip);color:var(--ink);font:inherit;font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.v5nota .v5nds{border-top:1.6px dashed var(--pline);margin:12px 0 0}
+.v5nota .v5ndh{display:flex;justify-content:space-between;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:600;color:var(--pmut);letter-spacing:.6px;padding:12px 2px 5px;border-bottom:1.6px dashed var(--pline)}
+.v5nota .v5nr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dotted var(--pline);cursor:pointer}
+.v5nota .v5ni{width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}.v5nota .v5ni svg{width:18px;height:18px}
+.v5nota .v5nt{flex:1;min-width:0}.v5nota .v5nt b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.v5nota .v5nt small{display:block;font-size:11px;color:var(--pmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5nota .v5na{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--c);white-space:nowrap}
+.v5nota .v5nbc{height:34px;margin:16px 24px 0;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px);opacity:.5}
+.v5nota .v5nty{text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:1.5px;color:var(--pmut);margin-top:8px}
