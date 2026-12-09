@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.3.1';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.3.2';
 /* Do it v5.2.9 - modul Event baru (HP). Disimpan sebagai rc tipe 'event' (v:5), tetap berisi nama/tag/mulai/selesai/anggaran
    agar halaman lama tetap terbaca. Keanggotaan transaksi lewat TAG event (tersimpan di transaksi, bisa dicatat dua pengguna);
    pos biaya lewat links di dokumen event (atau dicocokkan dari nama). Pribadi/bersama, persetujuan pasangan (+ WhatsApp),
