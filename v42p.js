@@ -19,7 +19,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42p'] = '4.2.0';
   function photoOf(nama) { var r = photoRec(nama); return r && r.img || ''; }
   function pav(nama, big) { var img = photoOf(nama); return '<span class="m-pav x-pav' + (big ? ' big' : '') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : esc(I.initial(nama))) + '</span>'; }
   function savePhoto(nama, img) {
-    var r = photoRec(nama), p = img ? X.rc.save('tampilan', {jenis: 'pihak', nama: nama, img: img}, r ? r.id : undefined) : (r ? X.rc.remove(r.id) : Promise.resolve());
+    var r = photoRec(nama), keep = r ? Object.assign({}, r) : {}; delete keep.id; delete keep._oleh; delete keep.img; var hasX = !!(keep.col || keep.gaya), p = (img || hasX) ? X.rc.save('tampilan', Object.assign(keep, {jenis: 'pihak', nama: nama}, img ? {img: img} : {}), r ? r.id : undefined) : (r ? X.rc.remove(r.id) : Promise.resolve());
     return p.then(function () { X.toast(img ? L('Foto disimpan', 'Photo saved') : L('Foto dihapus', 'Photo removed')); X.render(); }).catch(function (e) { X.toast(X.srvErr ? X.srvErr(e) : String(e)); });
   }
 

@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.3.3';
 /* Do it v5.2.7 - modul Utang Piutang (HP): posisi bersih, piutang & utang aktif (+ lewat tempo), wawasan, umur
    (< 1 bln, 1-3 bln, > 3 bln dari tanggal pinjam), filter, kartu pihak digeser + daftar; halaman pihak dengan kartu
    (ringkasan buka-tutup), aksi cepat (Beri Pinjaman, Terima Pelunasan, Terima Pinjaman, Bayar Pinjaman), lembar nota
@@ -19,6 +19,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
   function dd(a, b) { return Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5); }
   function fd(s) { var D = new Date(s.substr(0, 10) + 'T00:00'); return D.getDate() + ' ' + MS[D.getMonth()]; }
   function colOf(n) { var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 997; return COL[h % COL.length]; }
+  function prec(n) { try { return X.rc.list('tampilan').filter(function (r) { return r.jenis === 'pihak' && r.nama === n; })[0] || null; } catch (e) { return null; } }
+  var KC = ['#2f7a58', '#b5452f', '#35609a', '#5b4a86', '#a1583f', '#4a5568', '#a08545', '#1f2937', '#0e7490', '#8a4658'];
+  function gOf(n) { var r = prec(n); return r && r.gaya || 'polos'; }
+  function kcol(p) { var r = prec(p.n); if (r && r.col) return r.col; var s = p.s; return s.all ? '#6b7280' : (s.utS > s.piS ? '#b5452f' : '#2f7a58'); }
+  function kind(p) { var s = p.s; return s.all ? L('Lunas', 'Settled') : s.piS && s.utS ? L('Piutang & Utang', 'Receivable & Debt') : s.utS ? L('Utang', 'Debt') : L('Piutang', 'Receivable'); }
   function photo(n) { try { var r = X.rc.list('tampilan').filter(function (r) { return r.jenis === 'pihak' && r.nama === n; })[0]; return r && r.img || ''; } catch (e) { return ''; } }
   function ini(n) { return esc(String(n).trim().split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()); }
   function av(n, big) { var im = photo(n); return '<span class="u5av' + (big ? ' big' : '') + '" style="--c:' + colOf(n) + '">' + (im ? '<img src="' + esc(im) + '" alt="">' : ini(n)) + '</span>'; }
@@ -62,12 +67,20 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
   var U = {f: 'all', ag: 'pi'};
   function list(P) {
     var L0 = Object.keys(P).map(function (n) { return P[n]; }), f = U.f;
-    L0 = L0.filter(function (p) { var s = p.s; return f === 'all' ? !s.all : f === 'pi' ? s.piS > 0 : f === 'ut' ? s.utS > 0 : f === 'ov' ? s.ov.length : s.all; });
-    return L0.sort(function (a, b) { return (b.s.ov.length ? 1 : 0) - (a.s.ov.length ? 1 : 0) || Math.abs(b.s.net) - Math.abs(a.s.net) || (a.n < b.n ? -1 : 1); });
+    L0 = L0.filter(function (p) { var s = p.s; return f === 'all' ? true : f === 'act' ? !s.all : f === 'pi' ? s.everPi > 0 : f === 'ut' ? s.everUt > 0 : f === 'ov' ? s.ov.length : s.all; });
+    return L0.sort(function (a, b) { return (a.s.all ? 1 : 0) - (b.s.all ? 1 : 0) || (b.s.ov.length ? 1 : 0) - (a.s.ov.length ? 1 : 0) || Math.abs(b.s.net) - Math.abs(a.s.net) || (a.n < b.n ? -1 : 1); });
   }
   function nets(s) { return '<div class="u5nets"><span><small>' + L('Piutang', 'Receivable') + '</small><b class="pi">' + rp(s.piS) + '</b></span><span><small>' + L('Utang', 'Debt') + '</small><b class="ut">' + rp(s.utS) + '</b></span><span><small>' + L('Bersih', 'Net') + '</small><b>' + rps(s.net) + '</b></span></div>'; }
   function prog(s) { var p = s.tot ? s.pd / s.tot * 100 : 100; return '<div class="u5pg"><i style="width:' + p + '%"></i></div><div class="u5pgl"><span>' + (s.all ? L('Semua lunas', 'All settled') : Math.round(p) + L('% terbayar', '% paid')) + '</span><span>' + s.act.length + L(' pinjaman aktif', ' active') + '</span></div>'; }
-  function pcard(p) { return '<div class="u5card" data-u5="p" data-v="' + esc(p.n) + '" style="--c:' + colOf(p.n) + '"><div class="ph">' + av(p.n) + '<div><b>' + esc(p.n) + '</b><small>' + (p.s.since ? L('sejak ', 'since ') + fd(p.s.since) + ' ' + p.s.since.substr(0, 4) : '') + '</small></div>' + chip(p.s) + '</div>' + nets(p.s) + prog(p.s) + '</div>'; }
+  function since(p) { return p.s.since ? L('sejak ', 'since ') + fd(p.s.since) + (p.s.since.substr(0, 4) !== today().substr(0, 4) ? ' ' + p.s.since.substr(0, 4) : '') : ''; }
+  function big(p) { var s = p.s; return s.all ? ['', rp(0)] : s.piS && s.utS ? [L('Bersih', 'Net'), rps(s.net)] : s.utS ? [L('Sisa utang', 'Owed'), rp(s.utS)] : [L('Sisa piutang', 'Outstanding'), rp(s.piS)]; }
+  function pcardH(p, g, attr) {
+    var s = p.s, b = big(p), cls = 'u5card g-' + g + (s.all ? ' dim' : ''), st = ' style="--c:' + kcol(p) + '"';
+    if (g === 'nama') return '<div class="' + cls + '" ' + attr + st + '><div class="nm1">' + av(p.n, 1) + '<div><b>' + esc(p.n) + '</b><small>' + kind(p) + '</small>' + chip(s) + '</div></div><div class="nm2"><small>' + b[0] + '</small><b>' + b[1] + '</b></div><div class="u5pgl"><span>' + since(p) + '</span><span>' + s.act.length + L(' pinjaman aktif', ' active') + '</span></div></div>';
+    if (g === 'id') return '<div class="' + cls + '" ' + attr + st + '><div class="id0"><span>' + L('KARTU PIHAK', 'PARTY CARD') + '</span><span>DO IT</span></div><div class="id1"><span class="idp">' + av(p.n, 1) + '</span><div class="idt"><small>' + L('Nama', 'Name') + '</small><b>' + esc(p.n) + '</b><div class="idr"><span><small>' + L('Piutang', 'Receivable') + '</small><b>' + jt(s.piS) + '</b></span><span><small>' + L('Utang', 'Debt') + '</small><b>' + jt(s.utS) + '</b></span><span><small>' + L('Bersih', 'Net') + '</small><b>' + rps(s.net).replace('Rp ', '') + '</b></span></div></div></div><div class="u5pgl"><span>' + (s.all ? L('Semua lunas', 'All settled') : kind(p)) + '</span><span>' + since(p) + '</span></div></div>';
+    return '<div class="' + cls + '" ' + attr + st + '><div class="ph">' + av(p.n) + '<div><b>' + esc(p.n) + '</b><small>' + kind(p) + (since(p) ? ' · ' + since(p) : '') + '</small></div>' + chip(s) + '</div>' + nets(s) + prog(s) + '</div>';
+  }
+  function pcard(p) { return pcardH(p, gOf(p.n), 'data-u5="p" data-v="' + esc(p.n) + '"'); }
   function prow(p) { var s = p.s; return '<button class="a5row u5row" data-u5="p" data-v="' + esc(p.n) + '" style="--c:' + colOf(p.n) + (s.all ? ';opacity:.6' : '') + '">' + av(p.n) + '<span class="tx"><b>' + esc(p.n) + ' ' + chip(s) + '</b><small>' + (s.piS ? L('Piutang ', 'Receivable ') + jt(s.piS) : '') + (s.piS && s.utS ? ' · ' : '') + (s.utS ? L('Utang ', 'Debt ') + jt(s.utS) : '') + (s.all ? L('Semua lunas', 'All settled') : '') + '</small></span><span class="am">' + rps(s.net) + '<small>' + L('bersih', 'net') + '</small></span><span class="cv">' + IC.ch + '</span></button>'; }
   function icard(k, ic, h, v, c) { return '<div class="a5ic" style="--k:' + k + '"><div class="h"><span class="bg">' + ic + '</span>' + h + '</div><div class="v">' + v + '</div><div class="c">' + c + '</div></div>'; }
   function main() {
@@ -93,9 +106,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
       B.map(function (x) { return '<div class="a5cr"><i style="background:' + x.b[3] + '"></i><span>' + x.b[2] + '</span><em>' + (AT ? Math.round(x.v / AT * 100) : 0) + '%</em><b>' + rp(x.v) + '</b></div>'; }).join('') +
       '<div class="u5cap">' + (AT ? L('Dihitung dari tanggal pinjam sampai hari ini, untuk sisa yang belum dibayar.', 'From loan date to today, for unpaid balance.') : (U.ag === 'pi' ? L('Tidak ada piutang aktif.', 'No active receivables.') : L('Tidak ada utang aktif.', 'No active debts.'))) + '</div></div>';
     /* filter + daftar */
-    var F = [['all', L('Semua aktif', 'All active')], ['pi', L('Piutang', 'Receivable')], ['ut', L('Utang', 'Debt')], ['ov', L('Lewat tempo', 'Overdue')], ['ln', L('Lunas', 'Settled')]], LS = list(P);
+    var F = [['all', L('Semua', 'All')], ['act', L('Aktif', 'Active')], ['pi', L('Piutang', 'Receivable')], ['ut', L('Utang', 'Debt')], ['ov', L('Lewat tempo', 'Overdue')], ['ln', L('Lunas', 'Settled')]], LS = list(P);
     h += '<div class="u5fch">' + F.map(function (f) { return '<button data-u5="f" data-v="' + f[0] + '" class="' + (U.f === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>';
-    if (!LS.length) h += '<div class="a5c"><div class="m-empty">' + L('Tidak ada pihak untuk pilihan ini.', 'Nobody here.') + '</div></div>';
+    if (!LS.length) h += '<div class="a5c"><div class="m-empty">' + L('Belum ada pihak untuk pilihan ini.', 'Nobody here.') + '</div></div>';
     else h += '<div class="a5car a5sw u5car" data-a5d="u5cd">' + LS.slice(0, 10).map(pcard).join('') + '</div><div id="u5cd">' + A.dots(Math.min(10, LS.length)) + '</div><div class="a5c a5sec"><h3>' + L('Semua pihak', 'Everyone') + '<b>' + LS.length + '</b></h3>' + LS.map(prow).join('') + '</div>';
     return h + '</div>';
   }
@@ -117,6 +130,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
         '<div class="t2"><div><small>' + L('Sisa', 'Left') + '</small><b>' + rp(l.sisa) + '</b></div><div><small>' + L('dari', 'of') + '</small><span>' + rp(l.a) + ' · ' + fd(l.d) + '</span></div><button data-u5="pay" data-v="' + esc(l.id) + '">' + (l.k === 'pi' ? L('Terima', 'Receive') : L('Bayar', 'Pay')) + '</button></div>' +
         '<div class="u5pg"><i style="width:' + pc + '%"></i></div><div class="u5pgl"><span>' + Math.round(pc) + L('% terbayar', '% paid') + '</span><span>' + l.pays.length + L(' kali bayar', ' payments') + '</span></div></div>';
     }).join('') : '<div class="em">' + L('Tidak ada pinjaman aktif.', 'No active loans.') + '</div>');
+    var dn = p.L.filter(function (l) { return l.lunas; }).sort(function (a, b) { return (b.last || b.d) < (a.last || a.d) ? -1 : 1; });
+    h += '<div class="rk sp">' + L('PINJAMAN LUNAS · ', 'SETTLED LOANS · ') + dn.length + '</div>' + (dn.length ? dn.map(function (l) {
+      return '<div class="u5tk dn"><div class="t1"><span class="a5tag ' + (l.k === 'pi' ? 'g' : 'v') + '">' + (l.k === 'pi' ? L('PIUTANG', 'RECEIVABLE') : L('UTANG', 'DEBT')) + '</span><b>' + esc(l.note) + '</b><span class="a5tag a">LUNAS</span></div><div class="t2"><div><small>' + L('Pinjaman', 'Loan') + '</small><b>' + rp(l.a) + '</b></div><div><small>' + L('Dipinjam', 'Lent') + '</small><span>' + fd(l.d) + (l.last ? ' · ' + L('lunas ', 'settled ') + fd(l.last) : '') + '</span></div></div></div>';
+    }).join('') : '<div class="em">' + L('Belum ada pinjaman yang lunas.', 'No settled loans yet.') + '</div>');
     var E = p.tx.filter(function (x) { var t = tkind(x), side = (t === 'lend' || t === 'rec') ? 'pi' : 'ut'; return x.Waktu >= R[0] && x.Waktu < R[1] && (!Q.ft.length || Q.ft.indexOf(side) >= 0); });
     var byId = {}; p.L.forEach(function (l) { byId[l.id] = l; });
     h += '<div class="rk sp">' + L('SEMUA TRANSAKSI · ', 'ALL ENTRIES · ') + E.length + '</div>'; var last = '';
@@ -134,7 +151,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
     if (Q.key !== nama) Q = {exp: false, ft: [], dr: {m: 'all', f: '', t: ''}, rs: false, key: nama};
     var P = model(), p = P[nama] || {n: nama, L: [], tx: [], s: stat({L: []})}, s = p.s;
     var acts = [[IC.out, L('Beri Pinjaman', 'Lend'), 'lend', 1], [IC['in'], L('Terima Pelunasan', 'Get repaid'), 'rec', s.piS > 0], [IC['in'], L('Terima Pinjaman', 'Borrow'), 'bor', 1], [IC.out, L('Bayar Pinjaman', 'Repay'), 'rep', s.utS > 0]];
-    return '<div class="a5 a5a u5p"><div class="a5hero a5ah"><div class="u5card big" style="--c:' + colOf(nama) + '"><div class="ph"><label class="u5pf">' + av(nama, 1) + '<span class="cam">' + IC.edit + '</span><input type="file" accept="image/*" data-xp="pf" data-v="' + esc(nama) + '" hidden></label><div><b>' + esc(nama) + '</b><small>' + (s.since ? L('sejak ', 'since ') + fd(s.since) + ' ' + s.since.substr(0, 4) : '') + '</small></div>' + chip(s) + '</div>' + nets(s) + prog(s) +
+    return '<div class="a5 a5a u5p"><div class="a5hero a5ah"><div class="u5card big g-' + gOf(nama) + (s.all ? ' dim0' : '') + '" style="--c:' + kcol(p) + '"><div class="ph"><label class="u5pf">' + av(nama, 1) + '<span class="cam">' + IC.edit + '</span><input type="file" accept="image/*" data-xp="pf" data-v="' + esc(nama) + '" hidden></label><div><b>' + esc(nama) + '</b><small>' + (s.since ? L('sejak ', 'since ') + fd(s.since) + ' ' + s.since.substr(0, 4) : '') + '</small></div>' + chip(s) + '</div>' + nets(s) + prog(s) +
       '<button class="u5rt" data-u5="rs">' + (Q.rs ? L('Tutup ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '<span class="' + (Q.rs ? 'up' : '') + '">' + IC.dn + '</span></button><div class="u5st' + (Q.rs ? ' on' : '') + '"><div><small>' + L('Total dipinjamkan', 'Total lent') + '</small><b>' + rp(s.everPi) + '</b></div><div><small>' + L('Total dipinjam', 'Total borrowed') + '</small><b>' + rp(s.everUt) + '</b></div><div><small>' + L('Rata-rata lama lunas', 'Avg time to settle') + '</small><b>' + (s.avg != null ? s.avg + L(' hari', ' days') : '–') + '</b></div><div><small>' + L('Tepat waktu', 'On time') + '</small><b>' + (s.ot != null ? s.ot + '%' : '–') + '</b></div></div></div></div>' +
       '<div class="a5acts u5acts" id="a5acts">' + acts.map(function (a) { return '<button data-u5="act" data-v="' + a[2] + '" class="' + (a[3] ? '' : 'dim') + '"><i>' + a[0] + '</i>' + a[1] + '</button>'; }).join('') + '</div>' +
       '<div class="a5sheet" id="a5sheet"><div class="pp"><div class="grab" id="a5grab"><div class="gp"></div><div class="rh">' + L('NOTA UTANG PIUTANG', 'DEBT STATEMENT') + '<b>' + esc(nama) + '</b>' + s.act.length + L(' pinjaman aktif', ' active loans') + '</div><button class="shs" data-u5="share" aria-label="' + L('Bagikan', 'Share') + '">' + IC.share + '</button></div>' +
@@ -183,6 +200,27 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
   function dqHTML() { var d = Q.dr, t = today(); return '<h3>' + L('Rentang tanggal', 'Date range') + '</h3><div class="m-sub">' + L('Pilih cepat, atau tentukan tanggal sendiri.', 'Quick pick, or set your own dates.') + '</div><div class="a5dq">' + DQ.map(function (q) { return '<button data-u5="dqs" data-v="' + q[0] + '" class="' + (d.m === q[0] ? 'on' : '') + '">' + q[1] + '</button>'; }).join('') + '</div><div class="a5dr"><label>' + L('Dari', 'From') + '<input type="date" id="u5df" value="' + esc(d.f || t.substr(0, 8) + '01') + '"></label><label>' + L('Sampai', 'To') + '<input type="date" id="u5dt" value="' + esc(d.t || t) + '"></label></div>' + Z.foot('<button class="x-b2" data-u5="close">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-u5="dqok">' + L('Terapkan', 'Apply') + '</button>'); }
   function form(init) { var go = function () { if (X.m5c) X.m5c.open(init); else X.openForm(init); }; if ($('#m-ovl .m-sheet.x-sh')) Z.close(go); else go(); }
 
+  /* ---------- sheet Tampilan kartu pihak ---------- */
+  var K = null;
+  function ksHTML() {
+    var P = model(), p = P[K.n] || {n: K.n, L: [], tx: [], s: stat({L: []})}, G = [['polos', L('Polos', 'Plain'), L('Nama, ringkasan, progres', 'Name, summary, progress')], ['nama', L('Kartu nama', 'Name card'), L('Foto besar, sisa utama', 'Big photo, main balance')], ['id', L('Kartu ID', 'ID card'), L('Foto kotak, baris piutang/utang', 'Square photo, receivable/debt row')]];
+    var col = K.col === 'auto' ? (p.s.all ? '#6b7280' : (p.s.utS > p.s.piS ? '#b5452f' : '#2f7a58')) : K.col;
+    var pv = pcardH(p, K.g, 'data-ks="pv"').replace('style="--c:' + kcol(p) + '"', 'style="--c:' + col + '"');
+    return '<h3>' + L('Tampilan kartu', 'Card appearance') + '</h3><div class="m-sub">' + esc(K.n) + ' · ' + L('Pihak', 'Party') + '</div><div class="u5pv">' + pv.replace(/<span class="u5av( big)?" style="--c:[^"]*">.*?<\/span>/, '<span class="u5av$1" style="--c:' + col + '">' + (K.img ? '<img src="' + esc(K.img) + '" alt="">' : ini(K.n)) + '</span>') + '</div>' +
+      '<div class="x-fld"><label>' + L('Foto', 'Photo') + '</label><div class="u5kp"><span class="u5av big" style="--c:' + col + '">' + (K.img ? '<img src="' + esc(K.img) + '" alt="">' : ini(K.n)) + '</span><label class="x-b2"><input type="file" accept="image/*" data-u5k="up" hidden>' + (K.img ? L('Ganti foto', 'Change photo') : L('Unggah foto', 'Upload photo')) + '</label>' + (K.img ? '<button class="x-b2" data-u5="kx">' + L('Hapus', 'Remove') + '</button>' : '') + '</div></div>' +
+      '<div class="x-fld"><label>' + L('Gaya', 'Style') + '</label><div class="u5kg">' + G.map(function (g) { return '<button class="' + (K.g === g[0] ? 'on' : '') + '" data-u5="kg" data-v="' + g[0] + '"><b>' + g[1] + '</b><small>' + g[2] + '</small></button>'; }).join('') + '</div></div>' +
+      '<div class="x-fld"><label>' + L('Warna kartu', 'Card color') + '</label><div class="sw41b"><button class="u5auto ' + (K.col === 'auto' ? 'on' : '') + '" data-u5="kc" data-v="auto">' + L('Otomatis', 'Auto') + '</button>' + KC.map(function (c) { return '<button data-u5="kc" data-v="' + c + '" class="' + (K.col === c ? 'on' : '') + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('') + '</div><div class="u5cap">' + L('Otomatis: hijau untuk piutang, merah untuk utang, abu-abu jika lunas.', 'Auto: green for receivables, red for debts, grey when settled.') + '</div></div>' +
+      Z.foot('<button class="x-b2" data-u5="close">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-u5="kok">' + IC.check + L('Simpan', 'Save') + '</button>');
+  }
+  function ksOpen(n) { var r = prec(n); K = {n: n, img: r && r.img || '', col: r && r.col || 'auto', g: r && r.gaya || 'polos'}; Z.sheet('u5k', ksHTML(), {cls: 'cf41'}); }
+  function ksSave() {
+    var r = prec(K.n), data = Object.assign({}, r || {}, {jenis: 'pihak', nama: K.n}); delete data.id; delete data._oleh; delete data.img; delete data.col; delete data.gaya;
+    if (K.img) data.img = K.img; if (K.col !== 'auto') data.col = K.col; if (K.g !== 'polos') data.gaya = K.g;
+    var has = data.img || data.col || data.gaya, pr = has ? X.rc.save('tampilan', data, r ? r.id : undefined) : (r ? X.rc.remove(r.id) : Promise.resolve());
+    Z.close(function () { X.render(); X.toast(L('Tampilan kartu disimpan', 'Card appearance saved')); }); pr.catch(function () {});
+  }
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.matches && t.matches('[data-u5k="up"]') && t.files && t.files[0] && K) Z.squareImg(t.files[0], 160).then(function (img) { K.img = img; Z.resheet(ksHTML()); }); });
+
   /* ---------- aksi ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-u5]'); if (!b) return;
@@ -191,6 +229,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
     if (a === 'p') { person0(v); return; }
     if (a === 'f') { U.f = (U.f === v && b.closest('.u5two')) ? 'all' : v; X.render(); return; }
     if (a === 'ag') { U.ag = v; X.render(); return; }
+    if (a === 'ks') { var pn = S.page && S.page.extra; if (pn) ksOpen(pn); return; }
+    if (a === 'kg' && K) { K.g = v; Z.resheet(ksHTML()); return; }
+    if (a === 'kc' && K) { K.col = v; Z.resheet(ksHTML()); return; }
+    if (a === 'kx' && K) { K.img = ''; Z.resheet(ksHTML()); return; }
+    if (a === 'kok' && K) { ksSave(); return; }
     if (a === 'rs') { Q.rs = !Q.rs; var c = b.nextElementSibling; if (c) c.classList.toggle('on', Q.rs); var sp = b.querySelector('span'); if (sp) sp.classList.toggle('up', Q.rs); b.firstChild.textContent = Q.rs ? L('Tutup ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary'); setTimeout(function () { lay(); if (X.v50 && X.v50.sync) X.v50.sync(); }, 30); return; }
     if (!p) { if (a === 'close') Z.close(); if (a === 'dqs' || a === 'dqok') {} }
     if (a === 'act' && p) {
@@ -217,8 +260,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['u527'] = '5.2.7';
   function mob() { return !!(X.m4.on && X.m4.on()); }
   var oldDp = Z.PG.dp, oldDpp = Z.PG.dpp;
   Z.page('dp', {title: function () { return L('Utang Piutang', 'Debts & Loans'); }, right: function () { return ''; }, render: function (p) { if (!mob() && oldDp) return oldDp.render(p); MK.k = ''; return main(); }});
-  Z.page('dpp', {title: function (p) { return p.extra || ''; }, right: function () { return '<button class="m-ib" data-m="eye" aria-label="' + L('Sembunyikan nominal', 'Hide amounts') + '">' + (A.hid() ? IC.eyeoff : IC.eye) + '</button>'; }, render: function (p) { if (!mob() && oldDpp) return oldDpp.render(p); MK.k = ''; return person(p.extra || ''); }});
+  Z.page('dpp', {title: function (p) { return p.extra || ''; }, right: function () { return '<button class="m-ib" data-m="eye" aria-label="' + L('Sembunyikan nominal', 'Hide amounts') + '">' + (A.hid() ? IC.eyeoff : IC.eye) + '</button><button class="m-ib" data-u5="ks" aria-label="' + L('Tampilan kartu', 'Card appearance') + '">' + IC.edit + '</button>'; }, render: function (p) { if (!mob() && oldDpp) return oldDpp.render(p); MK.k = ''; return person(p.extra || ''); }});
   X.x42.person = person0;
   var oa = X.m4.after; X.m4.after = function () { var r = oa.apply(this, arguments); try { if (cur()) { lay(); requestAnimationFrame(lay); setTimeout(lay, 150); } } catch (e) {} return r; };
-  X.u5 = {model: model, state: function () { return U; }, pstate: function () { return Q; }, setExp: setExp, remindText: remindText};
+  function goF(f) { U.f = f || 'all'; if (S.page && S.page.name === 'x42' && S.page.arg === 'dp') { X.render(); return; } Z.go('dp'); }
+  X.u5 = {go: goF, party: function (n) { person0(n); }, has: function (n) { return !!model()[n]; }, model: model, state: function () { return U; }, pstate: function () { return Q; }, setExp: setExp, remindText: remindText};
 })();

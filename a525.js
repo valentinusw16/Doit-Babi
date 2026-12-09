@@ -146,6 +146,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   function shade(c, i) { return 'color-mix(in srgb,' + c + ' ' + Math.max(28, 100 - i * 9) + '%,#fff)'; }
   function ini(o) { return esc(String(o || '?').trim().slice(0, 2).toUpperCase()); }
   function acard(g, a, big) {
+    try {
+      if (g.people && X.u5 && X.u5.has(a.n)) return '';
+      if (!g.people && g.w && a.c && X.m4w && X.m4w.int && X.m4w.int.accItem) { var it = X.m4w.int.accItem(a.c, g.w), fc = X.m4w.int.face(it); if (fc) var ch = Math.round(Math.min(window.innerWidth || 390, 520) * (big ? .88 : .86) / 1.586); return '<div class="a5card a5fw' + (big ? ' big' : '') + '" ' + (big ? '' : 'data-a5="acc" data-g="' + esc(g.id) + '" data-v="' + esc(a.n) + '"') + '><div class="hcd st w4f' + (it.om ? ' ob' : '') + '" style="--w1:' + it.w[0] + ';--w2:' + it.w[1] + ';--ch:' + ch + 'px">' + fc + '</div></div>'; }
+    } catch (e) {}
     var lab = isLiab(g) ? (g.people ? L('Sisa utang', 'Owed') : L('Saldo utang', 'Balance owed')) : g.people ? L('Sisa piutang', 'Outstanding') : isFix(g) ? L('Nilai buku', 'Book value') : isInv(g) ? L('Nilai sekarang', 'Current value') : L('Saldo', 'Balance');
     return '<div class="a5card' + (big ? ' big' : '') + '" ' + (big ? '' : 'data-a5="acc" data-g="' + esc(g.id) + '" data-v="' + esc(a.n) + '"') + ' style="--c:' + g.col + '"><div class="t"><b>' + esc(a.n) + '</b><span>' + esc(g.n) + '</span></div>' +
       '<div class="o"><i>' + ini(a.o) + '</i>' + esc(a.o || '') + (locked(a.n) ? ' · ' + L('terkunci', 'locked') : '') + '</div>' + (kindOf(g) === 'kas' && g.id !== 'cash' ? '<div class="chip"></div>' : '') + '<small>' + lab + '</small><div class="m">' + rp(a.v) + '</div></div>';
@@ -289,7 +293,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   /* tarik lembar */
   var TC = 0, TE = 0, DG = null, GM = false;
   function lay() {
-    var sh = $('#a5sheet'), ac = $('#a5acts'), cd = $('.a5a .a5card'); if (!sh || !ac || !cd) return;
+    var sh = $('#a5sheet'), ac = $('#a5acts'), cd = $('.a5a .a5card') || $('.a5a .a5fw'); if (!sh || !ac || !cd) return;
     TC = Math.round(ac.getBoundingClientRect().bottom + 14); TE = Math.round(cd.getBoundingClientRect().bottom + 10);
     if (!DG) sh.style.top = (A5.exp ? TE : TC) + 'px'; sh.classList.toggle('exp', A5.exp); bind(sh);
   }
@@ -372,8 +376,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   }
 
   /* ---------- aksi ---------- */
-  function openCat(id) { Z.go('a5c', id); }
-  function openAcc(gid, n) { Z.go('a5a', gid + '|' + n); }
+  function openCat(id) { var g = gById(id); if (g && g.people && X.u5) { X.u5.go(isLiab(g) ? 'ut' : 'pi'); return; } Z.go('a5c', id); }
+  function openAcc(gid, n) { var g = gById(gid); if (g && g.people && X.u5 && X.u5.has(n)) { X.u5.party(n); return; } Z.go('a5a', gid + '|' + n); }
   function act(v) {
     var f = cur(); if (!f) return; var a = f.a, g = f.g;
     if (v === 'out' || v === 'in' || v === 'trf') { var j = v === 'out' ? 'Expense' : v === 'in' ? 'Income' : 'Transfer'; if (X.m5c) X.m5c.open({jenis: j, dompet: a.n}); else X.openForm({jenis: j, dompet: a.n}); return; }

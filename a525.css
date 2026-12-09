@@ -401,3 +401,37 @@ html[data-dark="1"] .e5pv{color:var(--ink)}
 .nf-d { width: 8px; height: 8px; border-radius: 50%; background: var(--out, #c0533b); flex: none; margin-top: 6px; }
 .rm-seg button { white-space: nowrap; }
 .nf-r .x-rm b, .nf-r .x-rm small { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* v5.3.3 kartu seragam */
+.a5card.a5fw{background:none;box-shadow:none;padding:0;aspect-ratio:auto;overflow:visible;display:block;color:inherit}
+.a5card.a5fw:after{display:none}
+.a5card.a5fw .hfc{width:100%;margin:0}
+.a5car>.a5card.a5fw{width:86%}
+.u5card{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#000));color:#fff;border:0;box-shadow:0 12px 26px rgba(0,0,0,.25);--soft:rgba(255,255,255,.14)}
+.u5card:before{display:none}
+.u5card:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.u5card .ph small,.u5card .u5nets small,.u5card .u5pgl,.u5card .u5rt,.u5card .u5st small{color:rgba(255,255,255,.82)}
+.u5card .u5nets b.pi{color:#b8f0d0}.u5card .u5nets b.ut{color:#ffcfc0}
+.u5card .u5pg{background:rgba(255,255,255,.22)}.u5card .u5pg i{background:#fff}
+.u5card .u5av{border-color:rgba(255,255,255,.8)}
+.u5card .a5tag{background:rgba(255,255,255,.2);color:#fff}
+.u5card .u5pf .cam{background:#fff;color:#223}
+.u5card.dim{opacity:.62}
+.u5card.big.dim0{filter:saturate(.7)}
+.u5tk.dn{opacity:.72}
+.a5card.a5fw .hcd.st{width:100%;margin:0}.a5car>.a5card.a5fw{overflow:visible}
+.u5car{padding-bottom:26px}
+
+/* v5.3.3 kartu pihak: gaya + sheet */
+.u5card.g-nama .nm1{display:flex;align-items:center;gap:12px}.u5card.g-nama .nm1>div{min-width:0;flex:1}.u5card.g-nama .nm1 b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.u5card.g-nama .nm1 small{display:block;font-size:11.5px;color:rgba(255,255,255,.82);margin-bottom:3px}
+.u5card.g-nama .u5av.big{width:68px;height:68px;border-radius:20px;font-size:22px}
+.u5card.g-nama .nm2{margin:14px 0 10px}.u5card.g-nama .nm2 small{display:block;font-size:11.5px;color:rgba(255,255,255,.82)}.u5card.g-nama .nm2 b{font-size:26px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+.u5card.g-id .id0{display:flex;justify-content:space-between;font:600 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:rgba(255,255,255,.75);border-bottom:1px dashed rgba(255,255,255,.35);padding-bottom:7px}
+.u5card.g-id .id1{display:flex;gap:12px;margin:10px 0 8px;align-items:flex-start}.u5card.g-id .idp .u5av.big{width:64px;height:78px;border-radius:10px;font-size:22px}
+.u5card.g-id .idt{min-width:0;flex:1}.u5card.g-id .idt>small{font-size:10px;color:rgba(255,255,255,.75)}.u5card.g-id .idt>b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+.u5card.g-id .idr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.u5card.g-id .idr span{background:rgba(255,255,255,.14);border-radius:9px;padding:5px 6px;min-width:0}.u5card.g-id .idr small{display:block;font-size:9.5px;color:rgba(255,255,255,.8)}.u5card.g-id .idr b{font-size:11.5px;white-space:nowrap}
+.u5card.big.g-nama .u5av,.u5card.big.g-id .u5av{border-radius:16px}
+.u5pv{display:flex;justify-content:center;margin:4px 0 14px}.u5pv .u5card{width:92%;cursor:default;pointer-events:none}
+.u5kp{display:flex;align-items:center;gap:10px}.u5kp .x-b2{flex:none;padding:8px 14px}
+.u5kg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.u5kg button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 10px;border-radius:14px;border:1.5px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer}.u5kg button b{font-size:12.5px}.u5kg button small{font-size:10.5px;color:var(--muted);line-height:1.25}.u5kg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.u5auto{width:auto!important;border-radius:16px!important;padding:0 11px;font:600 11.5px system-ui;border:1.5px solid var(--line);background:none;color:inherit}.u5auto.on{border-color:var(--accent)}
