@@ -188,7 +188,7 @@
     var fee = Number(tx.BiayaAdmin) || 0; if (tx.Jenis !== 'Transfer' || !(fee > 0)) return null;
     var k = M.katByKode[feeAkun(M)]; if (!k) throw new Error('Akun biaya transfer belum punya kategori Pengeluaran');
     return {ID: tx.ID + '-F', Waktu: tx.Waktu, Jenis: 'Expense', SubJenis: '', Dompet: tx.Dompet, DompetTujuan: '', KodeAkun: k.KodeAkun, Kategori: k.Kategori,
-      SubKategori: k.SubKategori, Pihak: '', Jumlah: fee, BiayaAdmin: '', JatuhTempo: '', Jangka: '', Toko: '', Lokasi: '', Barang: '', Tag: tx.Tag, Catatan: 'Biaya admin transfer',
+      SubKategori: k.SubKategori, Pihak: '', Jumlah: fee, BiayaAdmin: '', JatuhTempo: '', Jangka: '', Toko: '', Lokasi: '', Barang: '', Tag: tx.Tag, Agenda: tx.Agenda || '', Catatan: 'Biaya admin transfer',
       DicatatOleh: tx.DicatatOleh, PemilikDompet: tx.PemilikDompet, Status: 'Aktif', Referensi: tx.ID, Mengoreksi: '', DibatalkanOleh: '', DibatalkanPada: '', DibuatPada: '', Rev: 0};
   }
   function deriveLines(tx, M, legacyFee) {
@@ -234,7 +234,7 @@
     var tx = {
       ID: f.id || newId(), Waktu: waktu, Jenis: jenis, SubJenis: '', Dompet: '', DompetTujuan: '', KodeAkun: '', Kategori: '',
       SubKategori: '', Pihak: '', Jumlah: jumlah, BiayaAdmin: '', JatuhTempo: '', Jangka: '', Toko: clean(f.toko),
-      Lokasi: clean(f.lokasi), Barang: clean(f.barang), Tag: clean(f.tag), Catatan: clean(f.catatan), DicatatOleh: user,
+      Lokasi: clean(f.lokasi), Barang: clean(f.barang), Tag: clean(f.tag), Agenda: clean(f.agenda), Catatan: clean(f.catatan), DicatatOleh: user,
       PemilikDompet: '', Status: 'Aktif', Referensi: '', Mengoreksi: f.mengoreksi || '', DibatalkanOleh: '',
       DibatalkanPada: '', DibuatPada: '', Rev: 0
     };
@@ -299,7 +299,7 @@
     return {
       id: f.id, waktu: f.waktu, jenis: f.jenis, subJenis: f.subJenis || '', dompet: f.dompet || '', dompetTujuan: f.dompetTujuan || '',
       kodeAkun: f.kodeAkun || '', pihak: f.pihak || '', jumlah: Number(f.jumlah), biayaAdmin: f.biayaAdmin === '' || f.biayaAdmin == null ? '' : Number(f.biayaAdmin),
-      jatuhTempo: f.jatuhTempo || '', toko: f.toko || '', lokasi: f.lokasi || '', barang: f.barang || '', tag: f.tag || '',
+      jatuhTempo: f.jatuhTempo || '', toko: f.toko || '', lokasi: f.lokasi || '', barang: f.barang || '', tag: f.tag || '', agenda: f.agenda || '',
       catatan: f.catatan || '', referensi: f.referensi || '', pemilik: f.pemilik || ''
     };
   }

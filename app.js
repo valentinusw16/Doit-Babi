@@ -866,7 +866,7 @@
   // ---------------------------------------------------------------- form input
   var F = null, FX = null;
   function newForm(init) {
-    return Object.assign({id: C.newId(), waktu: '', jenis: 'Expense', subJenis: '', dompet: '', dompetTujuan: '', kodeAkun: '', pihak: '', jumlah: 0, biayaAdmin: '', jatuhTempo: '', toko: '', lokasi: '', barang: '', tag: '', catatan: '', referensi: '', pemilik: '', mengoreksi: ''}, init || {});
+    return Object.assign({id: C.newId(), waktu: '', jenis: 'Expense', subJenis: '', dompet: '', dompetTujuan: '', kodeAkun: '', pihak: '', jumlah: 0, biayaAdmin: '', jatuhTempo: '', toko: '', lokasi: '', barang: '', tag: '', agenda: '', catatan: '', referensi: '', pemilik: '', mengoreksi: ''}, init || {});
   }
   function ownWallets() { return S.M.dompetAktif.filter(function (d) { return d.Pemilik === S.cfg.user; }); }
   function defaultWallet(jenis) {
@@ -888,7 +888,7 @@
   }
   function rowToForm(x) {
     return {waktu: x.Waktu, jenis: x.Jenis, subJenis: x.SubJenis, dompet: x.Dompet, dompetTujuan: x.DompetTujuan, kodeAkun: x.KodeAkun, pihak: x.Pihak, jumlah: Number(x.Jumlah),
-      biayaAdmin: x.BiayaAdmin, jatuhTempo: x.JatuhTempo, toko: x.Toko, lokasi: x.Lokasi, barang: x.Barang, tag: x.Tag, catatan: x.Catatan, referensi: x.Referensi, pemilik: x.PemilikDompet};
+      biayaAdmin: x.BiayaAdmin, jatuhTempo: x.JatuhTempo, toko: x.Toko, lokasi: x.Lokasi, barang: x.Barang, tag: x.Tag, agenda: x.Agenda || '', catatan: x.Catatan, referensi: x.Referensi, pemilik: x.PemilikDompet};
   }
   function chips(items, sel, act) {
     return '<div class="chips">' + items.map(function (i) { return '<button class="chip' + (i.v === sel ? ' on' : '') + '" data-act="' + act + '" data-v="' + esc(i.v) + '">' + esc(i.l) + '</button>'; }).join('') + '</div>';

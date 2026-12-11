@@ -615,7 +615,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
     if (!c.D) return []; if (Q.t === 'trf') return c.D.lines.filter(function (l) { return l.k === 'sav' && !l.g5 && l.acct === Q.acc2; });
     var kk = Q.t === 'in' ? 'in' : 'out', kd = kat(Q.cat); return c.D.lines.filter(function (l) { return l.k === kk && (l.kode ? l.kode === Q.cat : kd && l.cat === kd.Kategori); });
   }
-  function fOn(Q) { if (X.g5 && X.g5.fOn(Q)) return true; if (Q.t !== 'out' && Q.t !== 'in' && Q.t !== 'trf') return false; if (Q.b5 || Q.e5) return true; if (Q.t === 'out' && X.e5 && X.e5.formEvents().length) return true; var c = fCtx(Q); return fLines(Q, c).length > 0; }
+  function fOn(Q) { if (X.g5 && X.g5.fOn(Q)) return true; if (Q.t !== 'out' && Q.t !== 'in' && Q.t !== 'trf') return false; if (Q.e5) return false; if (Q.b5) return true; var c = fCtx(Q); return fLines(Q, c).length > 0; }
   function fAuto(Q) {
     if (X.g5) { if (Q.g5w) return; X.g5.fAuto(Q); if (Q.g5 && Q.g5.g) return; }
     if (X.e5) { X.e5.fAuto(Q); if (Q.e5) return; }
@@ -627,7 +627,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
   function fVal(Q) { if (X.g5 && (Q.g5w || (Q.t === 'trf' && Q.g5 && Q.g5.g))) return X.g5.fVal(Q); fAuto(Q); if (Q.g5 && Q.g5.g && X.g5) return X.g5.fVal(Q); if (Q.e5 && X.e5) return X.e5.fVal(Q); if (X.g5 && Q.t === 'trf' && Q.g5 === 'none' && !Q.b5) return X.g5.fVal(Q); if (Q.b5 === 'none') return L('Di luar budget', 'Outside budget'); if (!Q.b5) return ''; var c = fCtx(Q), l = c.D && lineById(c.D, Q.b5.l); if (!l) return ''; var it = Q.b5.i != null && l.items && l.items[Q.b5.i]; return l.n + (it ? ' › ' + it.n + (Q.b5q ? ' ' + Q.b5q + ' ' + (it.u || '') : '') : ''); }
   function fPanel(Q, sgrp) {
     if (X.g5 && Q.g5w) return X.g5.fPanel(Q, sgrp);
-    fAuto(Q); var EP = Q.t === 'out' && X.e5 ? X.e5.fPanel(Q, sgrp) : '', GP = Q.t === 'trf' && X.g5 ? X.g5.fPanel(Q, sgrp) : '';
+    fAuto(Q); var EP = '', GP = Q.t === 'trf' && X.g5 ? X.g5.fPanel(Q, sgrp) : '';
     if (GP && ((Q.g5 && Q.g5.g) || !fLines(Q, fCtx(Q)).length)) return GP;
     if (Q.e5) return EP + sgrp(L('Atau', 'Or'), '<button data-a="b5" data-v="bud">' + L('Budget bulanan', 'Monthly budget') + '</button>', false);
     var c = fCtx(Q), ls = fLines(Q, c); if (!c.D && EP) return EP; if (!c.D) return '<div class="nr">' + L('Belum ada budget bulan ini.', 'No budget this month.') + '</div>'; var Qc = calc(c.D, c.k), sel = Q.b5 && Q.b5 !== 'none' ? lineById(c.D, Q.b5.l) : null;

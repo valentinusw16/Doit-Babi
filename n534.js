@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.3.8';
-/* Do it v5.3.8 - Laporan event A4 (PDF) dan itinerary bertema e-ticket / boarding pass, warna mengikuti tiket event.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.4';
+/* Do it v5.4.4 - Laporan event A4 (PDF) dan itinerary bertema e-ticket / boarding pass, warna mengikuti tiket event.
    Digambar di canvas (Poppins/Courier), lalu dirakit menjadi PDF tanpa pustaka luar. */
 (function () {
   'use strict';
@@ -103,8 +103,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.3.8';
     d.days.forEach(function (dy) {
       self.drowHead(L('HARI ', 'DAY ') + dy.k + '  ·  ' + dy.label + (dy.today ? L('  ·  HARI INI', '  ·  TODAY') : ''), dy.plan || null, dy.rec || null);
       var items = [], seen = {}, past = dy.d <= d.asof;
-      dy.rows.forEach(function (r) { var ps = r.pos || [], act = ps.reduce(function (s, p) { return s + (p.act || 0); }, 0), plan = ps.reduce(function (s, p) { return s + (p.plan || 0); }, 0); ps.forEach(function (p) { seen[p.n] = 1; }); items.push({t: r.t || '', n: r.n, lok: r.l || '', pos: ps, act: ps.length ? act : null, plan: plan || null, cls: r.cl, rv: r.rv, rvAble: past, k: r.t || '99'}); });
-      if (!pre) dy.tx.forEach(function (x) { if (x.off) items.push({t: x.t, n: x.name, lok: L('oleh ', 'by ') + x.who, tag: L('DI LUAR RENCANA', 'OFF-PLAN'), act: x.amt, plan: null, off: true, rv: x.rv, rvAble: true, k: x.t}); else if (!seen[x.pos]) items.push({t: x.t, n: x.name, sub: x.pos, lok: L('oleh ', 'by ') + x.who, act: x.amt, plan: null, k: x.t}); });
+      dy.rows.forEach(function (r) { var ps = r.pos || [], act = ps.reduce(function (s, p) { return s + (p.act || 0); }, 0), plan = ps.reduce(function (s, p) { return s + (p.plan || 0); }, 0); ps.forEach(function (p) { seen[p.n] = 1; }); items.push({t: r.t || '', n: r.n, lok: r.l || '', pos: ps, tag: r.xp ? L('DI LUAR RENCANA', 'OFF-PLAN') : '', off: !!r.xp, act: ps.length || r.xp ? r.act : null, plan: plan || null, cls: r.cl, rv: r.rv, rvAble: past, k: r.t || '99'}); });
+      if (!pre) dy.tx.forEach(function (x) { if (x.noag) items.push({t: x.t, n: x.name, lok: L('oleh ', 'by ') + x.who, tag: L('TANPA AGENDA', 'NO AGENDA'), act: x.amt, plan: null, off: true, rv: x.rv, rvAble: true, k: x.t}); });
       var lc = loose.filter(function (c) { return c.d === dy.d; }); if (lc.length) items.push({n: L('Persiapan', 'Preparation'), cls: lc, money: false, k: '98'});
       items.sort(function (a, b) { return String(a.k).localeCompare(String(b.k)); });
       if (!items.length) self.drow({n: L('Belum ada kegiatan', 'Nothing scheduled'), money: false});
@@ -152,7 +152,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.3.8';
     var N = this.pages.length, self = this, d = this.d; this.pages.forEach(function (cv, i) { self.c = cv.getContext('2d'); self.ln(M, H - 38, W - M, H - 38, LINE); self.t(L('Dibuat dengan Do it  ·  dicetak ', 'Made with Do it  ·  printed ') + fds(d.asof), M, H - 22, {size: 8, color: MUT}); self.t(L('Halaman ', 'Page ') + (i + 1) + ' / ' + N, W - M, H - 22, {size: 8, color: MUT, align: 'right'}); });
   };
 
-  /* ---------- v5.3.8: tema e-ticket / boarding pass ---------- */
+  /* ---------- v5.4.4: tema e-ticket / boarding pass ---------- */
   var TKF = '#fbf4e6', PERF = '#cdbf9f';
   Doc.prototype.sec = function (title, right) {
     this.need(58); this.y += 10; this.no = (this.no || 0) + 1; var y = this.y, col = this.col, no = ('0' + this.no).slice(-2);
