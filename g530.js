@@ -12,7 +12,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
   function $(s) { return document.querySelector(s); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function P(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
-  var I = {shield: P('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'), plane: P('<path d="M10 14 3 11l1-2 7 1 4-6 2 1-2 7 5 3-1 2-6-1-3 5-2-1 1-6z"/>'),
+  var I = {image: P('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'), shield: P('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'), plane: P('<path d="M10 14 3 11l1-2 7 1 4-6 2 1-2 7 5 3-1 2-6-1-3 5-2-1 1-6z"/>'),
     laptop: P('<rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18"/>'), book: P('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),
     car: P('<path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"/>'), home: P('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>'),
     target: P('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'), trend: P('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'),
@@ -102,7 +102,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
   function stat(g) {
     if (g.status === 'draf') return ['a', L('DRAF', 'DRAFT')]; if (g.status === 'ubah') return ['l', L('DIMINTA UBAH', 'CHANGES ASKED')];
     if (g.status === 'wait') return ['w', g.own === me() ? L('MENUNGGU ', 'AWAITING ') + String(partner(g.own)).toUpperCase() : L('MINTA PERSETUJUANMU', 'NEEDS YOUR OK')];
-    if (g.arsip) return ['a', L('SELESAI', 'DONE')]; if (isDone(g)) return ['g', L('TERCAPAI', 'REACHED')];
+    if (g.batal) return ['l', L('DIBATALKAN', 'CANCELLED')]; if (g.arsip) return ['a', L('SELESAI', 'DONE')]; if (isDone(g)) return ['g', L('TERCAPAI', 'REACHED')];
     if (!g.tenggat) return ['a', L('TANPA TENGGAT', 'NO DEADLINE')]; return late(g) ? ['w', L('TERTINGGAL', 'BEHIND')] : ['g', L('DI JALUR', 'ON TRACK')];
   }
   function tag(s) { return '<span class="a5tag ' + s[0] + '">' + s[1] + '</span>'; }
@@ -121,23 +121,63 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
   function txOut(id) { return all().some(function (g) { return g.links && +g.links[id] < 0; }); }
 
   /* ===================== daftar ===================== */
-  var U = {tab: 'jadwal', hr: false, sim: null};
+  var U = {tab: 'jadwal', hr: false, sim: null, sel: '', grp: 'run'};
+  function midOf(g, pend) { return pend ? L('Setoran ', 'Deposit ') + jt(g.set) + L('/bln · mulai ', '/mo · from ') + my(g.mulai) : g.batal ? L('Dibatalkan ', 'Cancelled ') + fd(g.batal.tgl) : g.arsip ? L('Dana sudah dipakai', 'Funds used') : isDone(g) ? L('Tercapai · siap dipakai', 'Reached · ready to use') : L('Setoran ', 'Deposit ') + jt(g.set) + L('/bln · ', '/mo · ') + (g.tenggat ? L('tenggat ', 'due ') + my(g.tenggat) : '± ' + my(etaK(g))); }
   function card(g) {
     var c = cur(g), p = pct(g), st = stat(g), pl = plan(g, today()), pend = g.status !== 'aktif';
-    var mid = pend ? L('Setoran ', 'Deposit ') + jt(g.set) + L('/bln · mulai ', '/mo · from ') + my(g.mulai) : g.arsip ? L('Dana sudah dipakai', 'Funds used') : isDone(g) ? L('Tercapai · siap dipakai', 'Reached · ready to use') : L('Setoran ', 'Deposit ') + jt(g.set) + L('/bln · ', '/mo · ') + (g.tenggat ? L('tenggat ', 'due ') + my(g.tenggat) : '± ' + my(etaK(g)));
+    var mid = midOf(g, pend);
     return '<button class="g5card' + (g.arsip ? ' arch' : '') + '" data-g5="' + (g.status === 'wait' && g.own !== me() ? 'appr' : g.status !== 'aktif' && g.own === me() ? 'edit' : 'd') + '" data-v="' + esc(g.id) + '" style="--c:' + colOf(g) + '"><div class="t"><span class="gic">' + icOf(g) + '</span><div><b>' + esc(g.nama) + '</b><small>' + (g.shared ? L('Bersama', 'Shared') : L('Pribadi', 'Personal')) + ' · ' + esc(g.akun || '-') + '</small></div><span class="pc">' + (pend ? '–' : p + '%') + '</span></div>' +
       '<div class="m"><div><small>' + L('Terkumpul', 'Saved') + '</small><b>' + rp(pend ? 0 : c) + '</b></div><div style="text-align:right"><small>Target</small><b>' + jt(+g.target) + '</b></div></div>' +
       '<div class="b5lb" style="--c:' + colOf(g) + '"><i class="' + (late(g) && !pend && !isDone(g) ? 'w' : '') + '" style="width:' + (pend ? 0 : p) + '%"></i>' + (pl != null && !pend && !isDone(g) ? '<em style="left:' + Math.min(100, pl / g.target * 100) + '%"></em>' : '') + '</div><div class="f">' + avs(g) + '<span>' + mid + '</span>' + tag(st) + '</div></button>';
   }
+
+  function bk(g) {
+    var c = cur(g), p = pct(g), st = stat(g), pend = g.status !== 'aktif', pl = plan(g, today()), dn = isDone(g), fo = g.foto && /^data:image\//.test(g.foto);
+    var tp = g.status === 'wait' && g.own !== me() ? 'appr' : g.status !== 'aktif' && g.own === me() ? 'edit' : 'd', id = esc(g.id), ab = function (a, t) { return '<button data-g5="' + a + '" data-v="' + id + '">' + t + '</button>'; }, acts;
+    if (g.status === 'aktif' && !g.arsip) acts = dn ? [ab('tarik', L('Tarik', 'Withdraw')), ab('arsip', L('Arsipkan', 'Archive')), ab('d', L('Buka', 'Open'))] : [ab('setor', IC.plus + L('Setor', 'Deposit')), ab('tarik', L('Tarik', 'Withdraw')), ab('d', L('Buka', 'Open'))];
+    else acts = [ab(tp, tp === 'appr' ? L('Tinjau', 'Review') : tp === 'edit' ? L('Lanjutkan', 'Continue') : L('Buka', 'Open'))];
+    return '<div class="g5bk" data-g5="bk" data-v="' + id + '" style="--c:' + colOf(g) + '"><div class="ph' + (fo ? ' im' : '') + '"' + (fo ? ' style="background-image:url(\'' + g.foto + '\')"' : '') + '>' + (fo ? '' : '<span class="art"><i class="gi">' + icOf(g) + '</i></span>') + '<span class="tp">' + tag(st) + '</span><span class="av">' + avs(g) + '</span><span class="pr">' + (pend ? '–' : p + '%') + '</span></div>' +
+      '<div class="tx"><b>' + esc(g.nama) + '</b><small>' + (g.shared ? L('Bersama', 'Shared') : L('Pribadi', 'Personal')) + ' · ' + esc(g.akun || '-') + '</small><div class="am"><b>' + rp(pend ? 0 : c) + '</b><span>/ ' + jt(+g.target) + '</span></div><div class="b5lb" style="--c:' + colOf(g) + '"><i class="' + (late(g) && !pend && !dn ? 'w' : '') + '" style="width:' + (pend ? 0 : p) + '%"></i>' + (pl != null && !pend && !dn ? '<em style="left:' + Math.min(100, pl / g.target * 100) + '%"></em>' : '') + '</div></div>' +
+      '<div class="g5ac"><small>' + midOf(g, pend) + '</small><div class="r">' + acts.join('') + '</div></div></div>';
+  }
+  function carSync(car) {
+    var cs = car.children, mid = car.scrollLeft + car.clientWidth / 2, best = 0, bd = 1e9, i, d;
+    for (i = 0; i < cs.length; i++) { d = Math.abs(cs[i].offsetLeft + cs[i].offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }
+    if (!cs[best]) return; U.sel = cs[best].getAttribute('data-v');
+    var dots = car.parentNode.querySelectorAll('.g5dots i'); for (i = 0; i < dots.length; i++) dots[i].className = i === best ? 'on' : '';
+    var pn = car.parentNode.querySelector('#g5sel'), ac = cs[best].querySelector('.g5ac'); if (pn && ac && pn.getAttribute('data-k') !== U.sel) { pn.setAttribute('data-k', U.sel); pn.innerHTML = ac.innerHTML; }
+  }
+  function carInit() {
+    var car = document.querySelector('.g5car'); if (!car) return; var cs = car.children, i, t = null;
+    for (i = 0; i < cs.length; i++) if (cs[i].getAttribute('data-v') === U.sel) t = cs[i];
+    if (t) car.scrollLeft = t.offsetLeft - (car.clientWidth - t.offsetWidth) / 2; carSync(car);
+  }
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('g5car')) carSync(t); }, true);
   function list() {
-    var G = all().filter(function (g) { return involved(g) || g.status === 'aktif'; }), A0 = G.filter(act), run = A0.filter(function (g) { return !isDone(g); }), T = sum(A0, cur), TT = sum(A0, function (g) { return +g.target; }), k = ym(today());
+    var G = all().filter(function (g) { return involved(g) || g.status === 'aktif'; }), A0 = G.filter(act), run = A0.filter(function (g) { return !isDone(g); }), dn = A0.filter(isDone).concat(G.filter(function (g) { return g.status === 'aktif' && g.arsip; })), T = sum(A0, cur), TT = sum(A0, function (g) { return +g.target; }), k = ym(today());
+    var proc = G.filter(function (g) { return g.status !== 'aktif' && (g.own === me() || g.status === 'wait'); });
     var exp = sum(run, function (g) { return mine(g); }), got = sum(run, function (g) { return g.shared ? deps(g, k, me()) : g.own === me() ? deps(g, k) : 0; });
-    var h = '<div class="a5 e5 g5"><div class="a5hero"><small>' + L('Terkumpul di semua tujuan', 'Saved across goals') + '</small><div class="a5big">' + rp(T) + '</div><div class="b5hb"><i style="width:' + (TT ? Math.min(100, T / TT * 100) : 0) + '%"></i></div><div class="b5hbl"><span>' + (TT ? Math.round(T / TT * 100) : 0) + L('% dari target ', '% of ') + jt(TT) + '</span><span>' + A0.length + L(' tujuan aktif', ' active') + '</span></div><div class="b5hbl" style="opacity:1;margin-top:8px"><span>' + L('Setoranmu ', 'Your deposits ') + MS[+k.substr(5, 2) - 1] + '</span><b>' + jt(got) + ' / ' + jt(exp) + '</b></div></div>';
-    h += '<div class="a5acts b5acts" id="a5acts"><button data-g5="new"><i>' + IC.plus + '</i>' + L('Tujuan baru', 'New goal') + '</button><button data-g5="alo"><i>' + I.wallet + '</i>' + L('Alokasi', 'Allocate') + '</button><button data-g5="bud"><i>' + I.piggy + '</i>Budget</button><button data-g5="fev"><i>' + I.cal + '</i>' + L('Dari Event', 'From event') + '</button></div></div>';
-    var R = reminders().slice(0, 3); if (R.length) h += '<div class="b5tasks">' + R.map(function (r) { return '<button class="b5task" style="--k:' + r.c + '" data-g5="rem" data-v="' + esc(r.key) + '"><i>' + IC.bell + '</i><span><b>' + esc(r.n) + '</b><small>' + esc(r.s) + '</small></span><em>' + esc(r.btn) + '</em></button>'; }).join('') + '</div>';
-    [[L('Aktif', 'Active'), run], [L('Menunggu persetujuan', 'Awaiting approval'), G.filter(function (g) { return g.status !== 'aktif' && (g.own === me() || g.status === 'wait'); })], [L('Tercapai', 'Reached'), A0.filter(isDone)], [L('Selesai', 'Done'), G.filter(function (g) { return g.status === 'aktif' && g.arsip; })]].forEach(function (x) { if (x[1].length) h += '<div class="e5gh">' + x[0] + '<b>' + x[1].length + '</b></div>' + x[1].map(card).join(''); });
+    var ok = run.filter(function (g) { return !late(g); }).length, nx = null; run.forEach(function (g) { var e = etaK(g); if (!nx || e < nx.e) nx = {e: e, g: g}; });
+    var h = '<div class="a5 e5 g5"><div class="a5hero"><small>' + L('Terkumpul di semua tujuan', 'Saved across goals') + '</small><div class="a5big">' + rp(T) + '</div><div class="b5hb"><i style="width:' + (TT ? Math.min(100, T / TT * 100) : 0) + '%"></i></div><div class="b5hbl"><span>' + (TT ? Math.round(T / TT * 100) : 0) + L('% dari target ', '% of ') + jt(TT) + '</span><span>' + A0.length + L(' tujuan aktif', ' active') + '</span></div>' +
+      '<div class="g5k3"><div><small>' + L('Di jalur', 'On track') + '</small><b>' + ok + '<i>/' + run.length + '</i></b><em>' + (run.length - ok ? (run.length - ok) + L(' tertinggal', ' behind') : L('semua aman', 'all good')) + '</em></div><div><small>' + L('Setoran ', 'Deposit ') + MS[+k.substr(5, 2) - 1] + '</small><b>' + jt(got) + '<i>/' + jt(exp) + '</i></b><em>' + (exp > got ? L('kurang ', 'short ') + jt(exp - got) : L('lunas', 'done')) + '</em></div><div><small>' + L('Terdekat', 'Nearest') + '</small><b>' + (nx ? my(nx.e + '-01') : '–') + '</b><em>' + (nx ? esc(nx.g.nama) : L('belum ada', 'none')) + '</em></div></div></div>';
+    var nr = reminders().length;
+    h += '<div class="a5acts b5acts" id="a5acts"><button data-g5="new"><i>' + IC.plus + '</i>' + L('Tujuan baru', 'New goal') + '</button><button data-g5="qs"><i>' + I.piggy + '</i>' + L('Setor cepat', 'Quick deposit') + '</button><button data-g5="alo"><i>' + I.wallet + '</i>' + L('Alokasi', 'Allocate') + '</button><button data-g5="rems"><i>' + IC.bell + (nr ? '<em class="g5bd">' + nr + '</em>' : '') + '</i>' + L('Notifikasi', 'Alerts') + '</button></div></div>';
+    var GR = [['run', L('Berjalan', 'Ongoing'), run], ['done', L('Tercapai', 'Reached'), dn], ['proc', L('Dalam proses', 'In progress'), proc]].filter(function (x) { return x[2].length; });
+    if (GR.length) {
+      var cg = GR.filter(function (x) { return x[0] === U.grp; })[0] || GR[0]; U.grp = cg[0]; var CR = cg[2];
+      h += '<div class="g5cw"><div class="g5gr">' + GR.map(function (x) { return '<button data-g5="grp" data-v="' + x[0] + '" class="' + (x[0] === U.grp ? 'on' : '') + '">' + x[1] + '<b>' + x[2].length + '</b></button>'; }).join('') + '</div><div class="g5car">' + CR.map(bk).join('') + '</div><div class="g5dots">' + CR.map(function () { return '<i></i>'; }).join('') + '</div><div class="g5sel" id="g5sel"></div></div>';
+      if (!U.sel || !CR.some(function (g) { return g.id === U.sel; })) U.sel = CR[0].id; setTimeout(carInit, 30);
+    }
     if (!G.length) h += '<div class="b5info">' + L('Belum ada Dana Tujuan. Buat untuk dana darurat, liburan, barang besar, atau kebutuhan tahunan.', 'No goals yet.') + '</div>';
     return h + '</div>';
+  }
+  function remPage() {
+    var R = reminders();
+    return '<div class="a5 e5 g5"><div class="b5tasks" style="margin-top:14px">' + (R.length ? R.map(function (r) { return '<button class="b5task" style="--k:' + r.c + '" data-g5="rem" data-v="' + esc(r.key) + '"><i>' + IC.bell + '</i><span><b>' + esc(r.n) + '</b><small>' + esc(r.s) + '</small></span><em>' + esc(r.btn) + '</em></button>'; }).join('') : '<div class="m-empty">' + L('Tidak ada notifikasi. Semua tujuan aman.', 'No alerts. All goals are fine.') + '</div>') + '</div></div>';
+  }
+  function qsHTML() {
+    var G = all().filter(function (g) { return !g.old && act(g) && !isDone(g); }), k = ym(today());
+    return '<h3>' + L('Setor ke tujuan mana?', 'Deposit to which goal?') + '</h3><div class="m-sub">' + L('Form Catat terbuka dengan nominal setoran bulan ini', 'Opens the form with this month\'s deposit') + '</div>' + (G.length ? G.map(function (g) { var d = Math.max(0, mine(g) - (g.shared ? deps(g, k, me()) : deps(g, k))); return '<button class="g5opt" data-g5="qsg" data-v="' + esc(g.id) + '"><b>' + esc(g.nama) + '</b><small>' + (d ? L('Kurang bulan ini ', 'Due this month ') + rp(d) : L('Setoran bulan ini sudah lunas', 'This month is done')) + '</small></button>'; }).join('') : '<div class="m-empty">' + L('Belum ada tujuan aktif.', 'No active goals.') + '</div>') + Z.foot('<span></span>', '<button class="x-b2" data-g5="close">' + L('Tutup', 'Close') + '</button>');
   }
 
   /* ===================== grafik jalur ===================== */
@@ -168,6 +208,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     h += '<button class="b5rt" data-g5="hr">' + (U.hr ? L('Tutup ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '<span class="' + (U.hr ? 'up' : '') + '">' + IC.dn + '</span></button><div class="b5hx' + (U.hr ? ' on' : '') + '"><div class="b5stt">' + (g.ap ? L('Disetujui ', 'Approved by ') + esc(g.ap.oleh) + ' · ' + fd(g.ap.tgl) : g.old ? L('Tujuan lama', 'Legacy goal') : L('Belum disetujui', 'Not approved')) + '</div><div class="b5two"><button><small><i style="background:#9fe3bf"></i>' + L('Akun penampung', 'Savings account') + '</small><b>' + esc(g.akun || '-') + '</b><em>' + L('alokasi ', 'allocated ') + jt(pend ? 0 : c) + L(' dari saldo ', ' of ') + jt(B[g.akun] || 0) + '</em></button><button><small><i style="background:#f0d28a"></i>' + L('Setoran', 'Deposit') + '</small><b>' + jt(g.set) + L('/bln', '/mo') + '</b><em>' + L('tiap tgl ', 'day ') + (g.day || 25) + (g.shared ? ' · ' + share(g, g.own) + ':' + (100 - share(g, g.own)) : ' · ' + esc(g.own)) + '</em></button></div></div></div>';
     var mineG = g.own === me(), acts = [];
     if (g.status === 'aktif' && !g.arsip) acts = [[IC.plus, L('Setor', 'Deposit'), 'setor'], [IC.out, L('Tarik', 'Withdraw'), 'tarik'], [I.trend, L('Simulasi', 'Simulate'), 'tab" data-t="sim'], [IC.share, L('Bagikan', 'Share'), 'png']];
+    else if (g.arsip) acts = g.batal && mineG ? [[IC.edit, L('Pulihkan', 'Restore'), 'pul']] : [];
     else if (mineG && g.status !== 'wait') acts = [[IC.edit, L('Lanjutkan', 'Continue'), 'edit']];
     if (acts.length) h += '<div class="a5acts b5acts" id="a5acts">' + acts.map(function (a) { return '<button data-g5="' + a[2] + '" data-v="' + esc(g.id) + '"><i>' + a[0] + '</i>' + a[1] + '</button>'; }).join('') + '</div>';
     var T0 = [];
@@ -189,7 +230,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     if (!pend) h += '<div class="a5c"><h3>' + L('Jalur tabungan', 'Savings path') + '<small>' + (g.tenggat ? L('rencana vs realisasi', 'plan vs actual') : L('laju & proyeksi', 'pace & projection')) + '</small></h3>' + chart(g) + '</div>';
     var TB = [['jadwal', L('Jadwal', 'Schedule')], ['riwayat', L('Riwayat', 'History')]].concat(pend ? [] : [['sim', L('Simulasi', 'Simulate')]]); if (!TB.some(function (t) { return t[0] === U.tab; })) U.tab = 'jadwal';
     h += '<div class="b5fch" id="g5tabs">' + TB.map(function (t) { return '<button data-g5="tab" data-t="' + t[0] + '" data-v="' + esc(g.id) + '" class="' + (U.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    return h + (U.tab === 'riwayat' ? tabR(g) : U.tab === 'sim' ? tabS(g) : tabJ(g)) + '</div>';
+    return h + (U.tab === 'riwayat' ? tabR(g) : U.tab === 'sim' ? tabS(g) : tabJ(g)) + (mineG && g.status === 'aktif' ? '<div class="b5nx" style="margin-top:14px"><button class="b5btn" style="background:none;color:var(--rc-out);box-shadow:none" data-g5="kel" data-v="' + esc(g.id) + '">' + L('Hapus atau batalkan tujuan', 'Delete or cancel goal') + '</button></div>' : '') + '</div>';
   }
   function chgTxt(g) { var c = g.chg || {}, o = []; if (c.target != null && +c.target !== +g.target) o.push('target ' + jt(c.target)); if (c.tenggat !== undefined && c.tenggat !== g.tenggat) o.push(L('tenggat ', 'due ') + (c.tenggat ? my(c.tenggat) : L('tanpa', 'none'))); if (c.set != null && +c.set !== +g.set) o.push(L('setoran ', 'deposit ') + jt(c.set) + L('/bln', '/mo')); if (c.sh != null && +c.sh !== +g.sh) o.push(L('porsi ', 'split ') + c.sh + ':' + (100 - c.sh)); if (c.day != null && +c.day !== +g.day) o.push(L('tgl ', 'day ') + c.day); return o.join(' · ') || L('perubahan', 'change'); }
   function tabJ(g) {
@@ -229,8 +270,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     var g = W.g, chg = W.mode === 'chg', set = nSet(g), t = +g.target, rem = Math.max(0, t - (chg ? cur(g) : +g.a0 || 0)), em = set ? Math.ceil(rem / set) : 0, fr = g.akun ? free(g.akun) + (chg ? cur(g) : 0) : 0, ok = g.nama && t && set && g.akun;
     var h = '<div class="a5 e5 g5 b5s"><div class="a5hero b5h dc"><button class="b5dsum"><span><small>' + esc(g.nama || L('Nama tujuan', 'Goal name')) + (W.ev ? L(' · dari Event', ' · from event') : '') + '</small><b>' + rp(t) + '</b></span><em>' + (set ? jt(set) + L('/bln', '/mo') + '<br>' + (g.tenggat ? L('s.d. ', 'until ') + my(g.tenggat) : '± ' + my(mAdd(ym(today()), Math.max(0, em - 1)) + '-01')) : L('isi target', 'set a target')) + '</em></button></div>';
     h += '<div class="a5c b5fm" id="a5acts" style="padding-bottom:14px">';
+    if (!chg && !W.id && !W.ev) h += '<button class="b5mini" style="margin-bottom:6px" data-g5="fev">' + I.cal + L(' Buat dari Event', ' From an event') + '</button>';
     if (!chg) h += '<label>' + L('Jenis tujuan', 'Goal type') + '</label><div class="g5tpl">' + TPL.map(function (x) { return '<button data-g5="tpl" data-v="' + x[0] + '" class="' + (g.tpl === x[0] ? 'on' : '') + '"><i>' + I[x[2]] + '</i>' + x[1] + '</button>'; }).join('') + '</div>';
-    h += '<label>' + L('Nama', 'Name') + '</label><input data-g5w="nama" value="' + esc(g.nama) + '" placeholder="' + L('mis. Laptop baru', 'e.g. New laptop') + '"><label>Target</label><input data-g5w="target" inputmode="numeric" value="' + (t ? C.fmtNum(t) : '') + '" placeholder="0">';
+    h += '<label>' + L('Foto sampul (opsional)', 'Cover photo (optional)') + '</label><div class="g5fo"><button data-g5="foto" class="' + (g.foto ? 'on' : '') + '" style="' + (g.foto ? 'background-image:url(\'' + g.foto + '\')' : '') + '">' + (g.foto ? '' : I.image + '<span>' + L('Pilih foto', 'Choose photo') + '</span>') + '</button>' + (g.foto ? '<button class="x" data-g5="fotox">' + L('Hapus foto', 'Remove') + '</button>' : '') + '<input type="file" id="g5file" accept="image/*" hidden></div><label>' + L('Nama', 'Name') + '</label><input data-g5w="nama" value="' + esc(g.nama) + '" placeholder="' + L('mis. Laptop baru', 'e.g. New laptop') + '"><label>Target</label><input data-g5w="target" inputmode="numeric" value="' + (t ? C.fmtNum(t) : '') + '" placeholder="0">';
     if (g.tpl === 'dd' && !chg) { var av0 = avgExp(); h += '<div class="b5qch e5ch">' + [3, 6, 12].map(function (m) { return '<button data-g5="mult" data-v="' + m + '" class="' + (W.mult === m && t === m * av0 ? 'on' : '') + '">' + m + L('× pengeluaran · ', '× spending · ') + jt(m * av0) + '</button>'; }).join('') + '</div><div class="b5hint" style="font-size:11.5px;color:var(--muted);margin-top:6px">' + L('Rata-rata pengeluaran 6 bulan terakhir ', 'Average spending of the last 6 months ') + rp(av0) + L('/bulan. Dana darurat umumnya tanpa tenggat.', '/month.') + '</div>'; }
     var tgM = g.tenggat ? mDiff(ym(today()), ym(g.tenggat)) : 0;
     h += '<label>' + L('Tenggat', 'Deadline') + '</label><div class="b5qch e5ch">' + [[6, L('6 bulan', '6 months')], [12, L('12 bulan', '12 months')], [24, L('24 bulan', '24 months')], [0, L('Tanpa tenggat', 'No deadline')]].map(function (x) { var on = x[0] ? g.tenggat && tgM === x[0] : !g.tenggat; return '<button data-g5="tg" data-v="' + x[0] + '" class="' + (on ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' + (g.tenggat ? '<input type="date" data-g5w="tenggat" value="' + esc(g.tenggat) + '" style="margin-top:6px">' : '');
@@ -286,6 +328,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     return '<h3>' + esc(g.nama) + ' · ' + esc(g.own) + '</h3><div class="m-sub">' + (g.shared ? L('Bersama', 'Shared') : L('Pribadi', 'Personal')) + ' · ' + L('akun ', 'account ') + esc(g.akun) + '</div><div class="b5k3"><div><small>Target</small><b>' + jt(+g.target) + '</b></div><div><small>' + L('Setoran', 'Deposit') + '</small><b>' + jt(g.set) + L('/bln', '/mo') + '</b></div><div><small>' + L('Tenggat', 'Due') + '</small><b>' + (g.tenggat ? my(g.tenggat) : '–') + '</b></div></div>' +
       '<div class="b5kv"><span>' + L('Mulai', 'Start') + '</span><b>' + my(g.mulai) + L(' · tgl ', ' · day ') + g.day + '</b></div><div class="b5kv"><span>' + L('Saldo awal', 'Starting balance') + '</span><b>' + rp(+g.a0 || 0) + '</b></div>' + (g.shared ? '<div class="b5kv"><span>' + L('Porsi setoran', 'Split') + '</span><b>' + esc(g.own) + ' ' + share(g, g.own) + '% · ' + esc(me()) + ' ' + share(g, me()) + '%</b></div><div class="b5kv"><span>' + L('Baris Tabungan di Budget-mu', 'Savings line in your Budget') + '</span><b>+' + jt(mine(g)) + L('/bln', '/mo') + '</b></div>' : '<div class="b5kv"><span>' + L('Baris Tabungan di Budget ', 'Savings line in Budget of ') + esc(g.own) + '</span><b>+' + jt(g.set) + L('/bln', '/mo') + '</b></div>') +
       '<div class="b5hint" style="font-size:11.5px;color:var(--muted);margin-top:8px">' + L('Persetujuan tidak mengubah rekening.', 'Approval does not move money.') + '</div>' + Z.foot('<button class="x-b2" data-g5="aprn" data-v="' + esc(id) + '">' + L('Minta ubah', 'Request changes') + '</button>', '<button class="x-b1 b5g" data-g5="aprok" data-v="' + esc(id) + '">' + L('Setujui', 'Approve') + '</button>');
+  }
+
+  function kelHTML(id, step) {
+    var g = get(id); if (!g) return ''; var c = cur(g), pn = g.shared ? partner(me()) : '', fm = function (a, b) { return (a ? '' : '') + b; };
+    var info = '<div class="b5info" style="margin:8px 0">' + L('Uang ', 'The ') + '<b>' + rp(c) + '</b>' + L(' tetap di ', ' stays in ') + esc(g.akun || '-') + L(' sebagai saldo bebas. Transaksi setoran tidak dihapus, hanya tidak lagi terhubung ke tujuan. Baris Tabungan di Budget hilang.', ' as free balance. Deposit transactions are kept. The Budget savings line is removed.') + (pn ? ' ' + esc(pn) + L(' hanya diberi notifikasi, tidak perlu menyetujui.', ' is only notified, no approval needed.') : '') + '</div>';
+    if (step === 'hps') return '<h3>' + L('Hapus "', 'Delete "') + esc(g.nama) + '"?</h3><div class="m-sub">' + L('Hilang dari daftar dan tidak bisa dipulihkan', 'Removed from the list, cannot be restored') + '</div>' + info + '<div class="b5fm"><label>' + L('Ketik nama tujuan untuk konfirmasi', 'Type the goal name to confirm') + '</label><input id="g5hn" autocomplete="off" placeholder="' + esc(g.nama) + '"></div>' + Z.foot('<button class="x-b2" data-g5="kel" data-v="' + esc(id) + '">' + L('Kembali', 'Back') + '</button>', '<button class="x-b1 g5dng" data-g5="hpsok" data-v="' + esc(id) + '">' + L('Hapus', 'Delete') + '</button>');
+    return '<h3>' + esc(g.nama) + '</h3><div class="m-sub">' + L('Pilih salah satu', 'Choose one') + '</div>' + info + (g.arsip ? '' : '<button class="g5opt" data-g5="bat" data-v="' + esc(id) + '"><b>' + L('Batalkan tujuan', 'Cancel goal') + '</b><small>' + L('Pindah ke Selesai dengan label Dibatalkan. Riwayat tetap ada dan bisa dipulihkan.', 'Moves to Done as Cancelled. History is kept and can be restored.') + '</small></button>') + '<button class="g5opt red" data-g5="hps" data-v="' + esc(id) + '"><b>' + L('Hapus', 'Delete') + '</b><small>' + L('Hilang dari daftar dan tidak bisa dipulihkan.', 'Removed and cannot be restored.') + '</small></button>' + Z.foot('<span></span>', '<button class="x-b2" data-g5="close">' + L('Tutup', 'Close') + '</button>');
   }
   function chgHTML(id) { var g = get(id); if (!g || !g.chg) return ''; return '<h3>' + L('Perubahan ', 'Change to ') + esc(g.nama) + '</h3><div class="m-sub">' + L('Diajukan ', 'Proposed by ') + esc(g.chg.oleh) + ' · ' + fd(g.chg.tgl) + '</div><div class="b5kv"><span>' + L('Sekarang', 'Now') + '</span><b>' + jt(+g.target) + ' · ' + jt(g.set) + L('/bln', '/mo') + (g.tenggat ? ' · ' + my(g.tenggat) : '') + '</b></div><div class="b5kv"><span>' + L('Menjadi', 'Becomes') + '</span><b>' + chgTxt(g) + '</b></div>' + Z.foot('<button class="x-b2" data-g5="chgr" data-v="' + esc(id) + '">' + L('Tolak', 'Decline') + '</button>', '<button class="x-b1 b5g" data-g5="chgok" data-v="' + esc(id) + '">' + L('Setujui', 'Approve') + '</button>'); }
   function link(id) { return location.origin + location.pathname + '#g5=' + id; }
@@ -356,11 +405,28 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     W.g[k] = k === 'target' || k === 'a0' ? num(t.value) : t.value; clearTimeout(W.tm); W.tm = setTimeout(wSave, 900);
   });
   document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.getAttribute && t.getAttribute('data-g5w') && W.g) { if (t.getAttribute('data-g5w') === 'tenggat') W.setM = 0; wSave(); rer(); } });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target; if (!t || t.id !== 'g5file' || !t.files || !t.files[0] || !W.g) return; var f = t.files[0], r = new FileReader();
+    r.onload = function () { var im = new Image(); im.onload = function () { var cw = 480, ch = 300, c = document.createElement('canvas'); c.width = cw; c.height = ch; var x = c.getContext('2d'), sc = Math.max(cw / im.width, ch / im.height), w = im.width * sc, h = im.height * sc; x.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); var q = 0.72, u = c.toDataURL('image/jpeg', q); while (u.length > 40000 && q > 0.3) { q -= 0.08; u = c.toDataURL('image/jpeg', q); } W.g.foto = u; wSave(); rer(); }; im.src = r.result; };
+    r.readAsDataURL(f);
+  });
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-g5]'); if (!b) return; ev.stopPropagation();
     var a = b.getAttribute('data-g5'), v = b.getAttribute('data-v') || '', g;
     if (a === 'close') { Z.close(); return; }
     if (a === 'd') { U.tab = 'jadwal'; U.hr = false; U.sim = null; Z.go('g5d', v); return; }
+    if (a === 'bk') { var car = b.parentNode, cc = null, bst = 1e9, ci, dd2, mid2 = car.scrollLeft + car.clientWidth / 2; for (ci = 0; ci < car.children.length; ci++) { dd2 = Math.abs(car.children[ci].offsetLeft + car.children[ci].offsetWidth / 2 - mid2); if (dd2 < bst) { bst = dd2; cc = car.children[ci]; } } if (cc === b) { var pb = b.querySelector('.g5ac .r button:last-child'); if (pb) pb.click(); } else b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); return; }
+    if (a === 'grp') { U.grp = v; U.sel = ''; rer(); return; }
+    if (a === 'rems') { Z.go('g5r', ''); return; }
+    if (a === 'qs') { reshow(qsHTML()); return; }
+    if (a === 'qsg') { g = get(v); Z.close(function () { if (g) setor(g); }); return; }
+    if (a === 'kel') { reshow(kelHTML(v)); return; }
+    if (a === 'hps') { Z.resheet(kelHTML(v, 'hps')); return; }
+    if (a === 'bat') { g = get(v); var pn0 = g.shared ? partner(me()) : ''; upd(g, {arsip: today(), batal: {oleh: me(), tgl: today()}}); Z.close(); rer(); toast(L('Tujuan dibatalkan', 'Goal cancelled') + (pn0 ? ' · ' + pn0 + L(' diberi notifikasi', ' notified') : '')); return; }
+    if (a === 'pul') { g = get(v); upd(g, {arsip: '', batal: null}); rer(); toast(L('Tujuan dipulihkan', 'Goal restored')); return; }
+    if (a === 'hpsok') { g = get(v); if (!g) return; if (String(($('#g5hn') || {}).value || '').trim().toLowerCase() !== String(g.nama).trim().toLowerCase()) { toast(L('Nama belum cocok', 'Name does not match')); return; } var pn1 = g.shared ? partner(me()) : ''; put(Object.assign({}, g, {aktif: false, hapus: {oleh: me(), tgl: today()}}), true); Z.close(); U.sel = ''; Z.go('g5', ''); toast(L('Tujuan dihapus', 'Goal deleted') + (pn1 ? ' · ' + pn1 + L(' diberi notifikasi', ' notified') : '')); return; }
+    if (a === 'foto') { var fi = $('#g5file'); if (fi) fi.click(); return; }
+    if (a === 'fotox') { if (W.g) { W.g.foto = ''; wSave(); rer(); } return; }
     if (a === 'hr') { U.hr = !U.hr; rer(); return; }
     if (a === 'tab') { U.tab = b.getAttribute('data-t'); if (cur0() !== 'g5d') Z.go('g5d', v); else rer(); setTimeout(function () { var f = $('#g5tabs'); if (f) f.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 60); return; }
     if (a === 'rem') { var r = reminders().filter(function (z) { return z.key === v; })[0]; if (r) openRem(r); return; }
@@ -407,13 +473,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     if (a === 'del') { if (W.id) put(Object.assign({}, W.g, {id: W.id, aktif: false}), true); W = {g: null}; S.stack = S.stack.filter(function (p) { return !(p.name === 'x42' && p.arg === 'g5n'); }); Z.go('g5', ''); toast(L('Draf dihapus', 'Draft deleted')); return; }
     if (a === 'send' || a === 'sendwa' || a === 'sendapp' || a === 'wago') { sendGoal(a); return; }
     if (a === 'chgsend') { var o0 = get(W.id), ng = W.g, s1 = nSet(ng); if (!o0) return; var cc = {target: +ng.target, tenggat: ng.tenggat || '', set: s1, sh: +ng.sh, day: +ng.day, oleh: me(), tgl: today()};
-      var y3 = {nama: ng.nama}; if (!partner(me())) { Object.assign(y3, cc, {chg: null}); delete y3.oleh; delete y3.tgl; } else y3.chg = cc; upd(o0, y3); Z.go('g5d', W.id); toast(partner(me()) ? L('Diajukan ke ', 'Proposed to ') + partner(me()) : L('Tersimpan', 'Saved')); return; }
+      var y3 = {nama: ng.nama, foto: ng.foto || ''}; if (!partner(me())) { Object.assign(y3, cc, {chg: null}); delete y3.oleh; delete y3.tgl; } else y3.chg = cc; upd(o0, y3); Z.go('g5d', W.id); toast(partner(me()) ? L('Diajukan ke ', 'Proposed to ') + partner(me()) : L('Tersimpan', 'Saved')); return; }
   }, true);
   function hashCheck() { var m = /#g5=([A-Za-z0-9_-]+)/.exec(location.hash || ''); if (!m) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} var go = function (k) { var g = get(m[1]); if (g) { Z.go('g5d', g.id); if (g.status === 'wait' && g.own !== me()) setTimeout(function () { reshow(apprHTML(g.id)); }, 300); else if (g.chg && g.chg.oleh !== me()) setTimeout(function () { reshow(chgHTML(g.id)); }, 300); } else if (k < 20) setTimeout(function () { go(k + 1); }, 700); }; go(0); }
   window.addEventListener('hashchange', hashCheck); setTimeout(hashCheck, 1700);
 
   /* ===================== halaman ===================== */
   var eyeR = function () { return '<button class="m-ib" data-m="eye" aria-label="' + L('Sembunyikan nominal', 'Hide amounts') + '">' + (hid() ? IC.eyeoff : IC.eye) + '</button>'; };
+  Z.page('g5r', {title: function () { return L('Notifikasi', 'Alerts'); }, right: function () { return ''; }, render: function () { return remPage(); }});
   Z.page('g5', {title: function () { return L('Dana Tujuan', 'Savings goals'); }, right: eyeR, render: function () { return list(); }});
   Z.page('g5d', {title: function (p) { var g = get(p.extra); return g ? g.nama : L('Dana Tujuan', 'Savings goal'); }, right: function (p) { var g = get(p.extra); return g && !g.arsip && (g.own === me() || (g.shared && g.status === 'aktif')) && g.status !== 'wait' ? '<button class="m-ib" data-g5="edit" data-v="' + esc(g.id) + '" aria-label="' + L('Ubah', 'Edit') + '">' + IC.edit + '</button>' : ''; }, render: function (p) { return detail(p.extra); }});
   Z.page('g5n', {title: function () { return W.mode === 'chg' ? L('Ubah tujuan', 'Edit goal') : W.id ? L('Draf tujuan', 'Goal draft') : L('Tujuan baru', 'New goal'); }, right: function () { return ''; }, render: function (p) { if (!W.g || (p.extra && W.id !== p.extra)) { var g = get(p.extra); if (g) { W = {id: g.id, g: clone(g), mode: g.status === 'aktif' ? 'chg' : 'new', setM: 1, mult: 6}; } else if (!W.g) W = {id: '', g: blank(), mode: 'new', setM: 0, mult: 6}; } return form(); }});
