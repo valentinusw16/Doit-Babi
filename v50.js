@@ -240,9 +240,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
     /* v5.2.9: semua halaman lain (HP) memakai lengkung lebar yang sama di belakang header */
     var gen = !top && !tx2 && !tx && mob && !!mt && !document.querySelector('#m5c.on');
     document.body.classList.toggle('v50h', !!top || !!tx || !!tx2 || gen); document.body.classList.toggle('v51t', !!tx); document.body.classList.toggle('v52t', !!tx2); document.body.classList.toggle('v52g', gen);
-    var a5h = gen && $('.a5hero'), a5s = gen && $('.a5sheet'); document.body.classList.toggle('v55', !!a5h); document.documentElement.classList.toggle('v52lock', !!tx2 || !!a5s);
+    var a5h = gen && ($('.a5hero') || $('.h5cal')), a5s = gen && $('.a5sheet'); document.body.classList.toggle('v55', !!a5h); document.documentElement.classList.toggle('v52lock', !!tx2 || !!a5s);
     if (tx2) { var ty2 = $('#t5ty'); if (ty2) document.documentElement.style.setProperty('--v50-h', (ty2.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 26).toFixed(1) + 'px'); }
-    if (gen && a5h) { var a5b = $('#a5acts') || a5h; document.documentElement.style.setProperty('--v50-h', (a5b.getBoundingClientRect().bottom + (window.pageYOffset || 0) + (a5s ? 30 : 46)).toFixed(1) + 'px'); }
+    if (gen && a5h) { var a5b = a5h.classList.contains('h5cal') ? a5h : ($('#a5acts') || a5h); document.documentElement.style.setProperty('--v50-h', (a5b.getBoundingClientRect().bottom + (window.pageYOffset || 0) + (a5s ? 30 : 46)).toFixed(1) + 'px'); }
     else if (gen && ((window.pageYOffset || 0) < 4 || mt.classList.contains('m-top'))) document.documentElement.style.setProperty('--v50-h', (mt.getBoundingClientRect().bottom + (window.pageYOffset || 0) + 50).toFixed(1) + 'px');
     if (!tx) { document.body.classList.remove('v51c'); var ob0 = document.querySelector('body > #t5cb'); if (ob0) ob0.remove(); }
     if (tx) {

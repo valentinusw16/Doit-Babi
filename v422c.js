@@ -46,10 +46,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.3.0';
   }
   function catName(kode) { var k = S.M.katByKode[kode]; return k ? dn(k.SubKategori) : ''; }
   function accName(id) { return id || ''; }
-  function allTags() {
-    var fr = {}; C.recent(S.tx, function (x) { return x.Tag; }, 600).forEach(function (x) { String(x.Tag).split(/[\s,]+/).forEach(function (t) { t = t.replace(/^#/, '').trim(); if (t) fr[t] = (fr[t] || 0) + 1; }); });
-    var l = Object.keys(fr).sort(function (a, b) { return fr[b] - fr[a]; }).slice(0, 24); Q.tags.forEach(function (t) { if (l.indexOf(t) < 0) l.unshift(t); }); return l;
-  }
+  function evTags() { try { return X.e5 && X.e5.tagList ? X.e5.tagList() : []; } catch (e) { return []; } }
+  function allTags() { var l = evTags().slice(); Q.tags.forEach(function (t) { if (l.indexOf(t) < 0) l.push(t); }); return l; }
   function openL(kind) { var f = X.fObj(S.owner); return C.openLoans(S.tx).filter(function (l) { return l.kind === kind && (!f || !f.pemilik || l.pemilik === f.pemilik); }); }
   function kindOf(a) { return a === 'recv' ? 'Piutang' : a === 'pay' ? 'Utang' : null; }
   function refO() { return Q.ref ? openL(kindOf(Q.arah) || 'Piutang').concat(openL('Utang')).filter(function (l) { return l.id === Q.ref; })[0] : null; }
@@ -80,7 +78,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.3.0';
   function applyRow(r) {
     Q.prev = {barang: Q.barang, toko: Q.toko, lokasi: Q.lokasi, cat: Q.cat, acc: Q.acc, expr: Q.expr, tags: Q.tags.slice(), fill: Q.fill};
     Q.barang = r.barang; Q.toko = r.toko; Q.lokasi = r.lokasi; if (S.M.katByKode[r.kode] && S.M.katByKode[r.kode].Aktif) Q.cat = r.kode;
-    if (S.M.dompet[r.dompet] && S.M.dompet[r.dompet].Aktif) Q.acc = r.dompet; Q.tags = r.tags.slice();
+    if (S.M.dompet[r.dompet] && S.M.dompet[r.dompet].Aktif) Q.acc = r.dompet; Q.tags = r.tags.filter(function (t) { return evTags().indexOf(String(t).toLowerCase()) >= 0; });
     if (!Q.expr) { Q.expr = String(r.jumlah); Q.fill = 1; } Q.auto = r;
   }
 
@@ -406,7 +404,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.3.0';
       var t = kd ? Lx('Yang masih terbuka', 'Still open') : Lx('Sering', 'Frequent');
       return ps.length ? sgrp(t, ps.map(function (x) { return chip('pihak', x.v, x.v, x.n, Q.pihak === x.v); }).join(''), !!kd ? false : true) : (kd ? '<div class="nr">' + Lx('Tidak ada yang terbuka.', 'Nothing open.') + '</div>' : '');
     }
-    if (k === 'tag') return sgrp(Lx('Biasanya', 'Usually'), txtSug('tag').map(function (x) { return chip('tag', x.v, '#' + x.v, '', Q.tags.indexOf(x.v) >= 0); }).join('')) + '<div class="sg"><span class="lb">' + Lx('Ketik tag baru di atas, lalu Lanjut', 'Type a new tag above, then Next') + '</span></div>';
+    if (k === 'tag') return sgrp(Lx('Event', 'Events'), txtSug('tag').map(function (x) { return chip('tag', x.v, '#' + x.v, '', Q.tags.indexOf(x.v) >= 0); }).join('')) + '<div class="sg"><span class="lb">' + Lx('Ketik tag baru di atas, lalu Lanjut', 'Type a new tag above, then Next') + '</span></div>';
     if (k === 'fee') return '';
     return sgrp(Lx('Biasanya', 'Usually'), txtSug(k).map(function (x) { return chip(k, x.v, x.v, x.n, Q[k] === x.v); }).join(''));
   }
@@ -709,7 +707,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.3.0';
     if (SH) return;
     var host = document.createElement('div'); host.id = 'm5h'; host.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none;font-family:inherit;color:var(--ink)';
     SH = host.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=5.4.6"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=5.4.10"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
     document.body.appendChild(host);
     SH.addEventListener('click', onClick);
     /* v5.2.9: getar tombol keypad + backspace bisa ditahan */

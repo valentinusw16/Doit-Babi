@@ -98,7 +98,7 @@ html,body{overflow-x:hidden;overflow-x:clip}
 #v50car,.v5rem .rm-grid{overscroll-behavior-x:contain}
 
 /* v5.2.9: lengkung lebar di semua halaman (HP); header putih di atas lengkung */
-body.v52g::before{-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 55px) no-repeat,radial-gradient(ellipse 72% 56px at 50% 0,#000 99%,transparent 100%) bottom/100% 56px no-repeat!important;mask:linear-gradient(#000 0 0) top/100% calc(100% - 55px) no-repeat,radial-gradient(ellipse 72% 56px at 50% 0,#000 99%,transparent 100%) bottom/100% 56px no-repeat!important}
+/* v5.4.10: lengkung sama di semua halaman (kedalaman 90px seperti Beranda) */
 body.v52g .m-top{margin-bottom:64px!important}
 body.v52g .m-top .w4t b,body.v52g .m-top .w4t,body.v52g .m-top .w4par,body.v52g .m-top .m-pt,body.v52g .m-top h1,body.v52g .m-top .tcrm .cv{color:#fff!important}
 body.v52g .m-top .w4par{opacity:.8}

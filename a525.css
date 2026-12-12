@@ -682,3 +682,31 @@ html[data-dark="1"] .h5tk>button{background:#26303b}
 .g5k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.g5k3>div{background:rgba(255,255,255,.14);border-radius:14px;padding:8px 9px;min-width:0}.g5k3 small{display:block;font-size:10px;opacity:.8}.g5k3 b{display:block;font-size:14.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g5k3 b i{font-style:normal;font-size:11px;font-weight:500;opacity:.75}.g5k3 em{display:block;font-style:normal;font-size:10px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .g5gr{display:flex;gap:8px;padding:0 16px 6px;overflow-x:auto;scrollbar-width:none}.g5gr button{flex:none;display:flex;gap:6px;align-items:center;border:0;border-radius:18px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}.g5gr button b{font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 12%,transparent)}.g5gr button.on{background:var(--wal1,#2a62b0);color:#fff}.g5gr button.on b{background:rgba(255,255,255,.28)}
 .g5bd{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#d4493a;color:#fff;font:700 10px/17px system-ui;text-align:center;font-style:normal;padding:0 4px;box-sizing:border-box}.b5acts button>i{position:relative}
+
+/* ===== v5.4.7: ukuran kartu seragam (rasio kartu asli 1,586, lebar nyaris penuh) ===== */
+.h5cal{margin-left:-12px;margin-right:-12px}
+.h5tr{margin:0 -16px;padding:4px 20px 6px;gap:8px;scroll-padding:0 20px}
+.h5tr>.h5tk{flex:0 0 100%;scroll-snap-align:start}.h5tr.one>.h5tk{flex:0 0 100%}
+.h5tk,.h5pgw>.h5tk.pg{height:auto;aspect-ratio:1.586}
+.h5pgw>.h5tk.pg{margin:10px 4px 0}.h5pgw .h5st{margin-left:4px;margin-right:4px}
+.h5tk .ph,.h5tk.pg .ph{height:auto;flex:1 1 0;min-height:70px;background-position:50% 28%!important}
+.h5tk .pp{flex:none}
+.g5 .a5hero{margin-left:4px;margin-right:4px}
+.g5cw{margin:0 -16px}
+.g5car{gap:8px;padding:6px 20px 12px;scroll-padding:0 20px}
+.g5bk{flex:0 0 100%;height:auto;aspect-ratio:1.586;scroll-snap-align:start;border-radius:5px 20px 20px 5px}
+.g5bk:before{width:8px}.g5bk:after{display:none}
+.g5bk .ph{flex:1 1 0;margin-left:8px;min-height:0;background-position:50% 28%}
+.g5bk .ph:before{background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 32%,transparent 42%,rgba(0,0,0,.6))}
+.g5bk .ti{position:absolute;z-index:2;left:14px;bottom:10px;right:84px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.g5bk .ti b{display:block;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g5bk .ti small{font-size:11px;opacity:.92}
+.g5bk .gi{left:18px;top:38%;width:56px;height:56px;border-radius:18px}
+.g5bk .tx{flex:none;margin-left:8px;padding:9px 14px 10px;gap:0;background:color-mix(in srgb,var(--c) 13%,#f1f5f9);color:#1f2b3a}
+.g5bk .tx .am{display:flex;justify-content:space-between;align-items:flex-end;margin:0}.g5bk .tx .am span{display:block}.g5bk .tx .am small{display:block;font-size:10px;color:#5a6b7d}.g5bk .tx .am b{font-size:14.5px}.g5bk .tx .am .r{text-align:right}
+.g5bk .tx .b5lb{margin-top:6px}
+.g5sel{margin:0 20px}
+.e5hz{display:flex;align-items:center;gap:4px;margin-top:6px;background:var(--fld,color-mix(in srgb,var(--ink) 6%,transparent));border-radius:14px;padding:0 12px}.e5hz b{font-size:16px;color:var(--muted)}.e5hz input{flex:1;border:0!important;background:none!important;box-shadow:none!important;padding:12px 0!important;margin:0!important;font:inherit;color:var(--ink);min-width:0;outline:0}
+
+.h5home>.h5top{margin-top:4px}.h5home>.h5qa{margin-top:60px}
+
+.rm-fl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px}.rm-fl button{flex:none;display:flex;gap:6px;align-items:center;border:0;border-radius:18px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}.rm-fl button b{font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 12%,transparent)}.rm-fl button.on{background:var(--wal1,#2a62b0);color:#fff}.rm-fl button.on b{background:rgba(255,255,255,.28)}

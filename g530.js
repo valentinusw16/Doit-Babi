@@ -136,13 +136,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     var tp = g.status === 'wait' && g.own !== me() ? 'appr' : g.status !== 'aktif' && g.own === me() ? 'edit' : 'd', id = esc(g.id), ab = function (a, t) { return '<button data-g5="' + a + '" data-v="' + id + '">' + t + '</button>'; }, acts;
     if (g.status === 'aktif' && !g.arsip) acts = dn ? [ab('tarik', L('Tarik', 'Withdraw')), ab('arsip', L('Arsipkan', 'Archive')), ab('d', L('Buka', 'Open'))] : [ab('setor', IC.plus + L('Setor', 'Deposit')), ab('tarik', L('Tarik', 'Withdraw')), ab('d', L('Buka', 'Open'))];
     else acts = [ab(tp, tp === 'appr' ? L('Tinjau', 'Review') : tp === 'edit' ? L('Lanjutkan', 'Continue') : L('Buka', 'Open'))];
-    return '<div class="g5bk" data-g5="bk" data-v="' + id + '" style="--c:' + colOf(g) + '"><div class="ph' + (fo ? ' im' : '') + '"' + (fo ? ' style="background-image:url(\'' + g.foto + '\')"' : '') + '>' + (fo ? '' : '<span class="art"><i class="gi">' + icOf(g) + '</i></span>') + '<span class="tp">' + tag(st) + '</span><span class="av">' + avs(g) + '</span><span class="pr">' + (pend ? '–' : p + '%') + '</span></div>' +
-      '<div class="tx"><b>' + esc(g.nama) + '</b><small>' + (g.shared ? L('Bersama', 'Shared') : L('Pribadi', 'Personal')) + ' · ' + esc(g.akun || '-') + '</small><div class="am"><b>' + rp(pend ? 0 : c) + '</b><span>/ ' + jt(+g.target) + '</span></div><div class="b5lb" style="--c:' + colOf(g) + '"><i class="' + (late(g) && !pend && !dn ? 'w' : '') + '" style="width:' + (pend ? 0 : p) + '%"></i>' + (pl != null && !pend && !dn ? '<em style="left:' + Math.min(100, pl / g.target * 100) + '%"></em>' : '') + '</div></div>' +
+    var lt = late(g) && !pend && !dn, tg = jt(+g.target);
+    return '<div class="g5bk" data-g5="bk" data-v="' + id + '" style="--c:' + colOf(g) + '"><div class="ph' + (fo ? ' im' : '') + '"' + (fo ? ' style="background-image:url(\'' + g.foto + '\')"' : '') + '>' + (fo ? '' : '<span class="art"><i class="gi">' + icOf(g) + '</i></span>') + '<span class="tp">' + tag(st) + '</span><span class="av">' + avs(g) + '</span><div class="ti"><b>' + esc(g.nama) + '</b><small>' + (g.shared ? L('Bersama', 'Shared') : L('Pribadi', 'Personal')) + ' · ' + esc(g.akun || '-') + '</small></div><span class="pr">' + (pend ? '–' : p + '%') + '</span></div>' +
+      '<div class="tx"><div class="am"><span><small>' + L('Terkumpul', 'Saved') + '</small><b>' + rp(pend ? 0 : c) + '</b></span><span class="r"><small>Target</small><b>' + tg + '</b></span></div><div class="b5lb" style="--c:' + colOf(g) + '"><i class="' + (lt ? 'w' : '') + '" style="width:' + (pend ? 0 : p) + '%"></i>' + (pl != null && !pend && !dn ? '<em style="left:' + Math.min(100, pl / g.target * 100) + '%"></em>' : '') + '</div></div>' +
       '<div class="g5ac"><small>' + midOf(g, pend) + '</small><div class="r">' + acts.join('') + '</div></div></div>';
   }
   function carSync(car) {
     var cs = car.children, mid = car.scrollLeft + car.clientWidth / 2, best = 0, bd = 1e9, i, d;
-    for (i = 0; i < cs.length; i++) { d = Math.abs(cs[i].offsetLeft + cs[i].offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }
+    for (i = 0; i < cs.length; i++) { d = Math.abs(cs[i].offsetLeft - car.scrollLeft - 20); if (d < bd) { bd = d; best = i; } }
     if (!cs[best]) return; U.sel = cs[best].getAttribute('data-v');
     var dots = car.parentNode.querySelectorAll('.g5dots i'); for (i = 0; i < dots.length; i++) dots[i].className = i === best ? 'on' : '';
     var pn = car.parentNode.querySelector('#g5sel'), ac = cs[best].querySelector('.g5ac'); if (pn && ac && pn.getAttribute('data-k') !== U.sel) { pn.setAttribute('data-k', U.sel); pn.innerHTML = ac.innerHTML; }
@@ -150,7 +151,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
   function carInit() {
     var car = document.querySelector('.g5car'); if (!car) return; var cs = car.children, i, t = null;
     for (i = 0; i < cs.length; i++) if (cs[i].getAttribute('data-v') === U.sel) t = cs[i];
-    if (t) car.scrollLeft = t.offsetLeft - (car.clientWidth - t.offsetWidth) / 2; carSync(car);
+    if (t) car.scrollLeft = t.offsetLeft - 20; carSync(car);
   }
   document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('g5car')) carSync(t); }, true);
   function list() {
@@ -160,7 +161,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     var ok = run.filter(function (g) { return !late(g); }).length, nx = null; run.forEach(function (g) { var e = etaK(g); if (!nx || e < nx.e) nx = {e: e, g: g}; });
     var h = '<div class="a5 e5 g5"><div class="a5hero"><small>' + L('Terkumpul di semua tujuan', 'Saved across goals') + '</small><div class="a5big">' + rp(T) + '</div><div class="b5hb"><i style="width:' + (TT ? Math.min(100, T / TT * 100) : 0) + '%"></i></div><div class="b5hbl"><span>' + (TT ? Math.round(T / TT * 100) : 0) + L('% dari target ', '% of ') + jt(TT) + '</span><span>' + A0.length + L(' tujuan aktif', ' active') + '</span></div>' +
       '<div class="g5k3"><div><small>' + L('Di jalur', 'On track') + '</small><b>' + ok + '<i>/' + run.length + '</i></b><em>' + (run.length - ok ? (run.length - ok) + L(' tertinggal', ' behind') : L('semua aman', 'all good')) + '</em></div><div><small>' + L('Setoran ', 'Deposit ') + MS[+k.substr(5, 2) - 1] + '</small><b>' + jt(got) + '<i>/' + jt(exp) + '</i></b><em>' + (exp > got ? L('kurang ', 'short ') + jt(exp - got) : L('lunas', 'done')) + '</em></div><div><small>' + L('Terdekat', 'Nearest') + '</small><b>' + (nx ? my(nx.e + '-01') : '–') + '</b><em>' + (nx ? esc(nx.g.nama) : L('belum ada', 'none')) + '</em></div></div></div>';
-    var nr = reminders().length;
+    var nr = X.rem && X.rem.items ? X.rem.items().filter(function (i) { return i.g === 'tuj'; }).length : reminders().length;
     h += '<div class="a5acts b5acts" id="a5acts"><button data-g5="new"><i>' + IC.plus + '</i>' + L('Tujuan baru', 'New goal') + '</button><button data-g5="qs"><i>' + I.piggy + '</i>' + L('Setor cepat', 'Quick deposit') + '</button><button data-g5="alo"><i>' + I.wallet + '</i>' + L('Alokasi', 'Allocate') + '</button><button data-g5="rems"><i>' + IC.bell + (nr ? '<em class="g5bd">' + nr + '</em>' : '') + '</i>' + L('Notifikasi', 'Alerts') + '</button></div></div>';
     var GR = [['run', L('Berjalan', 'Ongoing'), run], ['done', L('Tercapai', 'Reached'), dn], ['proc', L('Dalam proses', 'In progress'), proc]].filter(function (x) { return x[2].length; });
     if (GR.length) {
@@ -415,9 +416,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     var a = b.getAttribute('data-g5'), v = b.getAttribute('data-v') || '', g;
     if (a === 'close') { Z.close(); return; }
     if (a === 'd') { U.tab = 'jadwal'; U.hr = false; U.sim = null; Z.go('g5d', v); return; }
-    if (a === 'bk') { var car = b.parentNode, cc = null, bst = 1e9, ci, dd2, mid2 = car.scrollLeft + car.clientWidth / 2; for (ci = 0; ci < car.children.length; ci++) { dd2 = Math.abs(car.children[ci].offsetLeft + car.children[ci].offsetWidth / 2 - mid2); if (dd2 < bst) { bst = dd2; cc = car.children[ci]; } } if (cc === b) { var pb = b.querySelector('.g5ac .r button:last-child'); if (pb) pb.click(); } else b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); return; }
+    if (a === 'bk') { var car = b.parentNode, cc = null, bst = 1e9, ci, dd2; for (ci = 0; ci < car.children.length; ci++) { dd2 = Math.abs(car.children[ci].offsetLeft - car.scrollLeft - 20); if (dd2 < bst) { bst = dd2; cc = car.children[ci]; } } if (cc === b) { var pb = b.querySelector('.g5ac .r button:last-child'); if (pb) pb.click(); } else car.scrollTo({left: b.offsetLeft - 20, behavior: 'smooth'}); return; }
     if (a === 'grp') { U.grp = v; U.sel = ''; rer(); return; }
-    if (a === 'rems') { Z.go('g5r', ''); return; }
+    if (a === 'rems') { if (X.rem && X.rem.open) X.rem.open('', 'tuj'); return; }
     if (a === 'qs') { reshow(qsHTML()); return; }
     if (a === 'qsg') { g = get(v); Z.close(function () { if (g) setor(g); }); return; }
     if (a === 'kel') { reshow(kelHTML(v)); return; }
@@ -480,7 +481,6 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
 
   /* ===================== halaman ===================== */
   var eyeR = function () { return '<button class="m-ib" data-m="eye" aria-label="' + L('Sembunyikan nominal', 'Hide amounts') + '">' + (hid() ? IC.eyeoff : IC.eye) + '</button>'; };
-  Z.page('g5r', {title: function () { return L('Notifikasi', 'Alerts'); }, right: function () { return ''; }, render: function () { return remPage(); }});
   Z.page('g5', {title: function () { return L('Dana Tujuan', 'Savings goals'); }, right: eyeR, render: function () { return list(); }});
   Z.page('g5d', {title: function (p) { var g = get(p.extra); return g ? g.nama : L('Dana Tujuan', 'Savings goal'); }, right: function (p) { var g = get(p.extra); return g && !g.arsip && (g.own === me() || (g.shared && g.status === 'aktif')) && g.status !== 'wait' ? '<button class="m-ib" data-g5="edit" data-v="' + esc(g.id) + '" aria-label="' + L('Ubah', 'Edit') + '">' + IC.edit + '</button>' : ''; }, render: function (p) { return detail(p.extra); }});
   Z.page('g5n', {title: function () { return W.mode === 'chg' ? L('Ubah tujuan', 'Edit goal') : W.id ? L('Draf tujuan', 'Goal draft') : L('Tujuan baru', 'New goal'); }, right: function () { return ''; }, render: function (p) { if (!W.g || (p.extra && W.id !== p.extra)) { var g = get(p.extra); if (g) { W = {id: g.id, g: clone(g), mode: g.status === 'aktif' ? 'chg' : 'new', setM: 1, mult: 6}; } else if (!W.g) W = {id: '', g: blank(), mode: 'new', setM: 0, mult: 6}; } return form(); }});
