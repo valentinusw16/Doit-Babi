@@ -62,7 +62,6 @@ body.v50h .app{position:relative;z-index:1}
 .v5ca{text-align:right;font-weight:700;font-size:12px;white-space:nowrap}.v5ca small{display:block;font-weight:400;font-size:10px;color:var(--muted)}.v5ca.in{color:var(--in)}.v5ca.out{color:var(--out)}
 /* bottom pill: Beranda | Catat | Portofolio */
 body.m4 .m-bar{left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);height:56px;border-radius:28px;padding:0 7px;gap:6px;display:flex;align-items:center;justify-content:center}
-body.m4 .m-bar .m-tab:nth-child(2),body.m4 .m-bar .m-tab:nth-child(5){display:none}
 body.m4 .m-bar .m-tab{height:44px}
 body.m4 .m-bar .m-tab .m-ic{width:24px;height:24px}
 body.m4 .m-bar .m-tab:nth-child(3){width:46px;height:46px;padding:0;border-radius:50%;justify-content:center;background:var(--wal1);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.22)}
@@ -113,3 +112,27 @@ html[data-dark="1"] .rm-t.rm-warm{background:color-mix(in srgb,#d9a521 18%,var(-
 html{--k1:#c0436a}html[data-theme="navy"]{--k1:#4f6f91}html[data-theme="mono"]{--k1:#595959}
 html .v50-cd.k-aset{--k1:#1f7f60}html .v50-cd.k-liab{--k1:#a8591c}
 .v5n small,.v5a small{opacity:1}
+/* v5.4.26 kartu Beranda: area bawah dipadatkan, foto lebih luas, nominal menempel batas panel */
+.v50-cd .v5w{height:46px}
+.v50-cd .v5f{bottom:7px}
+.v50-cd .v5f small{font-size:9px;line-height:1.1}.v50-cd .v5f b{font-size:11.5px;line-height:1.2}
+.v50-cd .v5a,.v5pv .v5a{margin:0!important;margin-bottom:0!important;position:absolute!important;left:16px;right:16px;bottom:52px;z-index:2}
+.v50-cd.hasph::before{display:block;background:linear-gradient(0deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.28) 32%,rgba(0,0,0,0) 56%),linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 28%)}
+.v50-cd .v5a small,.v50-cd .v5m{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.v50-cd:not(.hasph) .v5a small,.v50-cd:not(.hasph) .v5m{text-shadow:none}
+/* v5.4.27 pilihan Catat melayang di atas bottom bar */
+#fabc{position:fixed;z-index:60;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:148px}
+#fabc button{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 7px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:600 13px/1 inherit;box-shadow:0 6px 18px rgba(0,0,0,.24);animation:fabin .26s cubic-bezier(.22,.8,.24,1) both;animation-delay:calc(var(--i)*40ms);cursor:pointer}
+#fabc button b{font-weight:600}
+#fabc .fc-i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k);flex:none}
+#fabc .fc-i svg{width:17px;height:17px}
+#fabc.out button{animation:fabout .18s ease both}
+@keyframes fabin{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes fabout{to{opacity:0;transform:translateY(10px) scale(.92)}}
+.m-bar.fabon .m-tab:nth-child(3) .pl{transform:rotate(45deg)}
+/* v5.4.27b: saat pilihan Catat terbuka, tombol Catat jadi aktif dan tab lain padam */
+body.m4 .m-bar .m-tab:nth-child(3){transition:transform .35s cubic-bezier(.22,.8,.24,1),background .3s,box-shadow .3s}
+body.m4 .m-bar.fabon .m-tab:nth-child(3){transform:scale(1.14);background:var(--wal1)!important;color:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.3)!important}
+html[data-dark="1"] body.m4 .m-bar.fabon .m-tab:nth-child(3){background:var(--wal2)!important;box-shadow:0 0 0 4px rgba(28,41,55,.22),0 6px 14px rgba(0,0,0,.3)!important}
+body.m4 .m-bar.fabon .m-tab.on:not(:nth-child(3)){background:transparent!important;padding:0 12px}
+body.m4 .m-bar.fabon .m-tab.on:not(:nth-child(3)) span{max-width:0;opacity:0;margin-left:-6px}

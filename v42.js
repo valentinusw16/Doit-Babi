@@ -112,7 +112,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   /* ---------- v4.9.3: Menu Favorit (kartu ikon + keterangan, bisa diatur) ---------- */
   var FAVMAX = 7, FAVLS = 'doit_fav_';
   function fsv(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
-  function favCat() {
+  function favCat() { return favCat0().filter(function (c) { return c.k !== 'aset' && c.k !== 'trx'; }); }
+  function favCat0() {
     var id = S.pref && S.pref.lang !== 'en';
     return [
       {k: 'aset', t: id ? 'Aset' : 'Assets', a: 'qtab', v: 'dompet', c: '#3f6aa8', b: '#dfe8f4', i: fsv('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>')},
@@ -133,7 +134,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
     ];
   }
-  var FAVDEF = ['aset', 'liab', 'inc', 'exp', 'bud', 'evt', 'tuj'];
+  var FAVDEF = ['liab', 'inc', 'exp', 'bud', 'evt', 'tuj'];
   function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
   function favGet() {
     var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
@@ -302,14 +303,23 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   }
 
   /* ---------- pilihan Catat: lima ikon sama besar ---------- */
-  function catatOpen() {
-    var o = [['Expense', IX.out, 'var(--out)', L('Keluar', 'Expense')], ['Income', IX.inn, 'var(--in)', L('Masuk', 'Income')], ['Transfer', IX.trf, 'var(--trf,#2a62b0)', 'Transfer'], ['pi', IX.pi, '#2f8f6a', L('Piutang', 'Receivable')], ['ut', IX.ut, '#b7791f', L('Utang', 'Debt')]];
-    I.openSheet('catat'); var s = $('#m-ovl .m-sheet'); if (!s) return;
-    s.innerHTML = '<div class="m-grip"></div><h3>' + T('ct') + '</h3><div class="x-tg">' + o.map(function (x) { return '<button data-x="log" data-v="' + x[0] + '" aria-label="' + esc(x[3]) + '" title="' + esc(x[3]) + '" style="--k:' + x[2] + '"><span class="tg-i">' + x[1] + '</span><b>' + esc(x[3]) + '</b></button>'; }).join('') + '</div>';
+  /* v5.4.27: pilihan Catat melayang di atas bottom bar (tanpa sheet penutup) */
+  function fabClose(now) {
+    var f = document.getElementById('fabc'), bar = document.getElementById('m-bar'); if (bar) bar.classList.remove('fabon');
+    if (!f) return; if (now) { f.remove(); return; } f.classList.add('out'); setTimeout(function () { if (f.parentNode) f.remove(); }, 200);
   }
+  function catatOpen() {
+    if (document.getElementById('fabc')) { fabClose(); return; }
+    var o = [['Expense', IX.out, 'var(--out)', L('Keluar', 'Expense')], ['Income', IX.inn, 'var(--in)', L('Masuk', 'Income')], ['Transfer', IX.trf, 'var(--trf,#2a62b0)', 'Transfer'], ['pi', IX.pi, '#2f8f6a', L('Piutang', 'Receivable')], ['ut', IX.ut, '#b7791f', L('Utang', 'Debt')]];
+    var bar = document.getElementById('m-bar'); if (!bar) return; var tabs = bar.querySelectorAll('.m-tab'), tr = (tabs[2] || bar).getBoundingClientRect(), br = bar.getBoundingClientRect();
+    var f = document.createElement('div'); f.id = 'fabc'; f.setAttribute('role', 'menu'); f.style.bottom = (window.innerHeight - br.top + 10) + 'px'; f.style.left = (tr.left + tr.width / 2) + 'px';
+    f.innerHTML = o.map(function (x, i) { return '<button data-x="log" data-v="' + x[0] + '" role="menuitem" style="--k:' + x[2] + ';--i:' + (o.length - 1 - i) + '"><span class="fc-i">' + x[1] + '</span><b>' + esc(x[3]) + '</b></button>'; }).join('');
+    document.body.appendChild(f); bar.classList.add('fabon');
+  }
+  document.addEventListener('click', function (e) { if (!document.getElementById('fabc')) return; var t = e.target; if (t.closest && (t.closest('#fabc') || t.closest('[data-m="catat"]'))) return; fabClose(); }, true);
   function logOpen(v) {
     var ini = v === 'pi' ? {jenis: 'Utang/Piutang', side: 'pi', subJenis: 'Beri pinjaman'} : v === 'ut' ? {jenis: 'Utang/Piutang', side: 'ut', subJenis: 'Pinjam'} : {jenis: v};
-    close(function () { if (X.m5c) X.m5c.open(ini); else X.openForm(ini); });
+    fabClose(1); close(function () { if (X.m5c) X.m5c.open(ini); else X.openForm(ini); });
   }
 
   /* ---------- klik ---------- */
