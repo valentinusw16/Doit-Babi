@@ -78,7 +78,7 @@ body.v51c.v50h::before{position:fixed;z-index:25}
 body>.t5cb{display:none}body.v51c>.t5cb{display:block;z-index:40}
 
 /* ===== v5.2.9 Transaksi: lengkung lebar, toggle 5 jenis, lembar nota (hanya daftar yang menggulir) ===== */
-html{--rc-out:#b5452f;--rc-in:#2f7a58;--rc-trf:#2a62b0;--rc-piu:#8a6a2f;--rc-ut:#7c4d96;--rc-other:#6b7380;--paper:#fffdf9;--pline:#e2dbcf;--pmut:#6b7380;--tgi:#fff;--pchip:rgba(31,43,58,.07)}
+html{--rc-out:#a83b27;--rc-in:#276a4b;--rc-trf:#2a62b0;--rc-piu:#8a6a2f;--rc-ut:#7c4d96;--rc-other:#6b7380;--paper:#fffdf9;--pline:#e2dbcf;--pmut:#59616d;--tgi:#fff;--pchip:rgba(31,43,58,.07)}
 html[data-dark="1"]{--rc-out:#f3a48f;--rc-in:#86d9ad;--rc-trf:#9cc0f3;--rc-piu:#e6c784;--rc-ut:#d3b0e8;--rc-other:#aab2bd;--paper:var(--card);--pline:color-mix(in srgb,var(--ink) 22%,transparent);--pmut:color-mix(in srgb,var(--ink) 62%,transparent);--tgi:#12161c;--pchip:rgba(255,255,255,.08)}
 .k-out{--c:var(--rc-out)}.k-in{--c:var(--rc-in)}.k-trf{--c:var(--rc-trf)}.k-piu{--c:var(--rc-piu)}.k-ut{--c:var(--rc-ut)}.k-other{--c:var(--rc-other)}
 html.v52lock,html.v52lock body{overflow:hidden;overscroll-behavior:none}

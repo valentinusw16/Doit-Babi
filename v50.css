@@ -108,3 +108,8 @@ body.v52g .app>header.top{margin-bottom:56px!important}
 /* v5.2.9: Pengingat terbaca di mode malam */
 html[data-dark="1"] .rm-t.rm-hot{background:color-mix(in srgb,#e0533d 20%,var(--card))!important;border-color:color-mix(in srgb,#e0533d 35%,transparent)!important}
 html[data-dark="1"] .rm-t.rm-warm{background:color-mix(in srgb,#d9a521 18%,var(--card))!important;border-color:color-mix(in srgb,#d9a521 32%,transparent)!important}
+
+/* v5.5.0 kartu Beranda: warna awal lebih gelap agar teks putih terbaca */
+html{--k1:#c0436a}html[data-theme="navy"]{--k1:#4f6f91}html[data-theme="mono"]{--k1:#595959}
+html .v50-cd.k-aset{--k1:#1f7f60}html .v50-cd.k-liab{--k1:#a8591c}
+.v5n small,.v5a small{opacity:1}

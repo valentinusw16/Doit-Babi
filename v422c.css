@@ -327,3 +327,4 @@
 
 #m5c .lg.im[style*="--ac"]{box-shadow:0 0 0 2px var(--ac)}
 #m5c .ar:has(.lg.im[style*="--ac"]) .bl{color:var(--muted)}
+html:not([data-dark="1"]) #m5c .cfb .d{color:color-mix(in srgb,var(--out) 75%,#000)}
