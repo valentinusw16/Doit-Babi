@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.14';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.16';
 /* Do it v5.4.4 - Laporan event A4 (PDF) dan itinerary bertema e-ticket / boarding pass, warna mengikuti tiket event.
    Digambar di canvas (Poppins/Courier), lalu dirakit menjadi PDF tanpa pustaka luar. */
 (function () {
