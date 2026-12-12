@@ -77,7 +77,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   };
 
   var hdW = X.m4.header;
-  X.m4.header = function (t) { var h = hdW.apply(this, arguments); if (S.page) return h; if (S.tab === 'laporan') return h.replace(/<div class="w4t"><b>[^<]*<\/b><\/div>/, '<div class="w4t"><b>Report</b></div>'); if (S.tab === 'dompet' && !M.wl2 && !M.wal) return h.replace(/<div class="w4t tcrm" data-w4crm="1"><b>[^<]*<\/b><span class="cv">[\s\S]*?<\/span><\/div>/, '<div class="w4t"><b>' + L('Portofolio', 'Portfolio') + '</b></div>'); return h; };
+  X.m4.header = function (t) { var h = hdW.apply(this, arguments); if (S.page) return h; if (S.tab === 'laporan') return h.replace(/<div class="w4t"><b>[^<]*<\/b><\/div>/, '<div class="w4t"><b>' + L('Laporan', 'Reports') + '</b></div>'); if (S.tab === 'dompet' && !M.wl2 && !M.wal) return h.replace(/<div class="w4t tcrm" data-w4crm="1"><b>[^<]*<\/b><span class="cv">[\s\S]*?<\/span><\/div>/, '<div class="w4t"><b>' + L('Portofolio', 'Portfolio') + '</b></div>'); return h; };
 
   /* ---------- latar kartu Net Worth (foto/warna; di HP ini saja) ---------- */
   var NWP = [['Senja', 'Sunset', 'linear-gradient(160deg,#f6a86b,#b3476a 55%,#3b2457)'], ['Laut', 'Ocean', 'linear-gradient(160deg,#7fd1e8,#1f6f9e 55%,#0d2b45)'], ['Hutan', 'Forest', 'linear-gradient(160deg,#a6c48a,#3f7a52 55%,#173226)']];

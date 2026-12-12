@@ -4,7 +4,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   'use strict';
   var X = window.DoIt; if (!X || !X.x42) return;
   var S = X.S, C = X.C, C2 = X.C2, esc = X.esc, Z = X.x42, L = Z.L, rp = Z.rp, sr = Z.sr, IX = Z.IX, PAL = Z.PAL, IC = X.m4.int.IC;
-  var R = {m: 'bulan', o: 0};
+  var R = {m: 'bulan', o: 0, w: null, t: 'rl', i: 0}, NOBAR = 0;
   function today() { return C.todayLocal(); }
   function per(o) {
     o = o == null ? R.o : o; var t = today();
@@ -12,10 +12,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
     var k = C2.addMonthKey(t.substr(0, 7), o), end = C2.addDays(C2.addMonthKey(k, 1) + '-01', -1);
     return {y: false, start: k + '-01', end: end > t ? t : end, lab: C.namaBulan(+k.substr(5, 2)) + ' ' + k.substr(0, 4), key: k, mEnd: end};
   }
-  function own() { return X.fObj(S.owner); }
+  function own() { return X.fObj(R.w != null ? (R.w || 'Semua') : S.owner); }
   function IS(p) { return C.incomeStatement(X.getOpLines(), S.M, p.start, p.end, own()); }
   function perBar() {
-    var p = per();
+    if (NOBAR) return ''; var p = per();
     return '<div class="x-per"><div class="x-seg sm"><button class="' + (!p.y ? 'on' : '') + '" data-xr="m" data-v="bulan">' + L('Bulan', 'Month') + '</button><button class="' + (p.y ? 'on' : '') + '" data-xr="m" data-v="tahun">' + L('Tahun', 'Year') + '</button></div>' +
       '<div class="x-pn"><button class="m-rb m-panel" data-xr="o" data-v="-1">' + IC.back + '</button><b>' + esc(p.lab) + '</b><button class="m-rb m-panel ' + (R.o >= 0 ? 'dis' : '') + '" data-xr="o" data-v="1" style="transform:scaleX(-1)">' + IC.back + '</button></div></div>';
   }
@@ -26,7 +26,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
       '<div class="x-lgd"><span><i style="background:var(--in)"></i>' + L('Pendapatan', 'Income') + '</span><span><i style="background:var(--out)"></i>' + L('Beban', 'Expenses') + '</span></div>';
   }
   function spark(arr, c) { var mx = Math.max.apply(null, arr), mn = Math.min.apply(null, arr), n = arr.length; return '<svg class="x-sp" viewBox="0 0 300 42" preserveAspectRatio="none"><polyline points="' + arr.map(function (v, i) { return (i * (300 / (n - 1))) + ',' + (38 - (v - mn) / ((mx - mn) || 1) * 32); }).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2.2"/></svg>'; }
-  function kasKodes() { var s = {}; Object.keys(S.M.akun).forEach(function (k) { var a = S.M.akun[k]; if (a.Tipe === 'Aset' && a.Kelompok === 'Kas') s[k] = 1; }); return s; }
+  var KAS = /^(kas|bank|tunai|cash|e-?wallet|dompet digital)/i;
+  function kasKodes() { var s = {}; Object.keys(S.M.akun).forEach(function (k) { var a = S.M.akun[k]; if (a.Tipe === 'Aset' && KAS.test(a.Kelompok || '')) s[k] = 1; }); return s; }
   function cash(p) {
     var ks = kasKodes(), f = own(), by = {}, tx = {};
     X.getLines().forEach(function (l) { if (!ks[l.kode] || l.tanggal < p.start || l.tanggal > p.end || (f && f.pemilik && l.pemilik !== f.pemilik)) return; (tx[l.txId] = tx[l.txId] || []).push(l); });
@@ -36,23 +37,85 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
       ls.forEach(function (l) { var n = (S.M.akun[l.kode] || {}).Nama || l.kode, r = by[n] || (by[n] = {i: 0, o: 0}); if (internal) return; r.i += l.debit; r.o += l.kredit; inn += l.debit; out += l.kredit; });
     });
     var bs0 = C.balanceSheet(X.getLines(), S.M, C2.addDays(p.start, -1), f), bs1 = C.balanceSheet(X.getLines(), S.M, p.end, f);
-    var kasOf = function (bs) { return bs.aset.groups.filter(function (g) { return g.nama === 'Kas'; }).reduce(function (a, g) { return a + g.total; }, 0); };
+    var kasOf = function (bs) { return bs.aset.groups.filter(function (g) { return KAS.test(g.nama || ''); }).reduce(function (a, g) { return a + g.total; }, 0); };
     return {open: kasOf(bs0), close: kasOf(bs1), inn: inn, out: out, by: by};
+  }
+  function cashTree(p) {
+    var ks = kasKodes(), f = own(), Mst = S.M, all = X.getLines(), byTx = {}, mine = {}, acc = {}, inn = {}, out = {}, tin = 0, tout = 0;
+    all.forEach(function (l) { (byTx[l.txId] = byTx[l.txId] || []).push(l); });
+    all.forEach(function (l) { if (!ks[l.kode] || l.tanggal < p.start || l.tanggal > p.end || (f && f.pemilik && l.pemilik !== f.pemilik)) return; (mine[l.txId] = mine[l.txId] || []).push(l); var n = (Mst.akun[l.kode] || {}).Nama || l.kode, a = acc[n] || (acc[n] = {n: n, i: 0, o: 0}); a.i += l.debit; a.o += l.kredit; });
+    function add(map, g, kode, n, v) { var o = map[g] || (map[g] = {nama: g, total: 0, im: {}}); o.total += v; var it = o.im[kode] || (o.im[kode] = {kode: kode, nama: n, jumlah: 0}); it.jumlah += v; }
+    Object.keys(mine).forEach(function (id) {
+      var cl = mine[id], x = S.tx[id]; if (x && x.Jenis === 'Transfer' && cl.length >= 2) return;
+      (byTx[id] || []).forEach(function (l) { if (ks[l.kode]) return; var a = Mst.akun[l.kode]; if (!a) return; var v = l.kredit - l.debit, g; if (!v) return;
+        if (v > 0) { g = a.Tipe === 'Pendapatan' ? (a.Kelompok || a.Nama) : a.Tipe === 'Liabilitas' ? L('Penerimaan pinjaman', 'Loans received') : L('Pencairan aset & piutang', 'Asset & receivable inflows'); add(inn, g, l.kode, a.Nama, v); tin += v; }
+        else { g = a.Tipe === 'Beban' ? (a.Kelompok || a.Nama) : a.Tipe === 'Liabilitas' ? L('Pelunasan utang', 'Debt repayments') : L('Pembelian aset & investasi', 'Asset purchases & investments'); add(out, g, l.kode, a.Nama, -v); tout += -v; } });
+    });
+    function arr(m) { return Object.keys(m).map(function (k) { var o = m[k]; return {nama: o.nama, total: o.total, rows: Object.keys(o.im).map(function (q) { return o.im[q]; }).sort(function (a, b) { return b.jumlah - a.jumlah; })}; }).sort(function (a, b) { return b.total - a.total; }); }
+    var bs0 = C.balanceSheet(all, Mst, C2.addDays(p.start, -1), f), bs1 = C.balanceSheet(all, Mst, p.end, f), o0 = {}, o1 = {};
+    function kr(bs, o) { bs.aset.groups.forEach(function (g) { if (KAS.test(g.nama || '')) g.rows.forEach(function (r) { o[r.nama] = (o[r.nama] || 0) + r.jumlah; }); }); } kr(bs0, o0); kr(bs1, o1);
+    var names = {}; [acc, o0, o1].forEach(function (m) { Object.keys(m).forEach(function (k) { names[k] = 1; }); });
+    var accs = Object.keys(names).map(function (n) { var a = acc[n] || {i: 0, o: 0}; return {n: n, open: o0[n] || 0, i: a.i, o: a.o, close: o1[n] || 0}; }).filter(function (a) { return a.open || a.i || a.o || a.close; }).sort(function (a, b) { return Math.abs(b.close) - Math.abs(a.close); });
+    var op = 0, cl = 0; accs.forEach(function (a) { op += a.open; cl += a.close; });
+    return {open: op, close: cl, inn: {groups: arr(inn), total: tin}, out: {groups: arr(out), total: tout}, net: tin - tout, accs: accs};
   }
   function savingsRate(is) { return is.pendapatan.total ? (is.pendapatan.total - is.beban.total) / is.pendapatan.total : 0; }
 
-  /* ---------- tab Report ---------- */
-  function report() {
-    var p = per(), is = IS(p), cf = cash(p), bs = C.balanceSheet(X.getLines(), S.M, p.end, own()), nw = bs.aset.total - bs.liabilitas.total, srt = savingsRate(is);
-    var nets = last6().map(function (q) { return q.i - q.o; });
-    var moOut = is.beban.total / (p.y ? Math.max(1, +p.end.substr(5, 2)) : 1), ef = moOut ? cf.close / moOut : 0;
-    var card = function (k, ic, v, s, ex) { return '<button class="m-panel x-rc" data-x="go" data-v="' + k + '"><div class="rh"><span class="x-dot" style="--c:var(--accent)">' + ic + '</span><b>' + esc(TT()[k]) + '</b>' + IC.chev + '</div><div class="rv"><b>' + v + '</b><small>' + s + '</small></div>' + (ex || '') + '</button>'; };
-    return '<div class="x-pg x-pg-rep">' + perBar() +
-      card('rl', IX.chart, (is.laba >= 0 ? '+' : '−') + rp(Math.abs(is.laba)).replace('-', ''), L('Laba bersih · pendapatan ', 'Net profit · income ') + sr(is.pendapatan.total) + L(', beban ', ', expenses ') + sr(is.beban.total), spark(nets, 'var(--in)')) +
-      card('ak', IX.flow, (cf.inn - cf.out >= 0 ? '+' : '−') + rp(Math.abs(cf.inn - cf.out)).replace('-', ''), L('Arus kas bersih · akun kas & bank', 'Net cash flow · cash & bank accounts'), '<div class="x-akm"><i style="flex:' + (cf.inn || 1) + ';background:var(--in)"></i><i style="flex:' + (cf.out || 1) + ';background:var(--out)"></i></div>') +
-      card('nr', IX.scale, rp(nw), L('Kekayaan bersih · per ', 'Net worth · as of ') + esc(C.fmtTgl(p.end)), '<div class="x-akm"><i style="flex:' + (bs.aset.total || 1) + ';background:#3f7a63"></i><i style="flex:' + (bs.liabilitas.total || 0) + ';background:#8a4658"></i></div>') +
-      card('kr', IX.target, Math.round(srt * 100) + '%', L('Rasio tabungan · dana darurat ', 'Savings rate · emergency fund ') + ef.toFixed(1).replace('.', L(',', '.')) + L(' bln', ' mo'), '<div class="x-krm">' + Z.ring(srt, 'var(--in)', 40) + '</div>') + '</div>';
+  /* ---------- tab Report (v5.5.0): ringkasan + tab Arus Kas / Laba Rugi / Neraca + bagikan ---------- */
+  var SHI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  function scopeName() { var f = own(); return f && f.pemilik ? f.pemilik : L('Gabungan', 'Combined'); }
+  function ownerBar() {
+    var us = ((S.M && S.M.users) || [S.cfg.user]).slice(0, 2).reverse(), cur = R.w != null ? R.w : (S.owner && S.owner !== 'Semua' ? S.owner : ''), o = [['', us.length > 1 ? L('Gabungan', 'Combined') : us[0]]];
+    if (us.length > 1) us.forEach(function (n) { o.push([n, n]); }); if (o.length < 2) return '';
+    return '<div class="x-seg rp5-who">' + o.map(function (x) { return '<button class="' + (x[0] === cur ? 'on' : '') + '" data-xr="w" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
   }
+  function inline(key) { NOBAR = 1; try { var d = Z.PG[key]; return d && d.render ? d.render() : ''; } finally { NOBAR = 0; } }
+  /* ---- karusel per jenis laporan (v5.5.3): tiap bagian = 1 jenis laporan, geser = periode lain ---- */
+  var SECS = [{k: 'rl', c: '#2f8f6a'}, {k: 'ak', c: '#3f6aa8'}, {k: 'nr', c: '#7a5aa8'}];
+  var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale};
+  function names() { return {rl: L('Laba Rugi', 'Profit & Loss'), ak: L('Arus Kas', 'Cash Flow'), nr: L('Neraca', 'Balance Sheet')}; }
+  function modeBar() {
+    return '<div class="x-per"><div class="x-seg sm"><button class="' + (R.m !== 'tahun' ? 'on' : '') + '" data-xr="m" data-v="bulan">' + L('Bulan', 'Month') + '</button><button class="' + (R.m === 'tahun' ? 'on' : '') + '" data-xr="m" data-v="tahun">' + L('Tahun', 'Year') + '</button></div></div>';
+  }
+  function nPer() {
+    var mn = today(); X.getLines().forEach(function (l) { if (l.tanggal && l.tanggal < mn) mn = l.tanggal; });
+    var t = today(), n = R.m === 'tahun' ? (+t.substr(0, 4) - +mn.substr(0, 4) + 1) : ((+t.substr(0, 4) - +mn.substr(0, 4)) * 12 + (+t.substr(5, 2) - +mn.substr(5, 2)) + 1);
+    return Math.max(1, Math.min(n, R.m === 'tahun' ? 6 : 24));
+  }
+  var TH = {}, TQ = Promise.resolve();
+  function sig() { var n = 0, s = 0; X.getLines().forEach(function (l) { n++; s += (l.debit || 0) * 3 + (l.kredit || 0); }); return n + ':' + s + ':' + (R.w == null ? S.owner : R.w) + ':' + R.m; }
+  function bust() { TH = {}; }
+  function thumb(k, o) {
+    var key = sig() + '|' + k + '|' + o; if (TH[key]) return Promise.resolve(TH[key]);
+    TQ = TQ.then(function () { return X.lap5.make(k, o); }).then(function (r) {
+      var cv = r.cv, w = cv.width > cv.height ? 820 : 560, c = document.createElement('canvas'); c.width = w; c.height = Math.round(cv.height * w / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return (TH[key] = c.toDataURL('image/jpeg', .82));
+    }, function () { return ''; });
+    return TQ;
+  }
+  function section(sc) {
+    var n = nPer(), land = R.m === 'tahun', sl = '', i;
+    for (i = 0; i < n; i++) { var p = per(-i); sl += '<div data-xr="sl" class="rp6-sl' + (i === 0 ? ' cur' : '') + '" data-k="' + sc.k + '" data-o="' + (-i) + '" data-i="' + i + '"><div class="pg"><div class="ld">' + L('Menyiapkan…', 'Preparing…') + '</div></div><div class="lb"><b>' + esc(p.lab) + '</b>' + (i === 0 ? '<small>' + L('Berjalan', 'Current') + '</small>' : (X.lap5.pend(sc.k, -i) ? '<small class="nt">' + L('Belum TTD', 'Unsigned') + '</small>' : '<small>' + L('Selesai · TTD lengkap', 'Closed · signed') + '</small>')) + '</div></div>'; }
+    return '<section class="rp6-sec' + (land ? ' land' : '') + '" style="--sc:' + sc.c + '"><div class="rp6-hd"><span class="rp6-ic">' + ICS[sc.k] + '</span><b>' + names()[sc.k] + '</b><span class="rp6-ct">1 / ' + n + '</span></div>' +
+      '<div class="rp6-car' + (land ? ' land' : '') + '" data-k="' + sc.k + '">' + sl + '</div></section>';
+  }
+  function report() {
+    return '<div class="x-pg x-pg-rep"><div class="rp6-top">' + modeBar() + ownerBar() + '</div>' + SECS.map(section).join('') + '</div>';
+  }
+  var IO = null;
+  function bind() {
+    var cars = [].slice.call(document.querySelectorAll('.rp6-car')); if (!cars.length || cars[0]._b) return;
+    if (IO) IO.disconnect();
+    IO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (en) { if (!en.isIntersecting) return; var e = en.target; IO.unobserve(e); load(e); }); }, {rootMargin: '0px 260px 0px 260px'}) : null;
+    function load(e) { var img = e.querySelector('img'); if (img || e._l) return; e._l = 1; thumb(e.dataset.k, +e.dataset.o).then(function (u) { var pg = e.querySelector('.pg'); if (pg && u) pg.innerHTML = '<img src="' + u + '" alt="">'; }); }
+    cars.forEach(function (car) {
+      car._b = 1; var sl = [].slice.call(car.children), raf = 0, ct = car.parentNode.querySelector('.rp6-ct');
+      sl.forEach(function (e) { if (IO) IO.observe(e); else load(e); });
+      function cur() { var c = car.scrollLeft + car.clientWidth / 2, best = 0, bd = 1e9; sl.forEach(function (e, i) { var d = Math.abs(e.offsetLeft + e.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } }); return best; }
+      car.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var i = cur(); sl.forEach(function (e, j) { e.classList.toggle('cur', i === j); }); if (ct) ct.textContent = (i + 1) + ' / ' + sl.length; }); }, {passive: true});
+      var go = function () { car.scrollLeft = 0; }; go(); setTimeout(go, 60);
+    });
+  }
+  var oaf = X.m4.after; X.m4.after = function () { var r = oaf.apply(this, arguments); try { bind(); } catch (e) {} return r; };
   function TT() { return {rl: L('Laba rugi', 'Profit & loss'), ak: L('Arus kas', 'Cash flow'), nr: L('Neraca', 'Balance sheet'), kr: L('Kebiasaan & rasio', 'Habits & ratios')}; }
   function stmt(rows) { return '<div class="m-panel x-st">' + rows.map(function (r) { return r.h ? '<div class="sh">' + r.h + '</div>' : '<div class="sr ' + (r.t || '') + '"><span>' + esc(r.n) + '</span><b class="' + (r.c || '') + '">' + r.v + '</b>' + (r.p != null ? '<em>' + r.p + '</em>' : '') + '</div>'; }).join('') + '</div>'; }
   var pc = function (v, t) { return t ? Math.round(v / t * 100) + '%' : ''; };
@@ -116,9 +179,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
     }
   });
   document.addEventListener('click', function (e) {
-    var el = e.target.closest && e.target.closest('[data-xr]'); if (!el) return; e.stopPropagation(); e.preventDefault();
-    if (el.dataset.xr === 'm') { R.m = el.dataset.v; R.o = 0; } else { if (el.classList.contains('dis')) return; R.o += +el.dataset.v; }
+    var el = e.target.closest && e.target.closest('[data-xr]'); if (!el) return; var k = el.dataset.xr; if (!/^(m|o|w|t|s|sl)$/.test(k)) return; e.stopPropagation(); e.preventDefault();
+    if (k === 'm') { R.m = el.dataset.v; R.o = 0; } else if (k === 'w') R.w = el.dataset.v || ''; else if (k === 'sl') { var cr = el.parentNode; if (!el.classList.contains('cur')) cr.scrollTo({left: el.offsetLeft - (cr.clientWidth - el.offsetWidth) / 2, behavior: 'smooth'}); else X.lap5.open(el.dataset.k, +el.dataset.o); return; } else { if (el.classList.contains('dis')) return; R.o += +el.dataset.v; }
     X.render();
   }, true);
-  X.m42 = {report: report};
+  X.m42 = {tree: cashTree, report: report, R: R, per: per, own: own, IS: IS, cash: cash, scope: scopeName, bust: bust};
 })();
