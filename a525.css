@@ -710,3 +710,12 @@ html[data-dark="1"] .h5tk>button{background:#26303b}
 .h5home>.h5top{margin-top:4px}.h5home>.h5qa{margin-top:60px}
 
 .rm-fl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px}.rm-fl button{flex:none;display:flex;gap:6px;align-items:center;border:0;border-radius:18px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}.rm-fl button b{font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 12%,transparent)}.rm-fl button.on{background:var(--wal1,#2a62b0);color:#fff}.rm-fl button.on b{background:rgba(255,255,255,.28)}
+/* v5.4.12 dana event */
+.h5fd{grid-column:1/-1;margin-top:12px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:end}
+.h5fd small{display:block;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--muted)}.h5fd b{font-size:16px}.h5fd .r{text-align:right}
+.h5fd em{grid-column:1/-1;font-style:normal;font-size:12px;font-weight:700;border-radius:10px;padding:6px 10px;background:color-mix(in srgb,var(--rc-in,#2e9e6b) 14%,transparent);color:var(--rc-in,#2e9e6b)}
+.h5fd.bad em{background:color-mix(in srgb,var(--rc-out,#c0533b) 14%,transparent);color:var(--rc-out,#c0533b)}
+.h5fd .bt{grid-column:1/-1;display:flex;gap:8px}.h5fd .bt button{flex:1;border:1.5px solid var(--prim,#2f6f9f);background:transparent;color:var(--prim,#2f6f9f);border-radius:12px;padding:8px 6px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+
+/* v5.4.13 */
+.u5mm{display:flex;gap:8px;padding:2px 16px 10px;flex-wrap:wrap}.u5mm button{border:1.5px solid var(--prim,#2f6f9f);background:transparent;color:var(--prim,#2f6f9f);border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}

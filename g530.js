@@ -510,7 +510,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     if (Q.t === 'trf' && Q.g5 && Q.g5.g) { var g = get(Q.g5.g); if (!g) return false; var l2 = Object.assign({}, g.links || {}); l2[x.ID] = 1; upd(g, {links: l2}); return true; }
     return false;
   }
-  if (X.m5c && X.m5c.open) { var o5 = X.m5c.open; X.m5c.open = function (init) { var r = o5.apply(this, arguments); try { var Q = X.m5c.state && X.m5c.state(); if (Q && init) { if (init.g5) { Q.g5 = {g: init.g5}; Q.b5 = null; } if (init.g5w) { Q.g5w = init.g5w; Q.b5 = 'none'; Q.g5 = undefined; } else Q.g5w = null; } } catch (er) {} return r; }; }
+  if (X.m5c && X.m5c.open) { var o5 = X.m5c.open; X.m5c.open = function (init) { var r = o5.apply(this, arguments); try { var Q = X.m5c.state && X.m5c.state(); if (Q && init) { if (init.g5) { Q.g5 = init.g5 === 'none' ? 'none' : {g: init.g5}; Q.b5 = init.g5 === 'none' ? 'none' : null; } if (init.g5w) { Q.g5w = init.g5w; Q.b5 = 'none'; Q.g5 = undefined; } else Q.g5w = null; } } catch (er) {} return r; }; }
 
   X.g5 = {all: all, get: get, put: put, flush: flush, cur: cur, isDone: isDone, budLines: budLines, txGoal: txGoal, txOut: txOut, reminders: reminders, openRem: openRem, free: free,
     fOn: fOn, fAuto: fAuto, fVal: fVal, fPanel: fPanel, fPick: fPick, fSaved: fSaved, openNew: openNew, state: function () { return W; }};
