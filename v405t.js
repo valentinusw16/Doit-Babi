@@ -221,11 +221,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.4.13"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.4.14"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('change', function (e) { var t = e.target; if (!t || (t.id !== 't5df' && t.id !== 't5dt') || !T.fdr) return; if (t.id === 't5df') T.fdr.f = t.value; else T.fdr.t = t.value; if (T.fdr.f && T.fdr.t && T.fdr.f > T.fdr.t) { var z = T.fdr.f; T.fdr.f = T.fdr.t; T.fdr.t = z; } T.dr = {m: 'rg', f: T.fdr.f, t: T.fdr.t}; var b = $s('t5fap'); if (b) b.textContent = fapply(); var sm = SH.querySelector('.t5fx .t5fl small'); if (sm) sm.textContent = drLabel(T.dr); });
-    SH.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.fk) { FQ[t.dataset.fk] = t.value; var g0 = $s('t5sg-' + t.dataset.fk); if (g0) g0.innerHTML = fchk(t.dataset.fk); return; } if (!t || !t.id) return; if (t.id === 't5fq') { T.fq = t.value; var g = $s('t5fs'); if (g) g.innerHTML = fsug(); } else if (t.id === 't5fq2') { T.fpq = t.value; var l = $s('t5pl'); if (l) l.innerHTML = fpick(T.fv); } });
+    SH.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.fk) { FQ[t.dataset.fk] = t.value; var g0 = $s('t5sg-' + t.dataset.fk); if (g0) g0.innerHTML = fchk(t.dataset.fk); return; } if (!t || !t.id) return; if (t.id === 't5fqm') { T.q = t.value; T.fq = t.value; var g1 = $s('t5fs'); if (g1) g1.innerHTML = fsug(); var b1 = $s('t5fap'); if (b1) b1.textContent = fapply(); var x1 = SH.querySelector('[data-t5=fqx]'); if (x1) x1.style.display = T.q ? 'grid' : 'none'; var q1 = $s('t5q'); if (q1) q1.value = T.q; upd(); return; } if (t.id === 't5fq') { T.fq = t.value; var g = $s('t5fs'); if (g) g.innerHTML = fsug(); } else if (t.id === 't5fq2') { T.fpq = t.value; var l = $s('t5pl'); if (l) l.innerHTML = fpick(T.fv); } });
     var q = SH.getElementById('t5q'); q.addEventListener('blur', function () { setTimeout(function () { if (!T.q && T.so && SH.activeElement !== q) { T.so = false; sync(); } }, 200); });
     q.addEventListener('input', function () { T.q = q.value; SH.getElementById('t5x').style.display = T.q ? 'grid' : 'none'; upd(); });
   }
@@ -352,12 +352,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
         var L = D[g[0]].filter(function (o) { return !fsel(g[0], o.v) && (flabel(g[0], o.v) + ' ' + o.v).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
         if (L.length) h += '<small class="l">' + g[1] + '</small><div class="chs">' + L.map(function (o) { return chip(g[0], o); }).join('') + '</div>';
       });
-      return h || '<div class="t5stn" style="padding:10px 2px">Tidak ada yang cocok dengan “' + esc(T.fq) + '”.</div>';
+      return (h ? '<small class="l">Cocok dengan</small>' + h : '') + '<div class="t5stn" style="padding:0 2px 6px;font-size:12px;line-height:1.4">Mencari “' + esc(T.fq) + '” di barang, toko, dan catatan.</div>';
     }
     var sg = [];
-    D.accs.slice(0, 3).forEach(function (o) { sg.push(['accs', o]); }); D.cats.slice(0, 3).forEach(function (o) { sg.push(['cats', o]); }); D.tags.slice(0, 2).forEach(function (o) { sg.push(['tags', o]); }); D.pihak.slice(0, 2).forEach(function (o) { sg.push(['pihak', o]); });
+    D.accs.slice(0, 2).forEach(function (o) { sg.push(['accs', o]); }); D.cats.slice(0, 2).forEach(function (o) { sg.push(['cats', o]); }); D.tags.slice(0, 1).forEach(function (o) { sg.push(['tags', o]); }); D.pihak.slice(0, 1).forEach(function (o) { sg.push(['pihak', o]); });
     sg = sg.filter(function (z) { return !fsel(z[0], z[1].v); });
-    return sg.length ? '<small class="l">Saran cepat</small><div class="chs">' + sg.map(function (z) { return chip(z[0], z[1]); }).join('') + '</div>' : '';
+    return sg.length ? '<div class="chs t5one">' + sg.map(function (z) { return chip(z[0], z[1]); }).join('') + '</div>' : '';
   }
   function fsum(k) { if (k === 'own') return T.own === 'all' ? 'Semua' : T.own; var a = T[k]; return !a.length ? 'Semua' : a.length === 1 ? flabel(k, a[0]) : flabel(k, a[0]) + ' +' + (a.length - 1); }
   function fapply() { return 'Tampilkan ' + rows().length + ' transaksi'; }
@@ -372,16 +372,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
       return;
     }
     if (true) {
-      var D0 = fdata();
-      var secs = ['own', 'cats', 'subs', 'accs', 'pihak', 'tags'].map(function (k) {
-        var n = k === 'own' ? (T.own === 'all' ? 0 : 1) : T[k].length;
-        return '<div class="t5fx"><div class="t5fl"><b>' + FK[k] + '</b><small>' + (n ? n + ' dipilih' : 'Semua') + '</small></div>' + (k === 'own' ? '' : '<div class="sbx f3">' + IC.sr + '<input data-fk="' + k + '" placeholder="Cari ' + FK[k].toLowerCase() + '…" autocomplete="off" value="' + esc(FQ[k] || '') + '"></div>') + '<div class="chs t5two" id="t5sg-' + k + '">' + fchk(k, D0) + '</div></div>';
-      }).join('');
-      var FD = T.fdr || {m: T.dr ? T.dr.m : '', f: T.dr && T.dr.f ? T.dr.f : ymKey() + '-01', t: T.dr && T.dr.t ? T.dr.t : now0};
-      var dsec = '<div class="t5fx"><div class="t5fl"><b>Tanggal</b><small>' + (FD.m ? esc(drLabel(FD.m === 'rg' ? FD : {m: FD.m})) : 'Per bulan (' + MON[T.m] + ')') + '</small></div><div class="chs t5dq">' + DQ.map(function (q) { return '<button class="ch' + (FD.m === q[0] ? ' on' : '') + '" data-t5="fdq" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
+      var FD = T.fdr || {m: T.dr ? T.dr.m : '', f: T.dr && T.dr.f ? T.dr.f : ymKey() + '-01', t: T.dr && T.dr.t ? T.dr.t : now0}, D0 = fdata();
+      T.fq = T.q || '';
+      var dq = '<div class="t5fx"><div class="t5fl"><b>Tanggal</b><small>' + (FD.m ? esc(drLabel(FD.m === 'rg' ? FD : {m: FD.m})) : 'Per bulan (' + MON[T.m] + ')') + '</small></div><div class="chs t5dq t5one">' + DQ.map(function (q) { return '<button class="ch' + (FD.m === q[0] ? ' on' : '') + '" data-t5="fdq" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
         (FD.m === 'rg' ? '<div class="t5dr"><label>Dari<input type="date" id="t5df" value="' + esc(FD.f) + '"></label><label>Sampai<input type="date" id="t5dt" value="' + esc(FD.t) + '"></label></div>' : '') + '</div>';
-      sheet('<h4>Filter <button class="tx2" data-t5="freset">Atur ulang</button></h4><div class="t5fh">Saran cepat maks. 2 baris. Ketik untuk mencari yang lain.</div>' + dsec + secs +
-        '<div class="chs" style="margin-top:12px"><button class="ch' + (T.vd ? ' on' : '') + '" data-t5="fvd">Tampilkan yang dibatalkan</button></div><button class="t5bt p" style="width:100%" id="t5fap" data-t5="fapply">' + fapply() + '</button>');
+      var own = D0.own.length > 1 ? '<div class="t5fx"><div class="t5fl"><b>' + FK.own + '</b></div><div class="chs"><button class="ch' + (T.own === 'all' ? ' on' : '') + '" data-t5="fo" data-v="all">Semua</button>' + D0.own.map(function (o) { return '<button class="ch' + (T.own === o.v ? ' on' : '') + '" data-t5="fo" data-v="' + esc(o.v) + '">' + esc(flabel('own', o.v)) + '</button>'; }).join('') + '</div></div>' : '';
+      var tiles = ['cats', 'subs', 'accs', 'pihak', 'tags'].map(function (k) { var n = T[k].length; return '<button class="t5fr' + (n ? ' on' : '') + '" data-t5="fpk" data-v="' + k + '"><span><small>' + FK[k] + '</small><b>' + esc(fsum(k)) + '</b></span><em>›</em></button>'; }).join('') + '<button class="t5fr' + (T.vd ? ' on' : '') + '" data-t5="fvd"><span><small>Dibatalkan</small><b>' + (T.vd ? 'Ditampilkan' : 'Disembunyikan') + '</b></span><em>' + (T.vd ? '✓' : '') + '</em></button>';
+      sheet('<h4>Filter <button class="tx2" data-t5="freset">Atur ulang</button></h4><div class="sbx f2 t5fsb">' + IC.sr + '<input id="t5fqm" placeholder="Cari barang, toko, catatan, akun…" autocomplete="off" value="' + esc(T.q) + '"><button class="xq" data-t5="fqx" aria-label="Hapus" style="' + (T.q ? '' : 'display:none') + '">' + IC.x + '</button></div><div id="t5fa">' + fchips() + '</div><div id="t5fs">' + fsug() + '</div>' + dq + own +
+        '<div class="t5fx"><div class="t5fl"><b>Saring menurut</b></div><div class="t5grid">' + tiles + '</div></div>' +
+        '<button class="t5bt p" style="width:100%;margin-top:12px" id="t5fap" data-t5="fapply">' + fapply() + '</button>');
       return;
     }
     var rowsH = ['own', 'cats', 'accs', 'tags', 'pihak'].map(function (k) { return '<button class="t5fr" data-t5="fpk" data-v="' + k + '"><span><small>' + FK[k] + '</small><b>' + esc(fsum(k)) + '</b></span><em>›</em></button>'; }).join('');
@@ -422,6 +421,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     else if (a === 'fo') { T.own = v; openFilter(); }
     else if (a === 'fc' || a === 'fa' || a === 'ft') { var k = a === 'fc' ? 'cats' : a === 'fa' ? 'accs' : 'tags'; var i = T[k].indexOf(v); if (i >= 0) T[k].splice(i, 1); else T[k].push(v); openFilter(); }
     else if (a === 'pihakgo') { X.x42.person(v); }
+    else if (a === 'fqx') { T.q = ''; T.fq = ''; openFilter(); upd(); var qi = $s('t5fqm'); if (qi) try { qi.focus(); } catch (x) {} }
     else if (a === 'fvd') { var fs2 = $s('t5s'), st2 = fs2 ? fs2.scrollTop : 0; T.vd = !T.vd; openFilter(); if (fs2) fs2.scrollTop = st2; }
     else if (a === 'freset') { fclear(); FQ = {}; T.fdr = null; T.fq = ''; T.fv = 'main'; openFilter(); upd(); sync(); }
     else if (a === 'fapply') { T.fdr = null; T.fv = 'main'; T.fq = ''; T.fpq = ''; FQ = {}; shx(); upd(); var l2 = document.getElementById('t5l'); if (l2) l2.scrollTop = 0; }

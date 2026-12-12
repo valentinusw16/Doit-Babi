@@ -139,3 +139,12 @@
 .t5dr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}.t5dr label{font-size:11.5px;color:var(--muted);font-weight:600}
 .t5dr input{width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg,#f4f0ea);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;box-sizing:border-box}
 #t5s .chs.t5dq{margin-bottom:8px}
+
+/* v5.4.14 filter ringkas */
+.sbx.f2.t5fsb{position:sticky;top:0;z-index:2;margin:0 0 8px}.sbx.f2 .xq{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted);flex:none;cursor:pointer}.sbx.f2 .xq svg{width:14px;height:14px}
+.chs.t5one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-4px;padding-bottom:2px}.chs.t5one::-webkit-scrollbar{display:none}.chs.t5one .ch{flex:none}
+.t5grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.t5grid .t5fr{min-width:0}.t5fr.on{border-color:var(--prim,#2f6f9f);box-shadow:0 0 0 1px var(--prim,#2f6f9f) inset}
+#t5s .t5fx{margin-top:10px}
+#t5s .chs.t5one,#t5s .chs.t5dq.t5one{flex-wrap:nowrap;overflow-x:auto}
+#t5s .chs.t5one .ch{flex:none;white-space:nowrap}
+#t5s .t5fh{display:none}
