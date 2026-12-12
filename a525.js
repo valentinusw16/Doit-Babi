@@ -142,6 +142,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     return '<div class="a5c a5comp"><h3>' + L('Komposisi', 'Composition') + '<small>' + L('urut terbesar', 'largest first') + '</small></h3><div class="a5bar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div>' +
       items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') + '</div>';
   }
+  function isAcc(g, a) { return !g.people && !isInv(g) && !isFix(g) && S.M && S.M.dompet && !!S.M.dompet[a.n]; }
   function gIcon(g) { return (I.IC && I.IC[g.ic]) || IC.inv; }
   function shade(c, i) { return 'color-mix(in srgb,' + c + ' ' + Math.max(28, 100 - i * 9) + '%,#fff)'; }
   function ini(o) { return esc(String(o || '?').trim().slice(0, 2).toUpperCase()); }
@@ -220,14 +221,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     else if (isFix(g)) { var b = 0; A.forEach(function (a) { b += eleStats(a.n, a.v).buy; }); if (b) chg = '<span class="a5chg dn"><b>▼ ' + pct(b - T, b) + '</b> ' + L('menyusut dari nilai beli ', 'depreciated from ') + jt(b) + '</span>'; }
     var h = '<div class="a5 a5k"><div class="a5hero"><div class="a5top"><small>' + L('Total ', 'Total ') + esc(g.n.toLowerCase()) + ' · ' + A.length + (g.people ? L(' pihak', ' people') : L(' akun', ' accounts')) + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' + chg + '</div>';
     h += '<div class="a5car a5sw" data-a5d="a5cd">' + A.map(function (a) { return acard(g, a); }).join('') + '</div><div id="a5cd">' + dots(A.length) + '</div>';
-    h += comp(A.map(function (a, i) { return {n: a.n, c: shade(g.col, i), v: a.v}; }), T);
+    h += comp(A.map(function (a, i) { return {n: a.n, c: (isAcc(g, a) && X.lgCol ? X.lgCol(a.n, '') : '') || shade(g.col, i), v: a.v}; }), T);
     h += '<div class="a5c a5sec"><h3>' + (g.people ? L('Semua pihak', 'All people') : L('Semua akun', 'All accounts')) + '<b>' + A.length + '</b></h3>' + A.map(function (a) {
       var sub = esc(a.o || '');
       if (isFix(g)) { var e = eleStats(a.n, a.v); sub += e.pm ? ' · −' + jt(e.pm) + L('/bln', '/mo') : ''; }
       else if (isInv(g)) { var s = invStats(a.n, a.v); if (s.modal) sub += ' · ' + (s.pl >= 0 ? '+' : '−') + jt(s.pl) + L(' dari modal', ' vs capital'); }
       else if (g.people) { var ov = (a.c.p && (isLiab(g) ? a.c.p.utang : a.c.p.piutang) || []).filter(function (l) { return l.jatuhTempo && l.jatuhTempo < today() && l.sisa > 0; }); if (ov.length) sub += ' · <span class="a5tag l">' + L('LEWAT TEMPO', 'OVERDUE') + '</span>'; }
       else if (locked(a.n)) sub += ' · ' + L('terkunci', 'locked');
-      return '<button class="a5row" data-a5="acc" data-g="' + esc(g.id) + '" data-v="' + esc(a.n) + '" style="--c:' + g.col + '"><span class="ic dk">' + gIcon(g) + '</span><span class="tx"><b>' + esc(a.n) + '</b><small>' + sub + '</small></span><span class="am">' + rp(a.v) + '</span><span class="cv">' + IC.ch + '</span></button>';
+      var lg5 = isAcc(g, a) && X.accLogo ? X.accLogo(a.n) : '', ac5 = isAcc(g, a) && X.lgCol ? X.lgCol(a.n, '') : ''; return '<button class="a5row" data-a5="acc" data-g="' + esc(g.id) + '" data-v="' + esc(a.n) + '" style="--c:' + (ac5 || g.col) + '"><span class="ic ' + (lg5 ? 'im' : 'dk') + '">' + (lg5 ? '<img src="' + esc(lg5) + '" alt="">' : gIcon(g)) + '</span><span class="tx"><b>' + esc(a.n) + '</b><small>' + sub + '</small></span><span class="am">' + rp(a.v) + '</span><span class="cv">' + IC.ch + '</span></button>';
     }).join('') + '</div>';
     return h + '</div>';
   }
@@ -284,8 +285,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
       : k === 'pi' ? [['in', L('Catat bayar', 'Record payment'), 'pay'], ['share', L('Nota PNG', 'Receipt PNG'), 'dpnota'], ['out', L('Pinjamkan', 'Lend'), 'lend'], ['clock', L('Riwayat', 'History'), 'dpp']]
       : k === 'ele' ? [['scale', L('Ubah nilai', 'Adjust value'), 'eb'], ['out', L('Catat keluar', 'Record out'), 'out'], ['edit', L('Ubah akun', 'Edit'), 'style'], ['share', L('Bagikan', 'Share'), 'share']]
       : [['out', L('Keluar', 'Out'), 'out'], ['in', L('Masuk', 'In'), 'in'], ['trf', 'Transfer', 'trf'], ['scale', L('Cocokkan', 'Check'), 'eb']];
-    return '<div class="a5 a5a"><div class="a5hero a5ah">' + acard(g, a, 1) + '</div><div class="a5acts" id="a5acts">' + acts.map(function (x) { return '<button data-a5="act" data-v="' + x[2] + '"><i>' + IC[x[0]] + '</i>' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="a5sheet' + (A5.exp ? ' exp' : '') + '" id="a5sheet"><div class="pp"><div class="grab" id="a5grab"><div class="gp"></div><div class="rh">' + L('NOTA AKUN', 'ACCOUNT RECEIPT') + '<b>' + esc(a.n) + '</b>' + esc((a.o ? a.o + ' · ' : '') + g.n) + '</div><button class="shs" data-a5="shacc" aria-label="' + L('Bagikan PNG', 'Share PNG') + '">' + IC.share + '</button></div>' +
+    var ac6 = !g.people && isAcc(g, a) && X.lgCol ? X.lgCol(a.n, '') : '', lg6 = ac6 || (X.accLogo && isAcc(g, a) && X.accLogo(a.n)) ? X.accLogo(a.n) : '';
+    return '<div class="a5 a5a"' + (ac6 ? ' style="--ac:' + ac6 + '"' : '') + '><div class="a5hero a5ah">' + acard(g, a, 1) + '</div><div class="a5acts" id="a5acts">' + acts.map(function (x) { return '<button data-a5="act" data-v="' + x[2] + '"><i>' + IC[x[0]] + '</i>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="a5sheet' + (A5.exp ? ' exp' : '') + '" id="a5sheet"><div class="pp"><div class="grab" id="a5grab"><div class="gp"></div><div class="rh">' + (lg6 ? '<img class="a5lgt" src="' + esc(lg6) + '" alt="">' : '') + L('NOTA AKUN', 'ACCOUNT RECEIPT') + '<b>' + esc(a.n) + '</b>' + esc((a.o ? a.o + ' · ' : '') + g.n) + '</div><button class="shs" data-a5="shacc" aria-label="' + L('Bagikan PNG', 'Share PNG') + '">' + IC.share + '</button></div>' +
       '<div class="fl" id="a5fl">' + flHTML(g) + '</div><div class="ls" id="a5ls">' + listHTML(g, a) + '</div></div></div></div>';
   }
   function cur() { var p = S.page; if (!p || p.name !== 'x42' || p.arg !== 'a5a') return null; var q = String(p.extra || '').split('|'); return findAcc(q[0], q.slice(1).join('|')); }

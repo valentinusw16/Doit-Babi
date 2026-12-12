@@ -365,7 +365,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.3.0';
   function logoImg(n) { try { var r = X.rc.list('akun').filter(function (x) { return x.dompet === n; })[0]; return r && r.logo || ''; } catch (e) { return ''; } }
   function accKel(n) { var d = S.M.dompet && S.M.dompet[n], a = d && S.M.akun[d.KodeAkun]; return a ? a.Kelompok : ''; }
   function lgHTML(n) {
-    var im = logoImg(n); if (im) return '<span class="lg im"><img src="' + esc(im) + '" alt=""></span>';
+    var im = logoImg(n), ac = X.lgCol ? X.lgCol(n, '') : ''; if (im) return '<span class="lg im"' + (ac ? ' style="--ac:' + ac + '"' : '') + '><img src="' + esc(im) + '" alt=""></span>';
     var gi = ''; try { gi = X.genericIco ? X.genericIco(n, accKel(n)) : ''; } catch (e) {}
     return gi ? '<span class="lg gen">' + gi + '</span>' : '<span class="lg" style="background:' + colOf(n) + '">' + esc(String(n).charAt(0)) + '</span>';
   }
@@ -719,7 +719,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v422c'] = '5.3.0';
     if (SH) return;
     var host = document.createElement('div'); host.id = 'm5h'; host.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none;font-family:inherit;color:var(--ink)';
     SH = host.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=5.4.16"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v422c.css?v=5.4.17"><div id="m5c"><div class="scrim" data-a="scrim"></div><div class="form" id="m5f"></div></div><div id="m5t"></div>';
     document.body.appendChild(host);
     SH.addEventListener('click', onClick);
     /* v5.2.9: getar tombol keypad + backspace bisa ditahan */

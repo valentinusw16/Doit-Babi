@@ -41,6 +41,41 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['logo'] = '3.4.0';
     var img = logoOf(kind, key);
     return '<span class="ico aico' + (img ? ' has' : '') + '">' + (img ? '<img src="' + esc(img) + '" alt="">' : generic(nama, kel)) + '</span>';
   };
+
+  /* v5.4.17: warna dominan logo (otomatis), dipakai daftar akun, komposisi, detail akun, pilihan akun */
+  var LC = {}, PEND = {}, LT = 0; try { LC = JSON.parse(localStorage.getItem('doit_lgcol') || '{}'); } catch (e) {}
+  function lkey(img) { return img.length + ':' + img.slice(-32); }
+  function hex2(v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }
+  function domCol(img, cb) {
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var n = 40, cv = document.createElement('canvas'); cv.width = cv.height = n; var cx = cv.getContext('2d', {willReadFrequently: true}); cx.drawImage(im, 0, 0, n, n);
+        var d = cx.getImageData(0, 0, n, n).data, bins = {}, best = null, i, r, g, b, mx, mn, l, sat, h, k, w, o;
+        for (i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue; r = d[i]; g = d[i + 1]; b = d[i + 2]; mx = Math.max(r, g, b); mn = Math.min(r, g, b); if (mx === mn) continue; l = (mx + mn) / 510;
+          sat = (mx - mn) / (255 - Math.abs(mx + mn - 255)); if (sat < 0.3 || l > 0.93 || l < 0.1) continue;
+          h = mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; k = Math.floor(h * 2) % 12; w = sat * (1 - Math.abs(2 * l - 1) + 0.2);
+          o = bins[k] || (bins[k] = {w: 0, r: 0, g: 0, b: 0}); o.w += w; o.r += r * w; o.g += g * w; o.b += b * w;
+        }
+        Object.keys(bins).forEach(function (q) { if (!best || bins[q].w > best.w) best = bins[q]; });
+        if (!best || best.w < 2) return cb('');
+        var R = best.r / best.w, G = best.g / best.w, B = best.b / best.w, lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
+        if (lum > 0.7) { var f = 0.78; R *= f; G *= f; B *= f; }
+        cb('#' + hex2(R) + hex2(G) + hex2(B));
+      } catch (e) { cb(''); }
+    };
+    im.onerror = function () { cb(''); }; im.src = img;
+  }
+  function accLogo(name) { return logoOf('akun', name); }
+  function manCol(name) { try { var d = S.M.dompet && S.M.dompet[name], st = d && X.m4 && X.m4.int && X.m4.int.CSTY && X.m4.int.CSTY[String(d.KodeAkun)]; return st && st.col || ''; } catch (e) { return ''; } }
+  function logoCol(name) {
+    var img = accLogo(name); if (!img) return ''; var k = lkey(img); if (LC[k] != null) return LC[k];
+    if (!PEND[k]) { PEND[k] = 1; domCol(img, function (c) { LC[k] = c; try { localStorage.setItem('doit_lgcol', JSON.stringify(LC)); } catch (e) {} clearTimeout(LT); LT = setTimeout(function () { try { if (c && X.render) X.render(); } catch (e) {} }, 80); }); }
+    return '';
+  }
+  X.accLogo = accLogo;
+  X.lgCol = function (name, fb) { return manCol(name) || logoCol(name) || fb || ''; };
   X.genericIco = generic;
   X.hooks.assetIco = function (d, kel) { return d ? X.assetIco('akun', d.Nama, d.Nama, kel) : ''; };
   function strip(o) { var d = Object.assign({}, o); delete d.id; delete d._oleh; return d; }

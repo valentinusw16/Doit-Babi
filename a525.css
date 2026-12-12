@@ -727,3 +727,8 @@ html[data-dark="1"] .h5tk>button{background:#26303b}
 .h5fxl{max-height:160px;overflow:auto;margin-bottom:6px}
 
 .e5ch button.past:not(.on){opacity:.5}
+
+/* v5.4.17 logo & warna akun */
+.a5row .ic.im{background:#fff;padding:0;overflow:hidden;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent)}.a5row .ic.im img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.a5a[style*="--ac"] .a5acts button i{background:color-mix(in srgb,var(--ac) 16%,#fff);color:var(--ac)}
+.a5lgt{width:22px;height:22px;border-radius:7px;object-fit:cover;vertical-align:-6px;margin-right:8px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ac,#888) 55%,transparent)}
