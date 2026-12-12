@@ -787,3 +787,4 @@ html[data-dark="1"] .bcw .bn,html[data-dark="1"] .e5opt2{color:var(--muted)}
 .a5hero em,.a5hero i{opacity:1}
 html[data-dark="1"] .a5hero{background:rgba(0,0,0,.2)}
 html[data-dark="1"] .a5hero{background:rgba(0,0,0,.24)!important}
+.e5av.im{background:#fff;overflow:hidden}.e5av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}

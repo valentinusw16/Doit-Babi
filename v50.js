@@ -39,16 +39,35 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
 
   /* ---------- foto kartu (per perangkat) ---------- */
   function bgKey(id) { return 'doit_cbg2_' + ((S.cfg && S.cfg.user) || '') + '_' + id; }
-  function bgGet(id) { try { var o = JSON.parse(localStorage.getItem(bgKey(id)) || 'null'); return o && o.img ? o : null; } catch (e) { return null; } }
-  function bgSet(id, o) { try { if (o && o.img) localStorage.setItem(bgKey(id), JSON.stringify(o)); else localStorage.removeItem(bgKey(id)); return true; } catch (e) { return false; } }
+  /* v5.4.22: foto kartu & wallpaper disinkron lewat rc 'tampilan' (lokal hanya cache) */
+  function rcId(kind, id) { return (kind === 'bg' ? 'BGK-' : 'WPP-') + ((S.cfg && S.cfg.user) || '') + (id ? '-' + id : ''); }
+  function rcRec(key) { try { return X.rc.list('tampilan').filter(function (x) { return x.id === key; })[0] || null; } catch (e) { return null; } }
+  function rcLoaded() { try { return !!(S.rencana && S.rencana.length); } catch (e) { return false; } }
+  function fitImg(u, maxChars) {
+    return new Promise(function (ok) { if (!u || u.length <= maxChars) return ok(u); var im = new Image(); im.onerror = function () { ok(u); };
+      im.onload = function () { var q = .7, mx = Math.max(im.width, im.height), r; do { var sc = Math.min(1, mx / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); r = cv.toDataURL('image/jpeg', q); q -= .06; mx = Math.round(mx * .88); } while (r.length > maxChars && q > .25); ok(r); }; im.src = u; });
+  }
+  function rcPut(key, data) { try { if (data && data.jenis === 'wallpaper' && !data.img) return X.rc.save('tampilan', data, key); if (data && data.img) return fitImg(data.img, 32000).then(function (im) { var d = Object.assign({}, data, {img: im}); return X.rc.save('tampilan', d, key); }); var r = rcRec(key); if (r) return X.rc.remove(key); } catch (e) {} return Promise.resolve(); }
+  function bgGet(id) {
+    var r = rcRec(rcId('bg', id)); if (r && r.img) return {img: r.img, dim: r.dim, pos: r.pos};
+    try { var o = JSON.parse(localStorage.getItem(bgKey(id)) || 'null'); return o && o.img ? o : null; } catch (e) { return null; }
+  }
+  function bgSet(id, o) { try { if (o && o.img) localStorage.setItem(bgKey(id), JSON.stringify(o)); else localStorage.removeItem(bgKey(id)); } catch (e) { if (o && o.img) { /* lokal penuh: tetap coba sinkron */ } }
+    rcPut(rcId('bg', id), o && o.img ? {jenis: 'kartubg', img: o.img, dim: o.dim, pos: o.pos} : null).catch(function () {}); return true; }
+  var SYN = 0;
+  function syncUp() {
+    if (SYN || !rcLoaded()) return; SYN = 1;
+    ['nw', 'aset', 'liab'].forEach(function (k) { if (rcRec(rcId('bg', k))) return; try { var o = JSON.parse(localStorage.getItem(bgKey(k)) || 'null'); if (o && o.img) rcPut(rcId('bg', k), {jenis: 'kartubg', img: o.img, dim: o.dim, pos: o.pos}).catch(function () {}); } catch (e) {} });
+  }
   function bgCss(o) {
     if (!o) return '';
-    var dm = Math.max(0, Math.min(.85, (o.dim == null ? 45 : o.dim) / 100)), pos = {top: '0%', center: '50%', bottom: '100%'}[o.pos] || '50%';
+    var dm = Math.max(0, Math.min(.85, (o.dim == null ? 30 : o.dim) / 100)), pos = {top: '0%', center: '50%', bottom: '100%'}[o.pos] || '50%';
     return 'background-image:linear-gradient(rgba(0,0,0,' + (dm * .7).toFixed(2) + '),rgba(0,0,0,' + dm.toFixed(2) + ')),url(\'' + o.img + '\');background-size:cover;background-position:50% ' + pos + ';';
   }
 
   /* ---------- kartu ---------- */
   function card(c, d) {
+    if (!SYN) setTimeout(syncUp, 2500);
     var id = c.id, hide = !!M.hide, v = c.tot, subj, label, l, ph = bgGet(id), ic, title = c.n;
     if (id === 'nw') {
       var y = ytd(d), up = y && y.d >= 0;
@@ -124,7 +143,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
     return '<h3>' + L('Foto kartu', 'Card photo') + '</h3><div class="m-sub">' + L('Foto hanya tersimpan di HP ini. Teks tetap terbaca karena latar digelapkan.', 'Saved on this phone only. Text stays readable because the photo is darkened.') + '</div>' +
       '<div class="v5ptabs">' + tabs + '</div>' + prev +
       '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih dari galeri', 'Choose from gallery') + '<input type="file" accept="image/*" hidden data-v50f="1"></label>' + (o.img ? '<button class="v5pb dn" data-v50x="pdel">' + L('Hapus', 'Remove') + '</button>' : '') + '</div>' +
-      (o.img ? '<div class="x-fld"><label>' + L('Gelapkan latar', 'Darken') + ' · <span id="v5dv">' + (o.dim == null ? 45 : o.dim) + '</span>%</label><input type="range" min="10" max="80" value="' + (o.dim == null ? 45 : o.dim) + '" data-v50x="pdim" class="x-rng"></div><div class="v5ptabs">' + pos + '</div>' : '') +
+      (o.img ? '<div class="x-fld"><label>' + L('Gelapkan latar', 'Darken') + ' · <span id="v5dv">' + (o.dim == null ? 30 : o.dim) + '</span>%</label><input type="range" min="10" max="80" value="' + (o.dim == null ? 45 : o.dim) + '" data-v50x="pdim" class="x-rng"></div><div class="v5ptabs">' + pos + '</div>' : '') +
       Z.foot('<button class="x-b2" data-v50x="pcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="psave">' + L('Simpan', 'Save') + '</button>');
   }
   function openPhoto(id) {
@@ -157,7 +176,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   });
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50f]') || !el.files || !el.files[0] || !TMP) return;
-    Z.shrinkImg(el.files[0], 800, .72).then(function (img) { var o = TMP[CUR]; o.img = img; if (o.dim == null) o.dim = 45; if (!o.pos) o.pos = 'center'; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
+    Z.shrinkImg(el.files[0], 800, .72).then(function (u) { return fitImg(u, 32000); }).then(function (img) { var o = TMP[CUR]; o.img = img; if (o.dim == null) o.dim = 28; if (!o.pos) o.pos = 'center'; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
   });
   
 
@@ -165,8 +184,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   /* ---------- v5.2.9 wallpaper latar lengkung (per perangkat) ---------- */
   var WPS = ['cahaya', 'garis', 'gelombang', 'foto'];
   function wpKey() { return 'doit_wp_' + ((S.cfg && S.cfg.user) || ''); }
-  function wpGet() { try { var o = JSON.parse(localStorage.getItem(wpKey()) || 'null'); return o && WPS.indexOf(o.t) >= 0 ? o : {t: 'cahaya'}; } catch (e) { return {t: 'cahaya'}; } }
-  function wpSet(o) { try { localStorage.setItem(wpKey(), JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function wpGet() {
+    try { var o = JSON.parse(localStorage.getItem(wpKey()) || 'null'); return o && WPS.indexOf(o.t) >= 0 ? o : {t: 'cahaya'}; } catch (e) { return {t: 'cahaya'}; } }
+  function wpSet(o) { try { localStorage.setItem(wpKey(), JSON.stringify(o)); } catch (e) {} return true; }
   var WAVE = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 360' preserveAspectRatio='none'%3E%3Cpath d='M0 200C80 150 160 250 250 200S400 140 470 190V360H0Z' fill='%23fff' fill-opacity='.07'/%3E%3Cpath d='M0 250C90 210 170 300 260 250S410 200 470 240V360H0Z' fill='%23fff' fill-opacity='.07'/%3E%3Cpath d='M0 120C100 70 180 170 270 120S410 60 470 110V0H0Z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E\") 0 0/100% 100% no-repeat";
   function wpLayers(o) {
     var t = (o && o.t) || 'cahaya';
@@ -207,7 +227,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   }, true);
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.matches || !el.matches('[data-v50w]') || !el.files || !el.files[0] || !WT) return;
-    Z.shrinkImg(el.files[0], 1000, .74).then(function (img) { WT.t = 'foto'; WT.img = img; Z.resheet(wpHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
+    Z.shrinkImg(el.files[0], 1000, .74).then(function (u) { return fitImg(u, 32000); }).then(function (img) { WT.t = 'foto'; WT.img = img; Z.resheet(wpHTML()); }).catch(function () { X.toast(L('Foto tidak bisa dibaca', 'Could not read the photo')); });
   });
   wpApply();
   /* v5.2.9: geser kegelapan & blur -> pratinjau langsung di lengkung */

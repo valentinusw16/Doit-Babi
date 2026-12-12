@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.19';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.24';
 /* Do it v5.2.9 - modul Event baru (HP). Disimpan sebagai rc tipe 'event' (v:5), tetap berisi nama/tag/mulai/selesai/anggaran
    agar halaman lama tetap terbaca. Keanggotaan transaksi lewat TAG event (tersimpan di transaksi, bisa dicatat dua pengguna);
    pos biaya lewat links di dokumen event (atau dicocokkan dari nama). Pribadi/bersama, persetujuan pasangan (+ WhatsApp),
@@ -139,7 +139,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.19';
     if (e.status === 'wait') return '<span class="a5tag w">' + (e.own === me() ? L('MENUNGGU ', 'AWAITING ') + esc(partner(e.own)).toUpperCase() : L('MINTA PERSETUJUANMU', 'NEEDS YOUR OK')) + '</span>';
     var p = phase(e); return '<span class="a5tag ' + (p === 'run' ? 'g' : p === 'close' ? 'w' : 'a') + '">' + PHL[p].toUpperCase() + '</span>';
   }
-  function avOf(w) { var c = w === me() ? '#3f7568' : users().indexOf(w) >= 0 ? '#7a6a9a' : '#a08545'; return '<span class="e5av" style="--c:' + c + '">' + esc(String(w).slice(0, 2).toUpperCase()) + '</span>'; }
+  function avOf(w) { var c = w === me() ? '#3f7568' : users().indexOf(w) >= 0 ? '#7a6a9a' : '#a08545', im = ''; try { im = X.foto && X.foto.avImg ? X.foto.avImg(w) : ''; } catch (x) {} return '<span class="e5av' + (im ? ' im' : '') + '" style="--c:' + c + '">' + (im ? '<img src="' + esc(im) + '" alt="">' : esc(String(w).slice(0, 2).toUpperCase())) + '</span>'; }
   function whoOf(e) { return e.shared && e.who && e.who.length ? e.who : [e.own]; }
   function avs(e) { var w = whoOf(e).slice(0, 4); return '<span class="e5avs">' + w.map(avOf).join('') + '</span>'; }
   function mt(p) { return p.m === 't' ? '<span class="b5mt t">' + L('TERJADWAL', 'SCHEDULED') + '</span>' : p.m === 'r' ? '<span class="b5mt r">' + L('RINCIAN', 'ITEMIZED') + '</span>' : '<span class="b5mt p">' + L('PERKIRAAN', 'ESTIMATE') + '</span>'; }

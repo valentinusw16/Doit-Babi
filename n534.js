@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.19';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.24';
 /* Do it v5.4.4 - Laporan event A4 (PDF) dan itinerary bertema e-ticket / boarding pass, warna mengikuti tiket event.
    Digambar di canvas (Poppins/Courier), lalu dirakit menjadi PDF tanpa pustaka luar. */
 (function () {
@@ -41,7 +41,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.19';
   Doc.prototype.ln = function (x1, y1, x2, y2, col, dash, lw) { var c = this.c; c.beginPath(); c.setLineDash(dash || []); c.strokeStyle = col || LINE; c.lineWidth = lw || 1; c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); };
   Doc.prototype.dot = function (x, y, r, col) { var c = this.c; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.fill(); };
   Doc.prototype.need = function (h) { if (this.y + h > H - 54) this.page(false); };
-  Doc.prototype.av = function (x, y, r, name, idx) { this.dot(x, y, r, OC[idx % OC.length]); this.t(String(name).slice(0, 2).toUpperCase(), x, y + r * 0.36, {size: r * 0.95, w: 700, color: '#fff', align: 'center'}); };
+  Doc.prototype.av = function (x, y, r, name, idx) { var im = this.avm && this.avm[name]; if (im) { var c = this.c; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); var sc = Math.max(2 * r / im.width, 2 * r / im.height); c.drawImage(im, x - im.width * sc / 2, y - im.height * sc / 2, im.width * sc, im.height * sc); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = 1.2; c.strokeStyle = '#fff'; c.stroke(); return; } this.dot(x, y, r, OC[idx % OC.length]); this.t(String(name).slice(0, 2).toUpperCase(), x, y + r * 0.36, {size: r * 0.95, w: 700, color: '#fff', align: 'center'}); };
   Doc.prototype.sec = function (title, right) {
     this.need(40); this.y += 8; this.t(title, M, this.y + 10, {size: 10.5, w: 700, color: this.col, sp: 1.3}); if (right) this.t(right, W - M, this.y + 10, {size: 8.5, color: MUT, align: 'right'}); this.ln(M, this.y + 17, W - M, this.y + 17, this.col, null, 1.4); this.y += 28;
   };
@@ -167,9 +167,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.19';
     var d = this.d, c = this.c, col = this.col, x = M, y = 30, w = CW, h = 268, sw = 172, mw = w - sw, ph = 122, self = this, it = kind === 'itin';
     c.save(); c.shadowColor = 'rgba(70,50,20,.16)'; c.shadowBlur = 16; c.shadowOffsetY = 5; this.rr(x, y, w, h, 16, TKF); c.restore(); this.rr(x, y, w, h, 16, null, '#e4d6b8', 1);
     c.save(); this.rr(x, y, w, h, 16); c.clip();
-    var im = this.cov; if (im) { var sc = Math.max(mw / im.width, ph / im.height), dw = im.width * sc, dh = im.height * sc; c.drawImage(im, x + (mw - dw) / 2, y + (ph - dh) / 2, dw, dh); }
+    var im = this.cov; if (im) { var sc = Math.max(mw / im.width, ph / im.height), dw = im.width * sc, dh = im.height * sc; c.save(); c.beginPath(); c.rect(x, y, mw, ph); c.clip(); c.drawImage(im, x + (mw - dw) / 2, y + (ph - dh) / 2, dw, dh); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x, y, mw, ph); c.restore(); }
     else { var g = c.createLinearGradient(x, y, x + mw, y + ph); g.addColorStop(0, col); g.addColorStop(1, mix(col, '#000000', .45)); c.fillStyle = g; c.fillRect(x, y, mw, ph); c.fillStyle = 'rgba(255,255,255,.09)'; c.beginPath(); c.arc(x + mw - 70, y + 10, 90, 0, 7); c.fill(); }
-    var gg = c.createLinearGradient(0, y, 0, y + ph); gg.addColorStop(0, 'rgba(0,0,0,.28)'); gg.addColorStop(.5, 'rgba(0,0,0,0)'); c.fillStyle = gg; c.fillRect(x, y, mw, ph);
+    var gg = c.createLinearGradient(0, y, 0, y + ph); gg.addColorStop(0, 'rgba(0,0,0,.5)'); gg.addColorStop(.45, 'rgba(0,0,0,0)'); c.fillStyle = gg; c.fillRect(x, y, mw, ph);
     c.fillStyle = col; c.fillRect(x + mw, y, sw, 12); c.restore();
     var lab = it ? 'ITINERARY' : L('LAPORAN EVENT', 'EVENT REPORT'), lw = this.wd(lab, 8, 700) + 24; this.rr(x + 16, y + 14, lw + 2, 20, 10, 'rgba(255,255,255,.94)'); this.t(lab, x + 17 + lw / 2 + 1, y + 27.5, {size: 8, w: 700, color: col, align: 'center', sp: 1.4});
     this.t(L('E-TIKET · ', 'E-TICKET · ') + String(d.id || '').slice(-6).toUpperCase(), x + mw - 16, y + 27.5, {size: 7.5, mono: true, color: 'rgba(255,255,255,.9)', align: 'right', sp: 1});
@@ -212,7 +212,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.19';
     if (d.off) items.push([RED, d.off + L(' transaksi di luar rencana · ', ' off-plan transactions · ') + rp(d.offAmt)]);
     d.cats.forEach(function (k) { if (!k.off && !pre && k.plan && k.act > k.plan) items.push([RED, k.g + L(' melebihi pagu ', ' over budget ') + rp(k.act - k.plan)]); });
     if (d.ph === 'run') items.push([d.proj > d.T ? RED : GRN, L('Proyeksi akhir ≈ ', 'Projected ≈ ') + rp(d.proj)]);
-    if (d.sb != null && d.sb < d.T) items.push([RED, L('Dana ', 'Funds ') + (d.src || '') + L(' kurang ', ' short ') + rp(d.T - d.sb)]);
+    if (d.fn && d.fn.gap > 0 && d.ph !== 'final' && d.ph !== 'close') items.push([RED, L('Dana ', 'Funds ') + (d.src || '') + L(' kurang ', ' short ') + rp(d.fn.gap) + L(' untuk sisa kebutuhan', ' for remaining needs')]);
     if (d.bal) items.push([GRN, d.bal]);
     if (d.cl.length) { var un = d.cl.filter(function (c) { return !c.ok; }).length; items.push([MUT, 'Checklist: ' + (d.cl.length - un) + '/' + d.cl.length + L(' selesai', ' done')]); }
     if (!items.length) items.push([GRN, L('Tidak ada peringatan', 'No warnings')]); return items;
@@ -279,13 +279,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.19';
     try { rc = X.rc.list('tampilan') || []; } catch (e) {}
     return Promise.all(names.map(function (n) { return new Promise(function (ok) { var src = st[n]; if (!src) { var f = rc.filter(function (r) { return r.jenis === 'ttd' && r.nama === n && r.img; })[0]; src = f && f.img; } if (!src) return ok(); var im = new Image(); im.onload = function () { out[n] = im; ok(); }; im.onerror = ok; im.src = src; }); })).then(function () { return out; });
   }
+  function loadAvs(d) { var ns = (d.who || d.ppl || []).slice(0, 6), o = {}; return Promise.all(ns.map(function (n) { var u = ''; try { u = X.foto && X.foto.avImg ? X.foto.avImg(n) : ''; } catch (e) {} return loadImg(u).then(function (im) { if (im) o[n] = im; }); })).then(function () { return o; }); }
   function loadImg(u) { return new Promise(function (ok) { if (!u) return ok(null); var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u; }); }
   function loadPhotos(d) { return Promise.all((d.fo || []).map(function (u) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u; }); })); }
-  function render(d, o, r) { o = o || {inf: 1, ang: 1, ag: 1, rv: 1, tx: 1, sah: 1}; var doc = new Doc(d); doc.sigs = r[0]; doc.phs = r[1]; doc.cov = r[2]; doc.ticket('rep');
+  function render(d, o, r) { o = o || {inf: 1, ang: 1, ag: 1, rv: 1, tx: 1, sah: 1}; var doc = new Doc(d); doc.sigs = r[0]; doc.phs = r[1]; doc.cov = r[2]; doc.avm = r[3]; doc.ticket('rep');
     if (o.inf) doc.info(); if (o.ang) doc.budget(); if (o.ag) { doc.need(150); doc.agenda(); } if (o.rv) doc.review(); if (o.tx) doc.trans(); if (o.sah) doc.sah(); doc.footers(); return doc; }
   function build(d, o, asUrls) {
     return (X.nota && X.nota.fonts ? X.nota.fonts() : Promise.resolve()).then(function () {
-      return Promise.all([loadSigs(d), loadPhotos(d), loadImg(d.cov)]).then(function (r) { var doc = render(d, o, r);
+      return Promise.all([loadSigs(d), loadPhotos(d), loadImg(d.cov), loadAvs(d)]).then(function (r) { var doc = render(d, o, r);
       return asUrls ? doc.pages.map(function (cv) { return cv.toDataURL('image/jpeg', 0.82); }) : mkPdf(doc.pages.map(function (cv) { return b64u8(cv.toDataURL('image/jpeg', 0.9)); }), 'Laporan Event ' + d.nama, doc.links); });
     });
   }
@@ -302,8 +303,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.4.19';
   function itin(d) {
     toast(L('Menyiapkan PDF…', 'Preparing PDF…'));
     return (X.nota && X.nota.fonts ? X.nota.fonts() : Promise.resolve()).then(function () {
-      return loadImg(d.cov).then(function (cov) {
-      var doc = new Doc(d), col = doc.col; doc.lab = 'ITINERARY'; doc.cov = cov; doc.ticket('itin');
+      return Promise.all([loadImg(d.cov), loadAvs(d)]).then(function (rr) { var cov = rr[0];
+      var doc = new Doc(d), col = doc.col; doc.lab = 'ITINERARY'; doc.cov = cov; doc.avm = rr[1]; doc.ticket('itin');
       if (!d.days.length) { doc.t(L('Agenda belum diisi.', 'No agenda yet.'), M, doc.y + 10, {size: 11, color: MUT}); doc.y += 30; }
       d.days.forEach(function (dy, di) {
         doc.sec(L('Hari ', 'Day ') + (di + 1) + ' · ' + dy.label, dy.rows.length + L(' agenda', ' items'));
