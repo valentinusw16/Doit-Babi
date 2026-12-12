@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.6';
-/* Do it v5.5.6 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.7';
+/* Do it v5.5.7 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
    Bulanan = A4 portrait (per kelompok + banding bulan lalu). Tahunan = A4 landscape (tabel 12 bulan + total).
    Kertas putih (ramah cetak), aksen mengikuti tema aplikasi; catatan otomatis, nomor dokumen, TTD dua user. Maksimal 1 halaman.
    Digambar di canvas, dibagikan sebagai PNG atau PDF (tanpa pustaka luar). */
@@ -68,8 +68,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.6';
   function header(P, d, M, logo) {
     var w = P.w, land = d.land, g = P.c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, P.a); g.addColorStop(1, P.b); P.c.fillStyle = g; P.c.fillRect(0, 0, w, 6);
     var y0 = land ? 30 : 38, r = land ? 20 : 24;
-    P.c.save(); P.c.beginPath(); P.c.arc(M + r, y0 + r - 2, r, 0, 7); P.c.fillStyle = BAND; P.c.fill(); P.c.clip(); if (logo) P.c.drawImage(logo, M + 1, y0 - r + 2 + 1, r * 2 - 2, r * 2 - 2); else P.t('D', M + r, y0 + r + 6, {size: 20, w: 800, color: P.b, align: 'center'}); P.c.restore();
-    var tx = M + r * 2 + 14; P.t(L('LAPORAN KEUANGAN', 'FINANCIAL REPORT'), tx, y0 + 2, {size: 8.5, w: 700, color: P.a, sp: 2});
+    var ps = logo || [], off = r * 1.15, k;
+    for (k = ps.length - 1; k >= 0; k--) { var cx = M + r + k * off, cy = y0 + r - 2, q = ps[k];
+      P.c.save(); P.c.beginPath(); P.c.arc(cx, cy, r, 0, 7); P.c.fillStyle = '#fff'; P.c.fill(); P.c.restore();
+      P.c.save(); P.c.beginPath(); P.c.arc(cx, cy, r - 2, 0, 7); P.c.fillStyle = BAND; P.c.fill(); P.c.clip();
+      if (q.img) { var iw = q.img.width, ih = q.img.height, sc = Math.max((r * 2 - 4) / iw, (r * 2 - 4) / ih); P.c.drawImage(q.img, cx - iw * sc / 2, cy - ih * sc / 2, iw * sc, ih * sc); } else P.t((q.name || 'D').charAt(0).toUpperCase(), cx, cy + 7, {size: 19, w: 800, color: P.b, align: 'center'});
+      P.c.restore(); P.c.save(); P.c.beginPath(); P.c.arc(cx, cy, r - 1, 0, 7); P.c.strokeStyle = LINE; P.c.lineWidth = 1; P.c.stroke(); P.c.restore(); }
+    var tx = M + r * 2 + Math.max(0, ps.length - 1) * off + 14; P.t(L('LAPORAN KEUANGAN', 'FINANCIAL REPORT'), tx, y0 + 2, {size: 8.5, w: 700, color: P.a, sp: 2});
     P.t(d.title, tx, y0 + (land ? 24 : 28), {size: land ? 22 : 26, w: 700, serif: true}); P.t(d.fam + ' · ' + d.scope, tx, y0 + (land ? 40 : 46), {size: 10.5, w: 500, color: MUT});
     var rx = w - M; P.t(d.p.y ? L('Tahun ', 'Year ') + d.p.lab : d.p.lab, rx, y0 + 12, {size: land ? 16 : 18, w: 700, serif: true, align: 'right'});
     P.t(d.p.y ? L('1 Januari – ', '1 January – ') + fds(d.pe) : fds(d.p.start) + ' – ' + fds(d.pe), rx, y0 + 28, {size: 9.5, w: 500, color: MUT, align: 'right'});
@@ -344,7 +349,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.6';
     footer(P, M, d, r.meth); return {cv: cv, d: d};
   }
   function make(kind, o) {
-    return (X.nota.fonts ? X.nota.fonts() : Promise.resolve()).then(function () { var us = users(); var pp = M42.per(o || 0); return Promise.all([loadImg('icon-192.png')].concat(us.map(function (n) { return loadImg(repSig(kind, pp, n)); }))).then(function (r) { var sigs = {}; us.forEach(function (n, i) { if (r[i + 1]) sigs[n] = r[i + 1]; }); var so = M42.R.o; M42.R.o = o || 0; try { return draw(kind, r[0], sigs); } finally { M42.R.o = so; } }); });
+    return (X.nota.fonts ? X.nota.fonts() : Promise.resolve()).then(function () { var us = users(); var pp = M42.per(o || 0); var own0 = M42.own(), lg = own0 && own0.pemilik ? [own0.pemilik] : us, ph = (X.x42 && X.x42.photoOf) || function () { return ''; }; return Promise.all([Promise.all(lg.map(function (n) { return loadImg(ph(n)).then(function (im) { return {name: n, img: im}; }); }))].concat(us.map(function (n) { return loadImg(repSig(kind, pp, n)); }))).then(function (r) { var sigs = {}; us.forEach(function (n, i) { if (r[i + 1]) sigs[n] = r[i + 1]; }); var so = M42.R.o; M42.R.o = o || 0; try { return draw(kind, r[0], sigs); } finally { M42.R.o = so; } }); });
   }
 
   /* ---------- PDF ---------- */
@@ -372,11 +377,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.6';
     return '<div class="rp7-ttd"><b>' + L('Tanda tangan', 'Signatures') + '</b>' + ls.map(function (q) { var has = !!sigRec(kind, p, q[1]); return '<button class="rp7-tb' + (has ? ' ok' : '') + '" data-xr="ttd" data-n="' + esc(q[1]) + '">' + pe + '<span><small>' + q[0] + '</small>' + esc(q[1]) + '</span><i>' + (has ? L('Sudah', 'Signed') : L('Tambah', 'Add')) + '</i></button>'; }).join('') + '</div>';
   }
   function padHTML(kind, n) {
-    var p = M42.per(CURO), has = !!sigRec(kind, p, n), mine = sigSrc(n);
+    var p = M42.per(CURO), r = sigRec(kind, p, n), mine = sigSrc(n), im = r && r.img || mine;
     return '<h3 class="x-sh-t">' + L('Tanda tangan · ', 'Signature · ') + esc(n) + '</h3><div class="x-sh-s">' + L(KIND[kind], KIND_EN[kind]) + ' · ' + esc(p.lab) + '</div>' +
-      '<canvas id="rppad" class="ttdp" width="640" height="260" style="height:130px"></canvas>' +
-      '<div class="rp7-row">' + (mine ? '<button class="x-b2" data-xr="ttduse" data-n="' + esc(n) + '">' + L('Pakai TTD tersimpan', 'Use saved signature') + '</button>' : '') + (has ? '<button class="x-b2" data-xr="ttddel" data-n="' + esc(n) + '">' + L('Hapus TTD', 'Remove') + '</button>' : '') + '</div>' +
-      Z.foot('<button class="x-b2" data-xr="ttdclr">' + L('Hapus coretan', 'Clear') + '</button>', '<button class="x-b1" data-xr="ttdsave" data-n="' + esc(n) + '">' + L('Simpan', 'Save') + '</button>');
+      (im ? '<div class="rp7-sg"><img src="' + esc(im) + '" alt=""></div>' : '<div class="rp7-sg none">' + L('Tanda tangan ' + n + ' belum didaftarkan. Daftarkan di Pengaturan › Tanda tangan saya.', n + "'s signature is not registered. Set it in Settings › My signature.") + '</div>') +
+      '<div class="rp7-row">' + (r ? '<button class="x-b2" data-xr="ttddel" data-n="' + esc(n) + '">' + L('Hapus dari laporan', 'Remove from report') + '</button>' : '') + (!r && mine ? '<button class="x-b1" data-xr="ttduse" data-n="' + esc(n) + '">' + L('Pakai tanda tangan ini', 'Use this signature') + '</button>' : '') + '<button class="x-b2" data-xr="prev">' + L('Kembali', 'Back') + '</button></div>';
   }
   function ttdSave(kind, n, img) {
     var p = M42.per(CURO), r = sigRec(kind, p, n), body = {jenis: 'lapttd', key: pKey(kind, p), nama: n, img: img};
@@ -402,12 +406,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.6';
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-xr]'); if (!el) return; var k = el.dataset.xr; if (!/^(prev|png|pdf|ttd|ttdclr|ttdsave|ttduse|ttddel)$/.test(k)) return; e.stopPropagation(); e.preventDefault();
     var nm = el.dataset.n;
-    if (k === 'ttd') { PD.drawn = 0; return Z.resheet(padHTML(CURK, nm)); }
+    if (k === 'ttd') { if (!sigRec(CURK, M42.per(CURO), nm) && sigSrc(nm)) return ttdSave(CURK, nm, sigSrc(nm)); return Z.resheet(padHTML(CURK, nm)); }
     if (k === 'ttdclr') { var cv = document.getElementById('rppad'); if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); PD.drawn = 0; return; }
     if (k === 'ttdsave') { var cv2 = document.getElementById('rppad'); if (!cv2 || !PD.drawn) return toast(L('Gambar tanda tangan dulu', 'Draw the signature first')); return ttdSave(CURK, nm, cv2.toDataURL('image/png')); }
     if (k === 'ttduse') return ttdSave(CURK, nm, sigSrc(nm));
     if (k === 'ttddel') return ttdSave(CURK, nm, '');
-    if (k === 'prev') return open(el.dataset.v || CURK);
+    if (k === 'prev') return open(el.dataset.v || CURK, CURO);
     if (!LAST) return; if (k === 'png') X.nota.share(LAST.cv, fname(LAST.d), L('Laporan keuangan', 'Financial report')); else sharePdf(LAST);
   }, true);
   var IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
