@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.19';
 /* Do it v5.2.9 - modul Event baru (HP). Disimpan sebagai rc tipe 'event' (v:5), tetap berisi nama/tag/mulai/selesai/anggaran
    agar halaman lama tetap terbaca. Keanggotaan transaksi lewat TAG event (tersimpan di transaksi, bisa dicatat dua pengguna);
    pos biaya lewat links di dokumen event (atau dicocokkan dari nama). Pribadi/bersama, persetujuan pasangan (+ WhatsApp),
@@ -140,7 +140,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
     var p = phase(e); return '<span class="a5tag ' + (p === 'run' ? 'g' : p === 'close' ? 'w' : 'a') + '">' + PHL[p].toUpperCase() + '</span>';
   }
   function avOf(w) { var c = w === me() ? '#3f7568' : users().indexOf(w) >= 0 ? '#7a6a9a' : '#a08545'; return '<span class="e5av" style="--c:' + c + '">' + esc(String(w).slice(0, 2).toUpperCase()) + '</span>'; }
-  function avs(e) { var w = (e.who && e.who.length ? e.who : [e.own]).slice(0, 4); return '<span class="e5avs">' + w.map(avOf).join('') + '</span>'; }
+  function whoOf(e) { return e.shared && e.who && e.who.length ? e.who : [e.own]; }
+  function avs(e) { var w = whoOf(e).slice(0, 4); return '<span class="e5avs">' + w.map(avOf).join('') + '</span>'; }
   function mt(p) { return p.m === 't' ? '<span class="b5mt t">' + L('TERJADWAL', 'SCHEDULED') + '</span>' : p.m === 'r' ? '<span class="b5mt r">' + L('RINCIAN', 'ITEMIZED') + '</span>' : '<span class="b5mt p">' + L('PERKIRAAN', 'ESTIMATE') + '</span>'; }
   function icard(k, ic, h, v, c) { return '<div class="a5ic" style="--k:' + k + '"><div class="h"><span class="bg">' + ic + '</span>' + h + '</div><div class="v">' + v + '</div><div class="c">' + c + '</div></div>'; }
   function tag(s) { return '<span class="a5tag ' + s[0] + '">' + s[1] + '</span>'; }
@@ -711,7 +712,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
     return h + '</div>';
   }
   function lzWho(e) {
-    var tx = txs(e), by = {}, Uu = usd(e), w = (e.who && e.who.length ? e.who : [e.own]);
+    var tx = txs(e), by = {}, Uu = usd(e), w = whoOf(e);
     tx.forEach(function (x) { var o = x.PemilikDompet || x.DicatatOleh || e.own; by[o] = by[o] || {a: 0, n: 0}; by[o].a += +x.Jumlah; by[o].n++; });
     w.forEach(function (o) { by[o] = by[o] || {a: 0, n: 0}; });
     var h = '<div class="lz-h"><h3>' + L('Per orang', 'Per person') + '</h3><span>' + L('siapa membayar', 'who paid') + '</span></div><div class="lz-card">' + w.map(function (o) { return '<div class="lz-pp">' + avOf(o) + '<div><b>' + esc(o) + '</b><small>' + by[o].n + L(' transaksi', ' transactions') + '</small></div><div class="am"><b>' + rp(by[o].a) + '</b><small>' + Math.round(Uu ? by[o].a / Uu * 100 : 0) + '%</small></div></div>'; }).join('');
@@ -759,7 +760,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
     if (d.off) out.push(['bad', d.off + L(' transaksi di luar rencana · ', ' off-plan transactions · ') + rp(d.offAmt)]);
     d.cats.forEach(function (k) { if (!k.off && !pre && k.plan && k.act > k.plan) out.push(['bad', k.g + L(' melebihi pagu ', ' over budget ') + rp(k.act - k.plan)]); });
     if (d.ph === 'run') out.push([d.proj > d.T ? 'bad' : 'ok', L('Proyeksi akhir ≈ ', 'Projected ≈ ') + rp(d.proj) + (d.proj > d.T ? L(' (melebihi pagu)', ' (over budget)') : L(' (masih di bawah pagu)', ' (within budget)'))]);
-    if (d.sb != null && d.sb < d.T) out.push(['bad', L('Dana ', 'Funds ') + (d.src || '') + L(' kurang ', ' short ') + rp(d.T - d.sb)]);
+    var fg = d.fn; if (fg && fg.gap > 0 && d.ph !== 'final' && d.ph !== 'close') out.push(['bad', L('Dana ', 'Funds ') + (d.src || '') + L(' kurang ', ' short ') + rp(fg.gap) + L(' untuk sisa kebutuhan', ' for remaining needs')]);
     if (d.bal) out.push(['ok', d.bal]);
     if (d.cl.length) out.push(['mut', L('Checklist ', 'Checklist ') + d.cl.filter(function (c) { return c.ok; }).length + '/' + d.cl.length + L(' selesai', ' done')]);
     if (!out.length) out.push(['ok', L('Tidak ada peringatan', 'No warnings')]);
@@ -882,7 +883,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
     var un = (e.pos || []).filter(function (x) { return !assigned[x.id]; }).map(posOf);
     var mapTx = function (x) { var q = (e.pos || []).filter(function (z) { return z.id === x._ep; })[0]; return {t: fd(x.Waktu.substr(0, 10)), name: x.Barang || x.Toko || '-', pos: q ? q.n : '', off: x._ep === '_', who: x.PemilikDompet || x.DicatatOleh || '', amt: +x.Jumlah}; };
     var before = tx.filter(function (x) { return x.Waktu.substr(0, 10) < e.mulai; }).map(mapTx), after = tx.filter(function (x) { return x.Waktu.substr(0, 10) > (e.selesai || e.mulai); }).map(mapTx);
-    var gs = [], by = {}, w = (e.who && e.who.length ? e.who : [e.own]);
+    var gs = [], by = {}, w = whoOf(e);
     (e.pos || []).forEach(function (x) { if (gs.indexOf(x.g) < 0) gs.push(x.g); });
     var cats = gs.map(function (g) { var gl = e.pos.filter(function (x) { return x.g === g; }); return {g: g, c: pc(g)[0], plan: sum(gl, pagu), act: sum(gl, function (x) { return used(e, x.id); })}; });
     var offT = tx.filter(function (x) { return x._ep === '_'; }); if (offT.length) cats.push({g: L('Di luar rencana', 'Off-plan'), c: '#b5452f', plan: 0, act: sum(offT, function (x) { return +x.Jumlah; }), off: 1});
@@ -895,7 +896,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
     days0.forEach(function (dy) { dy.rows.forEach(function (r) { if (r.rv && r.rv.r) sr.push(r.rv.r); }); dy.tx.forEach(function (x) { if (x.off && x.rv && x.rv.r) sr.push(x.rv.r); }); });
     if (sr.length) rvAvg = sr.reduce(function (a, b) { return a + b; }, 0) / sr.length;
     var sb = srcBal(e), pj = p === 'run' && dn > 0 ? Uu / dn * n : 0;
-    return {id: e.id, nama: e.nama, jenis: jl, mulai: e.mulai, selesai: e.selesai || e.mulai, range: dateRange(e), lokasi: e.lokasi || '', n: n, who: w, own: e.own, oc: Math.max(0, usr.indexOf(e.own)), fase: fase, ph: p, pre: pre && !(Uu > 0), oth: paidBy(e), srcn: srcLab(e), asof: today(), T: T, Uu: Uu, sisa: T - Uu, pct: T ? Uu / T : 0, src: srcLab(e), sb: sb, proj: pj, dn: dn, byWho: who, bal: bal, cats: cats, days: days0, un: un, before: before, after: after, off: offT.length, offAmt: sum(offT, function (x) { return +x.Jumlah; }), cl: (e.cl || []).map(function (c) { return {n: c.n, d: c.d, pic: c.pic || '', ok: !!c.ok, ak: c.ak || ''}; }), ck: ck, rv: {r: rvAvg || (e.rv && e.rv.r) || 0, c: (e.rv && e.rv.c) || '', n: sr.length}, lnk: e.lnk || [], fo: fotosOf(e.id).map(function (x) { return x.img; }), ap: e.ap || null, txl: tx.slice().sort(function (a, b) { return a.Waktu < b.Waktu ? -1 : 1; }).map(function (x) { var q = (e.pos || []).filter(function (z) { return z.id === x._ep; })[0]; return {d: x.Waktu.substr(0, 10), t: x.Waktu.substr(11, 5), name: x.Barang || x.Toko || x.SubKategori || '-', pos: q ? q.n : '', g: q ? q.g : '', off: x._ep === '_', who: x.PemilikDompet || x.DicatatOleh || '', amt: +x.Jumlah}; }), posl: (e.pos || []).map(posOf), cov: (covOf(e.id) || {}).img || '', tc: tcol(e), stubT: stubT(e), batal: !!e.batal, fin: e.fin || null, shared: !!e.shared, tag: tagOf(e) || ''};
+    return {fn: fund(e), id: e.id, nama: e.nama, jenis: jl, mulai: e.mulai, selesai: e.selesai || e.mulai, range: dateRange(e), lokasi: e.lokasi || '', n: n, who: w, own: e.own, oc: Math.max(0, usr.indexOf(e.own)), fase: fase, ph: p, pre: pre && !(Uu > 0), oth: paidBy(e), srcn: srcLab(e), asof: today(), T: T, Uu: Uu, sisa: T - Uu, pct: T ? Uu / T : 0, src: srcLab(e), sb: sb, proj: pj, dn: dn, byWho: who, bal: bal, cats: cats, days: days0, un: un, before: before, after: after, off: offT.length, offAmt: sum(offT, function (x) { return +x.Jumlah; }), cl: (e.cl || []).map(function (c) { return {n: c.n, d: c.d, pic: c.pic || '', ok: !!c.ok, ak: c.ak || ''}; }), ck: ck, rv: {r: rvAvg || (e.rv && e.rv.r) || 0, c: (e.rv && e.rv.c) || '', n: sr.length}, lnk: e.lnk || [], fo: fotosOf(e.id).map(function (x) { return x.img; }), ap: e.ap || null, txl: tx.slice().sort(function (a, b) { return a.Waktu < b.Waktu ? -1 : 1; }).map(function (x) { var q = (e.pos || []).filter(function (z) { return z.id === x._ep; })[0]; return {d: x.Waktu.substr(0, 10), t: x.Waktu.substr(11, 5), name: x.Barang || x.Toko || x.SubKategori || '-', pos: q ? q.n : '', g: q ? q.g : '', off: x._ep === '_', who: x.PemilikDompet || x.DicatatOleh || '', amt: +x.Jumlah}; }), posl: (e.pos || []).map(posOf), cov: (covOf(e.id) || {}).img || '', tc: tcol(e), stubT: stubT(e), batal: !!e.batal, fin: e.fin || null, shared: !!e.shared, tag: tagOf(e) || ''};
   }
 
   /* ===================== v5.3.5: beranda event, 4 ikon cepat, pengingat, bagikan, itinerary ===================== */
@@ -957,7 +958,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.4.18';
     var n = days(e), ds = [], ag = (e.ag || []).slice().sort(function (a, b) { return (a.d + a.t) < (b.d + b.t) ? -1 : 1; }), o = IT.o, i;
     for (i = 0; i < n; i++) { var d = add(e.mulai, i), x = D(d); ds.push({d: d, label: HR[x.getDay()] + ', ' + fd(d) + ' ' + d.substr(0, 4), rows: ag.filter(function (a) { return a.d === d; }).map(function (a) { return {t: (a.t || '').replace(':', '.'), n: a.n, l: o.lok ? a.l || '' : '', cl: o.cl ? (e.cl || []).filter(function (c) { return c.ak && c.ak === a.id; }).map(function (c) { return c.n; }) : []}; })}); }
     var ids = (e.ag || []).map(function (a) { return a.id; });
-    return {e: e, days: ds.filter(function (d) { return d.rows.length; }), ppl: o.ppl ? (e.who && e.who.length ? e.who : [e.own]) : [], lok: o.lok ? e.lokasi || '' : '', um: o.cl ? (e.cl || []).filter(function (c) { return !c.ak || ids.indexOf(c.ak) < 0; }).map(function (c) { return c.n; }) : [], lnk: o.lnk ? (e.lnk || []) : []};
+    return {e: e, days: ds.filter(function (d) { return d.rows.length; }), ppl: o.ppl ? whoOf(e) : [], lok: o.lok ? e.lokasi || '' : '', um: o.cl ? (e.cl || []).filter(function (c) { return !c.ak || ids.indexOf(c.ak) < 0; }).map(function (c) { return c.n; }) : [], lnk: o.lnk ? (e.lnk || []) : []};
   }
   function itText(e) {
     var d = itData(e), L0 = ['*' + e.nama + '*', '📅 ' + dateRange(e) + (d.lok ? ' · 📍 ' + d.lok : '')];
