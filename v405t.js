@@ -148,12 +148,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function rsub(L) { return L.length + ' transaksi' + (T.types.length ? ' · ' + KN.filter(function (k) { return T.types.indexOf(k[0]) >= 0; }).map(function (k) { return k[1]; }).join(', ') : ''); }
   function body() { return pihakBan() + listR(rows()); }
   var SHI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+  var FXI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  function fxHTML() { var c = coverRec() || {}; var d = c.dim == null ? 40 : c.dim, b = c.blur || 0; return '<h3>Atur foto kartu</h3><div class="m-sub">Biar angka tetap terbaca di atas foto.</div><div class="x-fld"><label>Gelap · <span id="t5fxd">' + d + '</span>%</label><input type="range" min="0" max="80" value="' + d + '" data-t5fx="dim" class="x-rng"></div><div class="x-fld"><label>Blur · <span id="t5fxb">' + b + '</span></label><input type="range" min="0" max="12" value="' + b + '" data-t5fx="blur" class="x-rng"></div><button class="x-b1" data-t5fxok="1" style="width:100%;margin-top:6px">Selesai</button>'; }
   function tyHTML() { return KN.map(function (t) { return '<button class="t5c k-' + t[0] + (T.types.indexOf(t[0]) >= 0 ? ' on' : '') + '" data-t5="type" data-v="' + t[0] + '" aria-pressed="' + (T.types.indexOf(t[0]) >= 0) + '"><i>' + TI[t[0]] + '</i><span>' + t[1] + '</span></button>'; }).join(''); }
   function view() {
     var L = rows();
     T.exp = false; var cv = coverRec(), nf2 = nflt();
-    return '<div class="t5 v52 v58' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5tkt" id="t5tkt"><div class="t5pa"><div class="t5cv' + (cv ? ' has' : '') + '"' + (cv ? ' style="background-image:url(' + esc(cv.img) + ')"' : '') + '>' +
-      '<div class="t5ct"><span class="t5nl">NET TRANSAKSI</span><span class="t5cbs"><button class="t5cvb" data-t5="cover" aria-label="Ubah foto tiket">' + CAMI + '</button>' + (cv ? '<button class="t5cvb x" data-t5="covx" aria-label="Hapus foto tiket">' + IC.x + '</button>' : '') + '</span></div>' +
+    return '<div class="t5 v52 v58' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5tkt' + (cv ? ' hasbg' : '') + '" id="t5tkt"' + (cv ? ' style="--dim:' + ((cv.dim == null ? 40 : cv.dim) / 100) + ';--bl:' + (cv.blur || 0) + 'px"' : '') + '>' + (cv ? '<div class="t5bg"><i style="background-image:url(' + esc(cv.img) + ')"></i></div>' : '') + '<div class="t5pa"><div class="t5cv' + (cv ? ' hb' : '') + '">' +
+      '<div class="t5ct"><span class="t5nl">NET TRANSAKSI</span><span class="t5cbs"><button class="t5cvb" data-t5="cover" aria-label="Ubah foto tiket">' + CAMI + '</button>' + (cv ? '<button class="t5cvb" data-t5="covfx" aria-label="Atur gelap dan blur">' + FXI + '</button><button class="t5cvb x" data-t5="covx" aria-label="Hapus foto tiket">' + IC.x + '</button>' : '') + '</span></div>' +
       '<div class="t5cb"><div class="t5sm" id="t5sm">' + sumA() + '</div><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="' + (T.dr ? 'flt' : 'mpick') + '">' + esc(mshort()) + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() && !T.dr ? ' disabled' : '') + '>' + IC.cr + '</button></div></div><input type="file" accept="image/*" id="t5cvf" hidden></div></div>' +
       '<div class="t5pb2" id="t5sb">' + sumB() + '</div></div></div>' +
       '<div class="t5sheet" id="t5sheet"><div class="t5pp"><div class="t5grab" id="t5grab"><div class="t5rh">NOTA TRANSAKSI<b id="t5rt">' + esc(drLabel(T.dr)) + '</b><span id="t5rs">' + esc(rsub(L)) + '</span></div><button class="t5flb' + (nf2 ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (nf2 ? '<i>' + nf2 + '</i>' : '') + '</button><button class="t5shs" data-t5="shl" aria-label="Bagikan lembar sebagai PNG">' + SHI + '</button><div class="t5dsh"></div></div>' +
@@ -203,7 +205,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.12"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.13"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('change', function (e) { var t = e.target; if (!t || (t.id !== 't5df' && t.id !== 't5dt') || !T.fdr) return; if (t.id === 't5df') T.fdr.f = t.value; else T.fdr.t = t.value; if (T.fdr.f && T.fdr.t && T.fdr.f > T.fdr.t) { var z = T.fdr.f; T.fdr.f = T.fdr.t; T.fdr.t = z; } T.dr = {m: 'rg', f: T.fdr.f, t: T.fdr.t}; var b = $s('t5fap'); if (b) b.textContent = fapply(); var sm = SH.querySelector('.t5fx .t5fl small'); if (sm) sm.textContent = drLabel(T.dr); });
@@ -403,6 +405,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     else if (a === 'fo') { T.own = v; openFilter(); }
     else if (a === 'ftype') { var fs4 = $s('t5s'), st4 = fs4 ? fs4.scrollTop : 0, ti2 = T.types.indexOf(v); if (ti2 >= 0) T.types.splice(ti2, 1); else T.types.push(v); upd(); openFilter(); if (fs4) fs4.scrollTop = st4; }
     else if (a === 'cover') { var fi = document.getElementById('t5cvf'); if (fi) fi.click(); }
+    else if (a === 'covfx') { X.x42.sheet('t5fx', fxHTML()); }
     else if (a === 'covx') { var cr = coverRec(); if (cr) X.rc.remove(cr.id).then(function () { X.render(); }); }
     else if (a === 'fc' || a === 'fa' || a === 'ft') { var k = a === 'fc' ? 'cats' : a === 'fa' ? 'accs' : 'tags'; var i = T[k].indexOf(v); if (i >= 0) T[k].splice(i, 1); else T[k].push(v); openFilter(); }
     else if (a === 'pihakgo') { X.x42.person(v); }
@@ -443,9 +446,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   document.addEventListener('change', function (e) {
     var f = e.target; if (!f || f.id !== 't5cvf' || !f.files || !f.files[0]) return; var fr = new FileReader();
     fr.onload = function () { var im = new Image(); im.onload = function () {
-      var W = 760, H = 260, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc);
+      var W = 760, H = 480, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc);
       var old = coverRec(), img = c.toDataURL('image/jpeg', .8);
-      X.rc.save('tampilan', {jenis: 'txcover', img: img}, old ? old.id : undefined).then(function () { X.toast('Foto tiket disimpan'); X.render(); }).catch(function (er) { X.toast(X.srvErr ? X.srvErr(er) : String(er)); }); };
+      X.rc.save('tampilan', {jenis: 'txcover', img: img, dim: old ? old.dim : undefined, blur: old ? old.blur : undefined}, old ? old.id : undefined).then(function () { X.toast('Foto tiket disimpan'); X.render(); }).catch(function (er) { X.toast(X.srvErr ? X.srvErr(er) : String(er)); }); };
       im.src = fr.result; }; fr.readAsDataURL(f.files[0]); f.value = '';
   });
   X.m5t = {listHTML: listHTML, view: view, title: title, hold: hold, state: T, filterPihak: function (n) { fclear(); T.q = ''; T.types = []; T.pihak = [n]; X.setTab('transaksi'); }, ext: function (on) { T.ext = !!on; if (SH) sync(); }};
@@ -453,4 +456,19 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   /* semua jalan masuk ke rincian transaksi (Portofolio, Beranda, cari, notifikasi) memakai rincian ini */
   if (X.A && X.A['tx-open']) { X.A._tx0 = X.A['tx-open']; X.A['tx-open'] = function (el) { var x = S.tx[el.dataset.id]; if (!x) return; openDetail(el.dataset.id); }; }
   X.openDetail = openDetail;
+})();
+
+(function () {
+  var X = window.DoIt, tm = null;
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.dataset || !el.dataset.t5fx) return; var k = el.dataset.t5fx, v = +el.value, tk = document.getElementById('t5tkt');
+    var lb = document.getElementById(k === 'dim' ? 't5fxd' : 't5fxb'); if (lb) lb.textContent = v;
+    if (tk) tk.style.setProperty(k === 'dim' ? '--dim' : '--bl', k === 'dim' ? v / 100 : v + 'px');
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-t5fxok]'); if (!b) return;
+    var sh = b.closest('.m-sheet') || document, rd = sh.querySelector('[data-t5fx="dim"]'), rb = sh.querySelector('[data-t5fx="blur"]');
+    var cr = (X.rc.list('tampilan') || []).filter(function (r) { return r.jenis === 'txcover' && r.img; })[0];
+    if (cr && rd && rb) X.rc.save('tampilan', {jenis: 'txcover', img: cr.img, dim: +rd.value, blur: +rb.value}, cr.id).then(function () { try { X.m4.int.closeSheet(); } catch (er) {} X.render(); });
+  });
 })();

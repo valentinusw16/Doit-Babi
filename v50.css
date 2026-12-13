@@ -285,3 +285,17 @@ body.m4 .m-bar.fabon .m-tab.on:not(:nth-child(3)) span{max-width:0;opacity:0;mar
 .t5.v52.v58 .t5cb .t5mn .t5ib{width:26px;height:26px;background:rgba(255,255,255,.18)}.t5.v52.v58 .t5cb .t5mn .t5ib svg{width:13px;height:13px}
 .t5.v52.v58 .t5cb .t5mn .t5ml{flex:none;min-width:0;padding:0 4px;font-size:12px;letter-spacing:1px;white-space:nowrap;text-shadow:none}
 .t5.v52.v58 .t5pb2{padding:12px 14px 12px}
+
+/* v5.5.13 foto jadi latar penuh kartu tiket */
+.t5.v52.v58 .t5tkt{position:relative}
+.t5.v52.v58 .t5bg{position:absolute;inset:0;border-radius:20px;overflow:hidden;-webkit-mask:radial-gradient(circle 9px at 0 150px,#0000 97%,#000),radial-gradient(circle 9px at 100% 150px,#0000 97%,#000);-webkit-mask-composite:source-in;mask:radial-gradient(circle 9px at 0 150px,#0000 97%,#000),radial-gradient(circle 9px at 100% 150px,#0000 97%,#000);mask-composite:intersect}
+.t5.v52.v58 .t5bg i{position:absolute;inset:-16px;background-size:cover;background-position:center;filter:blur(var(--bl,0px))}
+.t5.v52.v58 .t5bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,calc(var(--dim,.4) * .8)) 0,rgba(0,0,0,var(--dim,.4)) 55%,rgba(0,0,0,calc(var(--dim,.4) + .12)) 100%)}
+.t5.v52.v58 .t5tkt.hasbg .t5pa,.t5.v52.v58 .t5tkt.hasbg .t5pb2{background:transparent;position:relative;z-index:1;color:#fff;-webkit-mask:none;mask:none}
+.t5.v52.v58 .t5tkt.hasbg .t5pa{overflow:visible}
+.t5.v52.v58 .t5cv.hb{background:none}.t5.v52.v58 .t5cv.hb::before{display:none}
+.t5.v52.v58 .t5tkt.hasbg .t5pb2::before{border-top-color:rgba(255,255,255,.55)}
+.t5.v52.v58 .t5tkt.hasbg .t5sub small{color:rgba(255,255,255,.75)!important}.t5.v52.v58 .t5tkt.hasbg .t5sub b{color:#fff!important}
+.t5.v52.v58 .t5tkt.hasbg .t5sub div{background:rgba(255,255,255,.14)!important;backdrop-filter:blur(6px)}
+.t5.v52.v58 .t5tkt.hasbg .t5pa{display:flex}.t5.v52.v58 .t5tkt.hasbg .t5cv.hb{flex:1;width:100%;min-width:0}
+.t5.v52.v58 .t5cv.hb{border:0!important}
