@@ -151,23 +151,52 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   function sty2(g, a) { try { return X.m4w.styleOf && g.w && a.c ? X.m4w.styleOf(a.c, g.w) : null; } catch (e) { return null; } }
   function hs(s) { return String(s).split('').reduce(function (h, ch) { return (h * 31 + ch.charCodeAt(0)) >>> 0; }, 7); }
   function shH() { return Math.round(Math.min(window.innerWidth || 390, 520) * .78 / 1.586); }
-  var SHW = {uang: 1.62, amplop: 1.5, dompet: 1.3, tiker: .92, sertifikat: 1.55, sertp: .76, obj: .95};
+  var SHW = {uang: 1.62, dolar: 1.62, amplop: 1.5, dompet: 1.3, tiker: .92, sertifikat: 1.55, sertp: .76, obj: .95};
   function kodeOf(st, a) { if (st && st.kode) return esc(String(st.kode).toUpperCase().slice(0, 4)); var n = String(a.n).replace(/[^A-Za-z0-9 ]/g, '').trim(); return esc((n.length <= 5 ? n : n.split(/\s+/).map(function (w) { return w.charAt(0); }).join('') + n.replace(/\s+/g, '').slice(1)).toUpperCase().slice(0, 4)); }
   function shapeKind(g, a, st) {
     if (!st || g.people) return null;
     if (st.obj && st.om && window.OBJ4 && OBJ4.M[st.om]) return {t: 'obj', om: st.om};
     if (st.obj && X.m4w && X.m4w.int && X.m4w.int.accItem) { var it = X.m4w.int.accItem(a.c, g.w); if (it && it.om && window.OBJ4 && OBJ4.M[it.om]) return {t: 'obj', om: it.om, it: it}; }
-    if (st.k === 'tunai' && (st.g === 'uang' || st.g === 'amplop' || st.g === 'dompet')) return {t: st.g};
+    if (st.k === 'tunai' && (st.g === 'uang' || st.g === 'dolar' || st.g === 'amplop' || st.g === 'dompet')) return {t: st.g};
     if (st.k === 'saham' && st.g === 'tiker') return {t: 'tiker'};
     if (st.k === 'sbn' && st.g === 'sertifikat') return {t: 'sertifikat'};
     if (st.k === 'sbn' && st.g === 'sertifikatp') return {t: 'sertp'};
     return null;
   }
+  function noteArt(usd, dn, ser) {
+    var u = 'n' + (++SID), wv = '', k, W = 320, H = 146;
+    for (k = 0; k < 7; k++) { var p = 'M0 ' + (22 + k * 16); for (var x = 0; x <= W; x += 16) p += ' Q' + (x + 4) + ' ' + (22 + k * 16 + (k % 2 ? -7 : 7)) + ' ' + (x + 8) + ' ' + (22 + k * 16) + ' T' + (x + 16) + ' ' + (22 + k * 16); wv += '<path d="' + p + '" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width=".9"/>'; }
+    var ros = ''; for (k = 0; k < 14; k++) ros += '<ellipse cx="0" cy="-17" rx="5" ry="13" transform="rotate(' + (k * 360 / 14) + ')" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".9"/>';
+    var bust = '<ellipse cx="0" cy="-8" rx="13" ry="16" fill="#000" fill-opacity=".3"/><path d="M-30 40C-28 18-14 10 0 10S28 18 30 40z" fill="#000" fill-opacity=".3"/><path d="M-6 12l6 14 6-14" fill="#fff" fill-opacity=".35"/>';
+    var svg = '<svg class="na" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + u + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#' + u + 'g)"/>' + wv +
+      '<rect x="5" y="5" width="' + (W - 10) + '" height="' + (H - 10) + '" rx="5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><rect x="10" y="10" width="' + (W - 20) + '" height="' + (H - 20) + '" rx="3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".8" stroke-dasharray="' + (usd ? '1.5 2.5' : '6 3') + '"/>';
+    if (usd) {
+      svg += '<g transform="translate(160 76)"><ellipse rx="38" ry="52" fill="#f1f6e6" fill-opacity=".34" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/><ellipse rx="33" ry="47" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/><g transform="translate(0 6) scale(.86)">' + bust + '</g></g>' +
+        '<g transform="translate(54 96)"><circle r="21" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 2.2"/><circle r="15" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".5"/><path d="M-7 4l7-11 7 11z" fill="none" stroke="#fff" stroke-opacity=".6"/></g>' +
+        '<g transform="translate(266 96)"><circle r="19" fill="#0e3b2c" fill-opacity=".55"/><circle r="19" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="1.5 2"/><text y="5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#fff" fill-opacity=".85">L</text></g>' +
+        '<text x="160" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="8.6" letter-spacing="1.6" fill="#fff" fill-opacity=".92" font-weight="700">THE UNITED STATES OF AMERICA</text>' +
+        '<text x="160" y="136" text-anchor="middle" font-family="Georgia,serif" font-size="7.6" letter-spacing="1.8" fill="#fff" fill-opacity=".85" font-weight="700">FEDERAL RESERVE NOTE</text>' +
+        '<g font-family="Georgia,serif" font-weight="700" fill="#fff" fill-opacity=".92"><circle cx="26" cy="28" r="12" fill="#000" fill-opacity=".22"/><text x="26" y="32.5" text-anchor="middle" font-size="12">' + dn + '</text><circle cx="294" cy="118" r="12" fill="#000" fill-opacity=".22"/><text x="294" y="122.5" text-anchor="middle" font-size="12">' + dn + '</text></g>' +
+        '<text x="22" y="124" font-family="ui-monospace,Menlo,monospace" font-size="7.2" fill="#fff" fill-opacity=".85">' + ser + '</text><text x="298" y="34" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="7.2" fill="#fff" fill-opacity=".85">' + ser + '</text>';
+    } else {
+      svg += '<g transform="translate(62 76)">' + ros + '<circle r="9" fill="#fff" fill-opacity=".22"/></g>' +
+        '<g transform="translate(258 70)"><ellipse rx="34" ry="44" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/><ellipse rx="31" ry="43" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".8"/><g transform="translate(0 6) scale(.8)">' + bust + '</g></g>' +
+        '<text x="160" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="8.6" letter-spacing="2" fill="#fff" fill-opacity=".92" font-weight="700">BANK INDONESIA</text>' +
+        '<text x="160" y="136" text-anchor="middle" font-family="Georgia,serif" font-size="7.6" letter-spacing="2.4" fill="#fff" fill-opacity=".85" font-weight="700">RUPIAH</text>' +
+        '<text x="20" y="40" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="19" fill="#fff" fill-opacity=".95" style="paint-order:stroke" stroke="#000" stroke-opacity=".15" stroke-width="2">' + dn + '</text>' +
+        '<text x="300" y="138" text-anchor="end" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" fill-opacity=".9">' + dn + '</text>' +
+        '<text x="20" y="124" font-family="ui-monospace,Menlo,monospace" font-size="7.2" fill="#fff" fill-opacity=".85" letter-spacing="1">' + ser + '</text><path d="M214 120l32-3" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>';
+    }
+    return svg + '</svg>';
+  }
   function shapeHTML(g, a, st, sk, big) {
     var H = shH(), W = Math.round(H * SHW[sk.t]), c = st.col || g.col, hide = '', nm = esc(a.n), amt = rp(a.v), ow = esc(a.o || ''), id = esc(a.c && a.c.id || a.n), body = '', lab = L('Saldo', 'Balance');
-    if (sk.t === 'uang') {
-      var ser = 'DT ' + (hs(a.n) % 900000 + 100000), ex = (I.CSTY[a.c && a.c.id] || {}).col, NP = [['#c8334a', '100.000'], ['#2f6fb0', '50.000'], ['#2e9e6b', '20.000'], ['#7b4fb0', '10.000'], ['#9a6a3a', '5.000']], np = NP[hs(a.n) % NP.length]; if (!ex) c = np[0]; var dn = np[1];
-      body = '<div class="s-note" style="--c:' + c + '"><i class="gl"></i><i class="ov"></i><b class="nr">' + dn + '</b><b class="nr r">' + dn + '</b><i class="wm">Rp</i><div class="ctr"><b>' + nm + '</b><span>' + amt + '</span></div><small class="ser">' + ser + '</small><small class="ow">' + ow + '</small></div>';
+    if (sk.t === 'uang' || sk.t === 'dolar') {
+      var usd = sk.t === 'dolar', ex = (I.CSTY[a.c && a.c.id] || {}).col, hh = hs(a.n), ser, dn;
+      if (usd) { var DD = ['1', '5', '10', '20', '50', '100']; dn = DD[hh % DD.length]; ser = 'L ' + (hh % 90000000 + 10000000) + ' A'; if (!ex) c = '#6f9467'; }
+      else { var NP = [['#c8334a', '100.000'], ['#2f6fb0', '50.000'], ['#2e9e6b', '20.000'], ['#7b4fb0', '10.000'], ['#9a6a3a', '5.000'], ['#7d8590', '2.000'], ['#c9a227', '1.000']], np = NP[hh % NP.length]; if (!ex) c = np[0]; dn = np[1]; ser = 'DT ' + (hh % 900000 + 100000); }
+      body = '<div class="s-note' + (usd ? ' usd' : '') + '" style="--c:' + c + '">' + noteArt(usd, dn, ser) + '<div class="ctr"><b>' + nm + '</b><span>' + amt + '</span></div></div>';
     } else if (sk.t === 'amplop') {
       body = '<div class="s-env" style="--c:' + c + '"><div class="eb"><div class="lb"><small>' + nm + (ow ? ' · ' + ow : '') + '</small></div><div class="pp"><b>' + amt + '</b></div></div><i class="fl"></i><i class="sl">Rp</i></div>';
     } else if (sk.t === 'dompet') {

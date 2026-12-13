@@ -882,3 +882,22 @@ html[data-dark="1"] .a5hero{background:rgba(0,0,0,.24)!important}
 .s-obj b{color:var(--ink,#1f2937)}
 
 .a5kel{display:flex;gap:8px;margin:8px 0}.a5kel button{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600}.a5kel button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+
+.s-obj span{color:inherit!important}.s-obj b{color:inherit!important}
+
+/* v5.5.21 uang kertas */
+.s-note{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 72%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 78%,#000))!important;height:74%!important;margin-top:12%!important;transform:rotate(-1.5deg)!important;border-radius:7px!important}
+.s-note:before{display:none!important}
+.s-note .na{position:absolute;inset:0;width:100%;height:100%}
+.s-note .ctr{left:11%;right:auto;width:46%;top:auto;bottom:21%;transform:none;text-align:left;background:rgba(0,0,0,.26);backdrop-filter:blur(2px);border-radius:9px;padding:5px 9px;gap:0;z-index:2}
+.s-note.usd .ctr{left:50%;transform:translateX(-50%);width:54%;text-align:center;bottom:19%}
+.s-note .ctr b{font-size:11px!important;font-weight:600;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-note .ctr span{font-size:17px!important;line-height:1.15;text-shadow:none!important}
+/* v5.5.21 kartu bank/e-wallet lebih lega & proporsional */
+.hfc.f41{padding:13px 15px!important}
+.f41 .t41{width:34px;height:34px;border-radius:10px}.f41 .t41 svg,.f41 .t41 .ic{width:18px;height:18px}.f41 .t41.in{font-size:13px}
+.f41 .tw{gap:9px}.f41 .ht .pn{font-size:14px}.f41 .ht .ps{font-size:10.5px}
+.f41 .rm{gap:5px}.f41 .chp{width:36px;height:27px;border-radius:6px}.f41 .chp:before{inset:5px 6px}
+.f41 .rn{font-size:12.5px;letter-spacing:1.6px}.f41 .rn.emb{font-size:13.5px;letter-spacing:1.8px}.f41 .rn.sm{font-size:11.5px;letter-spacing:1.4px}
+.f41 .cl,.f41 .w4cl{width:22px;height:22px}.f41 .net{width:38px;height:24px}.f41 .net i{width:24px;height:24px}.f41 .net i+i{left:13px}
+.f41 .rb2 small{font-size:9.5px}.f41 .rb2 b{font-size:19px}.f41 .rb2 .rh{font-size:10px;letter-spacing:.6px}
+.f41 .den{font-size:12px!important}.f41 .wmk{width:130px;height:130px;margin-top:-65px;right:-24px}

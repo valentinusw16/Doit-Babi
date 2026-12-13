@@ -7,7 +7,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42k'] = '4.2.0';
   var S = X.S, C = X.C, esc = X.esc, Z = X.x42, L = Z.L, I = X.m4.int, W = X.m4w.int, M = X.m4.state, IC = I.IC, OBJ = window.OBJ4, CSTY = I.CSTY;
   function $(s, r) { return (r || document).querySelector(s); }
   var KJ = {
-    tunai: {id: 'Tunai', en: 'Cash', ic: 'wal', g: [['dompet', 'Dompet', 'Wallet'], ['uang', 'Uang kertas', 'Banknote'], ['amplop', 'Amplop', 'Envelope']]},
+    tunai: {id: 'Tunai', en: 'Cash', ic: 'wal', g: [['dompet', 'Dompet', 'Wallet'], ['uang', 'Uang rupiah', 'Rupiah note'], ['dolar', 'Uang dolar', 'US dollar'], ['amplop', 'Amplop', 'Envelope']]},
     bank: {id: 'Kartu bank', en: 'Bank card', ic: 'bank', num: 1, g: [['debit', 'Kartu debit', 'Debit card'], ['kredit', 'Kartu kredit', 'Credit card'], ['polos', 'Polos', 'Plain']]},
     ew: {id: 'E-wallet', en: 'E-wallet', ic: 'phone', num: 1, g: [['ewk', 'Kartu e-wallet', 'E-wallet card'], ['layar', 'Layar aplikasi', 'App screen']]},
     saham: {id: 'Saham & reksa dana', en: 'Stocks & funds', ic: 'trend', kode: 1, g: [['tiker', 'Papan tiker', 'Ticker'], ['grafik', 'Grafik', 'Chart'], ['lembar', 'Lembar saham', 'Certificate'], ['polos', 'Polos', 'Plain']]},
@@ -15,7 +15,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42k'] = '4.2.0';
     emas: {id: 'Emas', en: 'Gold', ic: 'coin', o: 1, g: [['batang', 'Batangan', 'Bar'], ['koin', 'Koin', 'Coin'], ['cincin', 'Perhiasan', 'Jewelry']]},
     prop: {id: 'Properti', en: 'Property', ic: 'house', o: 1, g: [['rumah', 'Rumah', 'House'], ['apartemen', 'Apartemen', 'Apartment'], ['tanah', 'Tanah', 'Land']]},
     veh: {id: 'Kendaraan', en: 'Vehicle', ic: 'moto', o: 1, g: [['motor', 'Motor', 'Motorbike'], ['mobil', 'Mobil', 'Car'], ['sepeda', 'Sepeda', 'Bicycle']]},
-    ele: {id: 'Elektronik', en: 'Electronics', ic: 'phone', o: 1, g: [['hp', 'Ponsel', 'Phone'], ['laptop', 'Laptop', 'Laptop'], ['kamera', 'Kamera', 'Camera'], ['headphone', 'Headphone', 'Headphones'], ['jam', 'Jam tangan', 'Watch'], ['earphone', 'Earphone', 'Earbuds']]},
+    ele: {id: 'Elektronik', en: 'Electronics', ic: 'phone', o: 1, g: [['hp', 'Samsung S24 Ultra', 'Samsung S24 Ultra'], ['iphone', 'iPhone 18', 'iPhone 18'], ['laptop', 'Laptop', 'Laptop'], ['kamera', 'Kamera', 'Camera'], ['headphone', 'Headphone', 'Headphones'], ['jam', 'Jam tangan', 'Watch'], ['earphone', 'Earphone', 'Earbuds']]},
     lain: {id: 'Lainnya', en: 'Other', ic: 'wal', g: [['polos', 'Polos', 'Plain']]}
   };
   var COLS = ['#35609a', '#2d7a67', '#8a4658', '#5b4a86', '#a1583f', '#4a5568', '#a08545', '#1f2937', '#0e7490', '#b45309'];

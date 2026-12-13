@@ -182,13 +182,34 @@ for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r1=k%3?30:27,r2=33;s+='<line x1="'+
 s+='<line x1="110" y1="108" x2="110" y2="86" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="110" y1="108" x2="127" y2="116" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="110" y1="108" x2="96" y2="124" stroke="#f2a541" stroke-width="1.4"/><circle cx="110" cy="108" r="3.2" fill="#f2a541"/>';
 s+='<path d="M80 84a36 36 0 0 1 36-18" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>';
 return s}
-function hp(p){const u='p'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.15);
-let s='<defs>'+grad(u+'a',mix(A,'#ffffff',.3),mix(A,'#000000',.3),1)+grad(u+'s',mix(p.c,'#ffffff',.25),p.c,1)+grad(u+'k',mix(Bk,'#ffffff',.25),mix(Bk,'#000000',.2))+'</defs>'+SH;
-s+='<g transform="rotate(8 150 110)"><rect x="104" y="22" width="76" height="162" rx="14" fill="url(#'+u+'a)"/><rect x="112" y="30" width="26" height="30" rx="8" fill="'+mix(A,'#000000',.45)+'"/><circle cx="125" cy="38" r="6" fill="#111"/><circle cx="125" cy="52" r="6" fill="#111"/><circle cx="125" cy="38" r="2.5" fill="#6aa7d8"/><circle cx="125" cy="52" r="2.5" fill="#6aa7d8"/></g>';
-s+='<rect x="56" y="18" width="80" height="174" rx="16" fill="'+mix(Bk,'#000000',.2)+'"/><rect x="58" y="20" width="76" height="170" rx="14" fill="url(#'+u+'k)"/><rect x="62" y="24" width="68" height="162" rx="11" fill="url(#'+u+'s)"/>';
-s+='<circle cx="96" cy="33" r="3.2" fill="#0b0f14"/><rect x="62" y="24" width="68" height="162" rx="11" fill="none" stroke="#fff" stroke-opacity=".12"/>';
-for(let r=0;r<4;r++)for(let c=0;c<3;c++)s+='<rect x="'+(68+c*20)+'" y="'+(52+r*26)+'" width="15" height="15" rx="4.5" fill="'+(((r+c)%2)?mix(A,'#ffffff',.35):A)+'" fill-opacity=".92"/>';
-s+='<rect x="76" y="168" width="40" height="4" rx="2" fill="#fff" fill-opacity=".6"/><path d="M68 40l30-12" stroke="#fff" stroke-opacity=".2" stroke-width="10" stroke-linecap="round"/>';
+function hp(p){const u='p'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.1);
+let s='<defs>'+grad(u+'a',mix(A,'#ffffff',.35),mix(A,'#000000',.28))+grad(u+'f',mix(Bk,'#ffffff',.55),mix(Bk,'#000000',.2),1)+'<linearGradient id="'+u+'w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+mix(p.c,'#ffffff',.25)+'"/><stop offset=".55" stop-color="'+p.c+'"/><stop offset="1" stop-color="'+mix(A,'#000000',.35)+'"/></linearGradient><radialGradient id="'+u+'l"><stop offset="0" stop-color="#2b3340"/><stop offset=".55" stop-color="#0b0f14"/><stop offset="1" stop-color="#000"/></radialGradient></defs>'+SH;
+/* belakang: titanium, sudut tegas, 4 lensa vertikal */
+s+='<g transform="rotate(7 150 110)"><rect x="104" y="20" width="78" height="166" rx="7" fill="'+mix(A,'#000000',.45)+'"/><rect x="105" y="21" width="76" height="164" rx="6" fill="url(#'+u+'a)"/>';
+[38,58,78,98].forEach((y,k)=>{s+='<circle cx="123" cy="'+y+'" r="'+(k==3?6.5:8.5)+'" fill="'+mix(Bk,'#000000',.2)+'"/><circle cx="123" cy="'+y+'" r="'+(k==3?4.8:6.6)+'" fill="url(#'+u+'l)"/><circle cx="'+(121.4)+'" cy="'+(y-1.8)+'" r="1.4" fill="#fff" fill-opacity=".55"/>'});
+s+='<circle cx="146" cy="36" r="3" fill="#f3f4f6" fill-opacity=".85"/><circle cx="146" cy="50" r="2" fill="#0b0f14"/><circle cx="146" cy="62" r="1.6" fill="#0b0f14" fill-opacity=".7"/>';
+s+='<path d="M112 140l60-24" stroke="#fff" stroke-opacity=".16" stroke-width="12" stroke-linecap="round"/></g>';
+/* depan: layar datar, bingkai titanium, punch-hole, S Pen */
+s+='<rect x="52" y="16" width="82" height="178" rx="9" fill="'+mix(Bk,'#000000',.45)+'"/><rect x="53" y="17" width="80" height="176" rx="8.5" fill="url(#'+u+'f)"/><rect x="56.5" y="20.5" width="73" height="169" rx="6" fill="#06080b"/><rect x="58" y="22" width="70" height="166" rx="5" fill="url(#'+u+'w)"/>';
+s+='<circle cx="93" cy="29" r="2.6" fill="#05070a"/><circle cx="92.4" cy="28.4" r=".8" fill="#4b6a8f"/>';
+s+='<path d="M58 120c22-6 38-30 70-30v98H58z" fill="#000" fill-opacity=".12"/>';
+s+='<text x="93" y="68" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="300" font-size="22" fill="#fff" fill-opacity=".92">09:41</text><rect x="75" y="76" width="36" height="3" rx="1.5" fill="#fff" fill-opacity=".35"/>';
+s+='<rect x="68" y="172" width="50" height="3.5" rx="1.7" fill="#fff" fill-opacity=".55"/><rect x="133.5" y="58" width="2.4" height="22" rx="1.2" fill="'+mix(Bk,'#000000',.35)+'"/><rect x="133.5" y="88" width="2.4" height="12" rx="1.2" fill="'+mix(Bk,'#000000',.35)+'"/><rect x="62" y="193" width="9" height="2.4" rx="1.2" fill="'+mix(Bk,'#000000',.5)+'"/>';
+return s}
+function iphone(p){const u='i'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.05);
+let s='<defs>'+grad(u+'a',mix(A,'#ffffff',.4),mix(A,'#000000',.2))+grad(u+'f',mix(Bk,'#ffffff',.6),mix(Bk,'#000000',.15),1)+'<linearGradient id="'+u+'w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+mix(p.c,'#ffffff',.3)+'"/><stop offset=".5" stop-color="'+p.c+'"/><stop offset="1" stop-color="'+mix(p.c,'#000000',.45)+'"/></linearGradient><radialGradient id="'+u+'l"><stop offset="0" stop-color="#303a4a"/><stop offset=".5" stop-color="#0a0e14"/><stop offset="1" stop-color="#000"/></radialGradient></defs>'+SH;
+/* belakang: bodi membulat + plateau kamera melintang */
+s+='<g transform="rotate(7 150 110)"><rect x="104" y="20" width="78" height="166" rx="17" fill="'+mix(A,'#000000',.4)+'"/><rect x="105" y="21" width="76" height="164" rx="16" fill="url(#'+u+'a)"/>';
+s+='<path d="M105 38a17 17 0 0 1 17-17h42a17 17 0 0 1 17 17v32a10 10 0 0 1-10 10h-56a10 10 0 0 1-10-10z" fill="'+mix(A,'#ffffff',.18)+'" stroke="'+mix(A,'#000000',.25)+'" stroke-width="1"/>';
+[[124,34],[124,56],[145,45]].forEach(q=>{s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="9.5" fill="'+mix(Bk,'#000000',.15)+'" stroke="'+mix(A,'#ffffff',.5)+'" stroke-width="1"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="url(#'+u+'l)"/><circle cx="'+(q[0]-2)+'" cy="'+(q[1]-2.2)+'" r="1.5" fill="#fff" fill-opacity=".55"/>'});
+s+='<circle cx="164" cy="30" r="3.4" fill="#f5f0dc"/><circle cx="164" cy="44" r="3.8" fill="#0a0e14"/><circle cx="164" cy="58" r="1.8" fill="#0a0e14" fill-opacity=".6"/>';
+s+='<path d="M112 156l62-26" stroke="#fff" stroke-opacity=".18" stroke-width="12" stroke-linecap="round"/></g>';
+/* depan: sudut sangat membulat, dynamic island */
+s+='<rect x="52" y="16" width="82" height="178" rx="19" fill="'+mix(Bk,'#000000',.4)+'"/><rect x="53" y="17" width="80" height="176" rx="18.5" fill="url(#'+u+'f)"/><rect x="56" y="20" width="74" height="170" rx="16" fill="#05070a"/><rect x="57.5" y="21.5" width="71" height="167" rx="14.5" fill="url(#'+u+'w)"/>';
+s+='<rect x="78" y="27" width="30" height="9" rx="4.5" fill="#05070a"/><circle cx="102" cy="31.5" r="2" fill="#16202e"/>';
+s+='<path d="M58 130c20-4 36-26 70-26v84H58z" fill="#000" fill-opacity=".14"/>';
+s+='<text x="93" y="76" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="600" font-size="24" fill="#fff" fill-opacity=".94">9:41</text><rect x="76" y="84" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".35"/>';
+s+='<rect x="75" y="178" width="36" height="3.5" rx="1.7" fill="#fff" fill-opacity=".6"/><rect x="134.2" y="56" width="2.2" height="12" rx="1.1" fill="'+mix(Bk,'#000000',.3)+'"/><rect x="134.2" y="74" width="2.2" height="22" rx="1.1" fill="'+mix(Bk,'#000000',.3)+'"/><rect x="49.6" y="64" width="2.2" height="30" rx="1.1" fill="'+mix(Bk,'#000000',.3)+'"/>';
 return s}
 function laptop(p){const u='l'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.05);
 let s='<defs>'+grad(u+'a',mix(Bk,'#ffffff',.5),mix(Bk,'#000000',.15),1)+'<linearGradient id="'+u+'s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+mix(A,'#ffffff',.1)+'"/><stop offset=".55" stop-color="'+A+'"/><stop offset="1" stop-color="'+mix(p.c,'#ffffff',.2)+'"/></linearGradient></defs>'+SH;
@@ -207,7 +228,8 @@ const M={
  motor:{n:'Motor',g:'Kendaraan',f:motor,i:F('<circle cx="5.5" cy="17" r="2.8"/><circle cx="18.5" cy="17" r="2.8"/><path d="M5.5 17l3-5h6l2 5M8.5 12l-1-2.5h3M15.5 12l.5-4h3"/><path d="M10 17h4"/>'),d:{a:'#d9566b',b:'#4b5563',c:'#f0b429',t:'#b7a9ad'}},
  sepeda:{n:'Sepeda',g:'Kendaraan',f:sepeda,i:F('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h6l2 8M10 8l3 8 3-8M8.5 6H11"/>'),d:{a:'#35a88e',b:'#4b5563',c:'#f0b429',t:'#a9bdb7'}},
  laptop:{n:'Laptop',g:'Elektronik',f:laptop,i:F('<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>'),d:{a:'#7b61c4',b:'#c9cdd4',c:'#1f2937',t:'#b0a9bf'}},
- hp:{n:'Ponsel',g:'Elektronik',f:hp,i:F('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'),d:{a:'#e56b9b',b:'#e5e7eb',c:'#1f2937',t:'#b0a9bf'}},
+ hp:{n:'Samsung S24 Ultra',g:'Elektronik',f:hp,i:F('<rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M11 18h2"/>'),d:{a:'#8f8a80',b:'#cfd2d6',c:'#2a3b5c',t:'#b0a9bf'}},
+ iphone:{n:'iPhone 18',g:'Elektronik',f:iphone,i:F('<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10.5 6h3"/>'),d:{a:'#c9ced8',b:'#e5e7eb',c:'#1d3a5e',t:'#9aa3b2'}},
  earphone:{n:'Earphone',g:'Elektronik',f:earphone,i:F('<circle cx="8" cy="7" r="3"/><path d="M8 10v8M16 7a3 3 0 1 1 0 .1M16 10v8"/>'),d:{a:'#2f6fb0',b:'#e5e7eb',c:'#1f2937',t:'#a9b4c2'}},
  headphone:{n:'Headphone',g:'Elektronik',f:headphone,i:F('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),d:{a:'#2f6fb0',b:'#4b5563',c:'#f2a541',t:'#a9b4c2'}},
  jam:{n:'Jam tangan',g:'Elektronik',f:jam,i:F('<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2.5l1.5 1"/>'),d:{a:'#4b5563',b:'#1f2937',c:'#2a3340',t:'#9ca3af'}},
