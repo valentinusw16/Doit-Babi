@@ -205,7 +205,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.13"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.14"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('change', function (e) { var t = e.target; if (!t || (t.id !== 't5df' && t.id !== 't5dt') || !T.fdr) return; if (t.id === 't5df') T.fdr.f = t.value; else T.fdr.t = t.value; if (T.fdr.f && T.fdr.t && T.fdr.f > T.fdr.t) { var z = T.fdr.f; T.fdr.f = T.fdr.t; T.fdr.t = z; } T.dr = {m: 'rg', f: T.fdr.f, t: T.fdr.t}; var b = $s('t5fap'); if (b) b.textContent = fapply(); var sm = SH.querySelector('.t5fx .t5fl small'); if (sm) sm.textContent = drLabel(T.dr); });
@@ -446,8 +446,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   document.addEventListener('change', function (e) {
     var f = e.target; if (!f || f.id !== 't5cvf' || !f.files || !f.files[0]) return; var fr = new FileReader();
     fr.onload = function () { var im = new Image(); im.onload = function () {
-      var W = 760, H = 480, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc);
-      var old = coverRec(), img = c.toDataURL('image/jpeg', .8);
+      var W = 520, q = 0.7, img, H, c, g, sc, n = 0;
+      do { H = Math.round(W * .625); c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d'); sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc); img = c.toDataURL('image/jpeg', q); q = Math.max(.35, q - .08); W -= 40; n++; } while (img.length > 36000 && W >= 200);
+      var old = coverRec(); if (img.length > 38000) { X.toast('Foto terlalu rumit untuk disimpan, coba foto lain'); return; }
       X.rc.save('tampilan', {jenis: 'txcover', img: img, dim: old ? old.dim : undefined, blur: old ? old.blur : undefined}, old ? old.id : undefined).then(function () { X.toast('Foto tiket disimpan'); X.render(); }).catch(function (er) { X.toast(X.srvErr ? X.srvErr(er) : String(er)); }); };
       im.src = fr.result; }; fr.readAsDataURL(f.files[0]); f.value = '';
   });
