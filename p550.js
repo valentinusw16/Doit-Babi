@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
-/* Do it v5.5.18 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.20';
+/* Do it v5.5.20 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
    Bulanan = A4 portrait (per kelompok + banding bulan lalu). Tahunan = A4 landscape (tabel 12 bulan + total).
    Kertas putih (ramah cetak), aksen mengikuti tema aplikasi; catatan otomatis, nomor dokumen, TTD dua user. Maksimal 1 halaman.
    Digambar di canvas, dibagikan sebagai PNG atau PDF (tanpa pustaka luar). */
@@ -36,7 +36,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
     var y = +p.key, t = C.todayLocal(), out = [], i; for (i = 1; i <= 12; i++) { var k = y + '-' + (i < 10 ? '0' : '') + i, st = k + '-01', en = C2.addDays(addM(k, 1) + '-01', -1); if (st > t) break; if (en > t) en = t; out.push({k: k, st: st, en: en, l: MS[i - 1]}); }
     return out;
   }
-  function bsAt(end, f) { return C.balanceSheet(X.getLines(), S.M, end, f); }
+  function bsAt(end, f) { var b = C.balanceSheet(X.getLines(), S.M, end, f); return X.grp && X.grp.bsRe ? X.grp.bsRe(b, end, f) : b; }
   /* gabungkan kelompok lintas kolom -> [{n, v:[...], t}] urut terbesar, sisanya "Lainnya" */
   function mergeG(cols, cap) {
     var m = {}, order = []; cols.forEach(function (gs, i) { gs.forEach(function (g) { var n = nm(g.nama); if (!m[n]) { m[n] = {n: n, v: cols.map(function () { return 0; })}; order.push(n); } m[n].v[i] += g.total; }); });
@@ -133,28 +133,48 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
   function mergeTree(cols) {
     var gm = {}, go = [];
     cols.forEach(function (gs, ci) { gs.forEach(function (g) { var n = nm(g.nama), G = gm[n]; if (!G) { G = gm[n] = {n: n, v: cols.map(z0), im: {}, io: []}; go.push(n); } G.v[ci] += g.total;
-      g.rows.forEach(function (r) { var I = G.im[r.kode]; if (!I) { I = G.im[r.kode] = {kode: r.kode, n: r.nama, v: cols.map(z0)}; G.io.push(r.kode); } I.v[ci] += r.jumlah; }); }); });
+      g.rows.forEach(function (r) { var kk = r.kode || ('n:' + r.nama), I = G.im[kk]; if (!I) { I = G.im[kk] = {kode: r.kode, n: nm(r.nama), v: cols.map(z0)}; G.io.push(kk); } I.v[ci] += r.jumlah; }); }); });
     return go.map(function (n) { var G = gm[n]; G.items = G.io.map(function (k) { return G.im[k]; }).sort(function (a, b) { return Math.abs(b.v[0]) - Math.abs(a.v[0]) || Math.abs(sum(b.v)) - Math.abs(sum(a.v)); }); G.t = sum(G.v); return G; })
       .sort(function (a, b) { return Math.abs(b.v[0]) - Math.abs(a.v[0]) || Math.abs(b.t) - Math.abs(a.t); });
   }
   function fold(list, mkO) { var o = mkO(); list.forEach(function (r) { r.v.forEach(function (x, i) { o.v[i] += x; }); o.t = (o.t || 0) + (r.t || 0); }); return o; }
-  function capTree(gs, gc, ic) {
+  function capTree(gs) { return gs; }
+  function capTreeOld(gs, gc, ic) {
     gs = gs.slice(); if (gs.length > gc) { var rest = gs.splice(gc - 1); gs.push(fold(rest, function () { return {n: L('Lainnya', 'Others'), v: rest[0].v.map(z0), items: []}; })); }
     return gs.map(function (g) { if (g.items.length > ic) { var it = g.items.slice(), keep = it.splice(0, ic - 1), o = fold(it, function () { return {kode: '', n: L('Lainnya', 'Others'), v: it[0].v.map(z0)}; }); return {n: g.n, v: g.v, t: g.t, items: keep.concat([o])}; } return g; });
   }
   function treeRows(gs, lvl, mk) {
     var out = []; gs.forEach(function (g) {
-      if (lvl >= 2 && g.items.length > 1) { out.push(mk('grp', '', g.n, g.v)); g.items.forEach(function (i) { out.push(mk('item', i.kode, i.n, i.v)); }); }
+      if (lvl >= 2 && (g.items.length > 1 || (g.items[0] && g.items[0].n !== g.n))) { out.push(mk('grp', '', g.n, g.v)); g.items.forEach(function (i) { out.push(mk('item', i.kode, i.n, i.v)); }); }
       else out.push(mk('gi', lvl >= 2 && g.items[0] ? g.items[0].kode : '', g.n, g.v));
     }); return out;
   }
   var MINH = 17.5, CH = 170;
   function weight(rows) { return rows.reduce(function (a, x) { return a + (x.k === 'sp' ? .35 : x.k === 'grand' ? 1.3 : 1); }, 0); }
-  function pick(build, avail) {
-    var r2 = build(2), r1 = build(1);
-    return {rows: weight(r2) * MINH <= avail ? r2 : r1, chart: 0};
+  function pick(build, avail) { return {rows: build(2), chart: 0}; }
+  function rhFor() { return 18.5; }
+  /* ---------- halaman bersambung: tabel mengalir ke halaman berikutnya ---------- */
+  function newPage(d) {
+    var land = d.land, w = land ? PH : PW, h = land ? PW : PH, M = d.M, cv = document.createElement('canvas'); cv.width = w * SC; cv.height = h * SC;
+    var c = cv.getContext('2d'); c.scale(SC, SC); c.fillStyle = PAPER; c.fillRect(0, 0, w, h); var P = new Pen(cv, w, h), g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, P.a); g.addColorStop(1, P.b); c.fillStyle = g; c.fillRect(0, 0, w, 6);
+    P.t(d.title, M, 34, {size: 15, w: 700, serif: true}); P.t(d.fam + ' · ' + d.scope + ' · ' + (d.p.y ? L('Tahun ', 'Year ') + d.p.lab : d.p.lab), M, 47, {size: 8.5, w: 500, color: MUT});
+    P.t(d.code, w - M, 34, {size: 9, w: 600, color: P.a, align: 'right', sp: .6}); P.ln(M, 54, w - M, 54, INK, 1);
+    d.pages.push({cv: cv, P: P}); d.cur = P; return {P: P, y: 66};
   }
-  function rhFor(rows, avail, chart) { return Math.max(16.5, Math.min(26, Math.floor((avail - (chart ? CH : 0)) / weight(rows) * 10) / 10)); }
+  function tbl(d, P0, M, y, cols, rows, rh, fs, opt) {
+    var P = d.cur || P0, hd = rows[0] && rows[0].k === 'hd' ? rows[0] : null, i, guard = 0;
+    rows = rows.slice();
+    while (rows.length && guard++ < 60) {
+      var lim = P.h - 46, yy = y, n = 0;
+      for (i = 0; i < rows.length; i++) { var r = rows[i], h = rowH(r, rh), need = h;
+        if ((r.k === 'sec' || r.k === 'grp') && rows[i + 1]) need += rowH(rows[i + 1], rh);
+        if (yy + need > lim && n > (hd && rows[0] === hd ? 1 : 0)) break; yy += h; n++; }
+      var chunk = rows.slice(0, n); y = table(P, M, y, cols, chunk, rh, fs, opt);
+      rows = rows.slice(n); if (!rows.length) break;
+      var np = newPage(d); P = np.P; y = np.y; if (hd) rows.unshift(hd);
+    }
+    d.endY = y; return y;
+  }
 
   /* ---------- grafik ---------- */
   function jt(n) { var a = Math.abs(n), sg = n < 0 ? '−' : ''; return a >= 1e9 ? sg + dec(a / 1e9) + ' M' : a >= 1e6 ? sg + dec(a / 1e6) + ' jt' : a >= 1e3 ? sg + Math.round(a / 1e3) + ' rb' : sg + Math.round(a); }
@@ -196,9 +216,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
       var im = sigs[q[1]], ay = y + 28, ah = h - 74; if (im) { var s = Math.min((bw - 24) / im.width, ah / im.height); P.c.drawImage(im, cx - im.width * s / 2, ay + (ah - im.height * s) / 2, im.width * s, im.height * s); }
       P.ln(bx + 6, y + h - 40, bx + bw - 6, y + h - 40, INK, .8); P.t(q[1], cx, y + h - 26, {size: 10, w: 700, align: 'center', max: bw - 8}); P.t(fds(d.today), cx, y + h - 14, {size: 7.8, w: 500, color: MUT, align: 'center'}); });
   }
-  function footer(P, M, d, txt) {
+  function footer(P, M, d, txt, pn, pt) {
     var y = P.h - 26; P.ln(M, y - 10, P.w - M, y - 10, LINE, .8); P.t(L('Dibuat dengan Do it · dicetak ', 'Made with Do it · printed ') + fds(d.today) + ' · ' + d.code, M, y + 3, {size: 8, w: 500, color: MUT});
-    P.t(L('Hal. 1/1', 'Page 1/1'), P.w - M, y + 3, {size: 8, w: 600, color: MUT, align: 'right'}); if (txt) { var ls = P.wrap(txt, P.w - 2 * M, 7.5, 400); ls.forEach(function (q, i) { P.t(q, M, y - 20 - (ls.length - 1 - i) * 10, {size: 7.5, w: 400, color: MUT}); }); }
+    P.t(L('Hal. ', 'Page ') + (pn || 1) + '/' + (pt || 1), P.w - M, y + 3, {size: 8, w: 600, color: MUT, align: 'right'}); if (txt) { var ls = P.wrap(txt, P.w - 2 * M, 7.5, 400); ls.forEach(function (q, i) { P.t(q, M, y - 20 - (ls.length - 1 - i) * 10, {size: 7.5, w: 400, color: MUT}); }); }
   }
 
   /* ================= KOLOM ================= */
@@ -222,7 +242,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
       var rows = [hdM(d, L('URAIAN', 'DESCRIPTION'), L('% PEND.', '% INC.'))]; rows.push(sec(L('PENDAPATAN', 'INCOME'), 'inn', IN)); rows = rows.concat(treeRows(capTree(inc, 8, 6), lvl, mMk('up', ta))); rows.push(mR('tot', L('Total pendapatan', 'Total income'), ta, b.pendapatan.total, 'up')); rows.push({k: 'sp'});
       rows.push(sec(L('BEBAN', 'EXPENSES'), 'out', OUT)); rows = rows.concat(treeRows(capTree(exp, 10, 6), lvl, mMk('down', ta))); rows.push(mR('tot', L('Total beban', 'Total expenses'), tb, b.beban.total, 'down')); rows.push({k: 'sp'});
       rows.push(mR('grand', L('LABA (RUGI) BERSIH', 'NET PROFIT (LOSS)'), a.laba, b.laba, 'up')); return rows; }, avail);
-    var rh = rhFor(pk.rows, avail, pk.chart), yy = table(P, M, y, cols, pk.rows, rh, 9.3) + 12;
+    var rh = rhFor(pk.rows, avail, pk.chart), yy = tbl(d, P, M, y, cols, pk.rows, rh, 9.3) + 12;
     if (pk.chart && d.bottom - yy >= 140) {
       var tr = []; for (var i = -5; i <= 0; i++) { var q = M42.per(M42.R.o + i); tr.push({l: MS[+q.key.substr(5, 2) - 1], v: M42.IS(q).laba, cur: i === 0}); }
       var sl = exp.slice(0, 5).map(function (g) { return {n: g.n, v: g.v[0]}; }), rest = tb - sum(sl.map(function (s2) { return s2.v; })); if (rest > 0.5) sl.push({n: L('Lainnya', 'Others'), v: rest});
@@ -236,19 +256,19 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
   function monthlyAK(P, d, M, y) {
     var p = d.p, pp = M42.per(M42.R.o - 1), a = M42.tree(p), b = M42.tree(pp), net = a.net, netb = b.net, adj = a.close - (a.open + net), adjb = b.close - (b.open + netb), vs = ' vs ' + L('bln lalu', 'last mo.'), kd = function (x, y2, g) { var q = dlt(x, y2, g); return {s: q[0] + vs, sc: q[2]}; };
     y = kpis(P, M, y, [{l: L('SALDO AWAL KAS', 'OPENING CASH'), v: rp(a.open), ic: 'wallet', c: P.a}, Object.assign({l: L('KAS MASUK', 'CASH IN'), v: rp(a.inn.total), c: IN, ic: 'inn'}, kd(a.inn.total, b.inn.total, 'up')), Object.assign({l: L('KAS KELUAR', 'CASH OUT'), v: rp(a.out.total), c: OUT, ic: 'out'}, kd(a.out.total, b.out.total, 'down')), Object.assign({l: L('SALDO AKHIR KAS', 'CLOSING CASH'), v: rp(a.close), ic: 'bank', c: P.a}, kd(a.close, b.close, 'up'))]);
-    var cols = mCols(P, M), inn = mergeTree([a.inn.groups, b.inn.groups]), out = mergeTree([a.out.groups, b.out.groups]), accs = a.accs.slice(0, 6), avail = d.bottom - y - (accs.length + 4) * 18.5 - 16;
+    var cols = mCols(P, M), inn = mergeTree([a.inn.groups, b.inn.groups]), out = mergeTree([a.out.groups, b.out.groups]), accs = a.accs.slice(), avail = d.bottom - y - (accs.length + 4) * 18.5 - 16;
     var pk = pick(function (lvl) {
       var rows = [hdM(d, L('PROSES ARUS KAS', 'CASH FLOW PROCESS'))]; rows.push(mRow('item', L('Saldo awal kas', 'Opening cash'), a.open, b.open, null)); rows[1].k = 'sub'; rows[1].c[0] = '';
       rows.push(sec(L('ARUS KAS MASUK', 'CASH INFLOWS'), 'inn', IN)); rows = rows.concat(treeRows(capTree(inn, 6, 5), lvl, mMk('up'))); rows.push(mRow('tot', L('Total kas masuk', 'Total inflows'), a.inn.total, b.inn.total, 'up'));
       rows.push(sec(L('ARUS KAS KELUAR', 'CASH OUTFLOWS'), 'out', OUT)); rows = rows.concat(treeRows(capTree(out, 9, 5), lvl, mMk('down'))); rows.push(mRow('tot', L('Total kas keluar', 'Total outflows'), a.out.total, b.out.total, 'down'));
       rows.push(mRow('sub', L('Arus kas bersih', 'Net cash flow'), net, netb, 'up', net < 0 ? OUT : IN)); if (Math.abs(adj) >= 1 || Math.abs(adjb) >= 1) rows.push(mRow('item', L('Penyesuaian saldo & lainnya', 'Balance adjustments & other'), adj, adjb, null));
       rows.push(mRow('grand', L('SALDO AKHIR KAS', 'CLOSING CASH'), a.close, b.close, 'up')); return rows; }, avail);
-    var rh = rhFor(pk.rows, avail, 0), yy = table(P, M, y, cols, pk.rows, rh, 9.3) + 12, w = P.w - 2 * M, nw = w - 4 * 98, c2 = [{x: M, w: nw}], i2;
+    var rh = rhFor(pk.rows, avail, 0), yy = tbl(d, P, M, y, cols, pk.rows, rh, 9.3) + 12, w = P.w - 2 * M, nw = w - 4 * 98, c2 = [{x: M, w: nw}], i2;
     for (i2 = 0; i2 < 4; i2++) c2.push({x: M + nw + i2 * 98, w: 98, al: 'r'});
     var r2 = [{k: 'hd', c: [L('PERUBAHAN PER AKUN KAS', 'CHANGE BY CASH ACCOUNT'), L('SALDO AWAL', 'OPENING'), L('MASUK', 'IN'), L('KELUAR', 'OUT'), L('SALDO AKHIR', 'CLOSING')]}];
     accs.forEach(function (x) { r2.push({k: 'gi', c: [x.n, fv(x.open), fv(x.i), x.o ? '(' + fn(x.o) + ')' : '–', fv(x.close)], col: [INK, MUT, IN, OUT, INK]}); });
     r2.push({k: 'tot', c: [L('Total kas', 'Total cash'), fv(a.open), fv(sum(a.accs.map(function (x) { return x.i; }))), '(' + fn(sum(a.accs.map(function (x) { return x.o; }))) + ')', fv(a.close)], col: [INK, INK, IN, OUT, INK]});
-    table(P, M, yy, c2, r2, Math.min(rh, 20), 9.3);
+    tbl(d, P, M, yy, c2, r2, Math.min(rh, 20), 9.3);
     var ln = [{ic: 'flow', c: P.a, t: L('Kas masuk ' + rp(a.inn.total) + ' dan kas keluar ' + rp(a.out.total) + ' menghasilkan arus kas ' + (net >= 0 ? 'bersih positif ' : 'bersih negatif ') + rp(Math.abs(net)) + '. Saldo kas akhir ' + rp(a.close) + '.', 'Inflows ' + rp(a.inn.total) + ' and outflows ' + rp(a.out.total) + ' gave ' + (net >= 0 ? 'positive ' : 'negative ') + 'net cash flow of ' + rp(Math.abs(net)) + '. Closing cash ' + rp(a.close) + '.')}];
     var bo = out[0], bi = inn[0]; if (bi && a.inn.total) ln.push({ic: 'inn', c: IN, t: L('Sumber kas masuk terbesar: ' + bi.n + ' (' + pc(bi.v[0], a.inn.total) + ').' + (bo && a.out.total ? ' Kas keluar terbesar: ' + bo.n + ' (' + pc(bo.v[0], a.out.total) + ').' : ''), 'Largest inflow: ' + bi.n + ' (' + pc(bi.v[0], a.inn.total) + ').' + (bo && a.out.total ? ' Largest outflow: ' + bo.n + ' (' + pc(bo.v[0], a.out.total) + ').' : ''))});
     return {notes: ln, extra: {cat: [{ic: 'note', c: P.a, t: L('Transfer antar akun sendiri tidak dihitung pada proses; tampil pada perubahan per akun.', 'Internal transfers are excluded from the process; shown in the per-account changes.')}], ana: [{ic: 'pct', c: P.a, t: L('Kas keluar setara ' + dec(a.inn.total ? a.out.total / a.inn.total * 100 : 0, 2) + '% dari kas masuk periode ini.', 'Outflows equal ' + dec(a.inn.total ? a.out.total / a.inn.total * 100 : 0, 2) + '% of inflows this period.')}]}, meth: L('Mencakup akun Kas, Bank, tunai, dan e-wallet. Transfer antar akun sendiri tidak dihitung sebagai kas masuk/keluar pada proses, tetapi tampil di perubahan per akun.', 'Covers cash, bank and e-wallet accounts. Internal transfers are excluded from the process above but shown in the per-account changes.')};
@@ -263,7 +283,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
       rows.push(sec(L('LIABILITAS', 'LIABILITIES'), 'card', OUT)); rows = rows.concat(treeRows(capTree(li, 5, 5), lvl, mMk('down', nw))); rows.push(mR('tot', L('Total liabilitas', 'Total liabilities'), tl, b.liabilitas.total, 'down')); rows.push({k: 'sp'});
       rows.push(sec(L('EKUITAS', 'EQUITY'), 'gem', '#7a5aa8')); ea.forEach(function (r, i) { if (Math.abs(r[1]) < .5 && Math.abs(eb[i][1]) < .5) return; rows.push(mR('gi', r[0], r[1], eb[i][1], 'up')); }); rows.push(mR('tot', L('Total ekuitas', 'Total equity'), a.ekuitas.total, b.ekuitas.total, 'up'));
       rows.push(mR('grand', L('LIABILITAS + EKUITAS', 'LIABILITIES + EQUITY'), tl + a.ekuitas.total, b.liabilitas.total + b.ekuitas.total, 'up')); return rows; }, avail);
-    var rh = rhFor(pk.rows, avail, pk.chart), yy = table(P, M, y, cols, pk.rows, rh, 9.3) + 12;
+    var rh = rhFor(pk.rows, avail, pk.chart), yy = tbl(d, P, M, y, cols, pk.rows, rh, 9.3) + 12;
     if (pk.chart && d.bottom - yy >= 140) {
       var tr = []; for (var i = -5; i <= 0; i++) { var q = M42.per(M42.R.o + i), b2 = bsAt(q.end, d.f); tr.push({l: MS[+q.key.substr(5, 2) - 1], v: b2.aset.total - b2.liabilitas.total, cur: i === 0}); }
       var sl = as.filter(function (g) { return g.v[0] > 0; }).slice(0, 5).map(function (g) { return {n: g.n, v: g.v[0]}; }), rest = ta - sum(sl.map(function (s2) { return s2.v; })); if (rest > 0.5) sl.push({n: L('Lainnya', 'Others'), v: rest});
@@ -281,8 +301,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
   function yMk(f, bal, red, base) { return function (k, code, n, v, col, tot) { var t = tot != null ? tot : bal ? v[v.length - 1] : sum(v); return {k: k, c: [code, n].concat(v.map(f)).concat(base != null ? [pcs(t, base)] : []).concat([f(t)]), col: [MUT, INK].concat(v.map(function (x) { return red && x < 0 ? OUT : col || INK; })).concat(base != null ? [MUT] : []).concat([col || INK])}; }; }
   function yHead(ms, last, pl) { return {k: 'hd', c: [L('KODE', 'CODE'), L('URAIAN', 'DESCRIPTION')].concat(ms.map(function (m) { return m.l.toUpperCase(); })).concat(pl ? ['%'] : []).concat([last])}; }
   function yRender(P, d, M, y, ms, buildFn, last, opt) {
-    var cols = yCols(P, M, ms.length, d.pl), avail = d.bottom - y, r2 = buildFn(2), r1 = buildFn(1), rows = weight(r2) * MINH <= avail ? r2 : r1, rh = Math.max(16.5, Math.min(23, Math.floor(avail / weight(rows) * 10) / 10));
-    return table(P, M, y, cols, rows, rh, 8.6, {tint: cols.length - 1}) + 6;
+    var cols = yCols(P, M, ms.length, d.pl), avail = d.bottom - y, r2 = buildFn(2), r1 = buildFn(1), rows = r2, rh = 17;
+    return tbl(d, P, M, y, cols, rows, rh, 8.6, {tint: cols.length - 1}) + 6;
   }
   function yearlyRL(P, d, M, y) {
     d.pl = L('% PEND.', '% INC.'); var ms = monthsOf(d.p), iss = ms.map(function (m) { return M42.IS({start: m.st, end: m.en}); }), tp = iss.map(function (q) { return q.pendapatan.total; }), tb = iss.map(function (q) { return q.beban.total; }), lb = iss.map(function (q) { return q.laba; }),
@@ -301,7 +321,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
     var ms = monthsOf(d.p), ts = ms.map(function (m) { return M42.tree({start: m.st, end: m.en}); }), inn = mergeTree(ts.map(function (t) { return t.inn.groups; })), out = mergeTree(ts.map(function (t) { return t.out.groups; })),
       op = ts.map(function (t) { return t.open; }), cl = ts.map(function (t) { return t.close; }), ti = ts.map(function (t) { return t.inn.total; }), to = ts.map(function (t) { return t.out.total; }), net = ti.map(function (v, i) { return v - to[i]; }), adj = cl.map(function (v, i) { return v - (op[i] + net[i]); }),
       an = {}, ao = []; ts.forEach(function (t, i) { t.accs.forEach(function (x) { if (!an[x.n]) { an[x.n] = ms.map(z0); ao.push(x.n); } an[x.n][i] = x.close - x.open; }); });
-    var arows = ao.map(function (n) { return {n: n, v: an[n], t: sum(an[n])}; }).filter(function (r) { return Math.abs(r.t) >= 1 || r.v.some(function (x) { return Math.abs(x) >= 1; }); }).sort(function (a, b) { return Math.abs(b.t) - Math.abs(a.t); }).slice(0, 6);
+    var arows = ao.map(function (n) { return {n: n, v: an[n], t: sum(an[n])}; }).filter(function (r) { return Math.abs(r.t) >= 1 || r.v.some(function (x) { return Math.abs(x) >= 1; }); }).sort(function (a, b) { return Math.abs(b.t) - Math.abs(a.t); });
     var u = unitOf(treeVals(inn).concat(treeVals(out), op, cl, ti, to, net)), f = yFmt(u), mk = yMk(f, false, false), mkB = yMk(f, true, false);
     var yy = yRender(P, d, M, y, ms, function (lvl) {
       var rows = [yHead(ms, L('TAHUN', 'YEAR'))]; rows.push(mkB('sub', '', L('Saldo awal kas', 'Opening cash'), op, INK, op[0])); rows.push(sec(L('ARUS KAS MASUK', 'CASH INFLOWS'), 'inn', IN)); rows = rows.concat(treeRows(capTree(inn, 5, 5), lvl, mk)); rows.push(mk('tot', '', L('Total kas masuk', 'Total inflows'), ti, IN));
@@ -339,34 +359,45 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
   function repSig(kind, p, n) { var r = closedP(p) ? sigRec(kind, p, n) : null; return r && r.img || ''; }
   function sigSrc(n) { var st = (X.e5pdf && X.e5pdf.sigs) || {}, rc = []; try { rc = X.rc.list('tampilan') || []; } catch (e) {} var f = rc.filter(function (r) { return r.jenis === 'ttd' && r.nama === n && r.img; })[0]; return st[n] || (f && f.img) || ''; }
   function draw(kind, logo, sigs) {
-    var d = meta(kind), p = d.p; d.pe = p.end; var land = d.land, w = land ? PH : PW, h = land ? PW : PH, M = land ? 30 : 34;
+    var d = meta(kind), p = d.p; d.pe = p.end; var land = d.land, w = land ? PH : PW, h = land ? PW : PH, M = land ? 30 : 34; d.M = M;
     var cv = document.createElement('canvas'); cv.width = w * SC; cv.height = h * SC; var c = cv.getContext('2d'); c.scale(SC, SC); c.fillStyle = PAPER; c.fillRect(0, 0, w, h); var P = new Pen(cv, w, h);
+    d.pages = [{cv: cv, P: P}]; d.cur = P;
     var y = header(P, d, M, logo); d.bottom = h - 30 - 20 - 22 - 158 - 10;
     var r = (land ? {rl: yearlyRL, ak: yearlyAK, nr: yearlyNR} : {rl: monthlyRL, ak: monthlyAK, nr: monthlyNR})[kind](P, d, M, y);
     var methN = P.wrap(r.meth, w - 2 * M, 7.5, 400).length, sw = land ? 300 : 244, nwid = (w - 2 * M - sw - 24) / 2, cat = [r.notes[0]].concat(r.extra.cat), ana = r.notes.slice(1).concat(r.extra.ana);
-    var H = Math.max(112, Math.min(158, Math.max(noteNeed(P, nwid, cat), noteNeed(P, nwid, ana)))), sy = h - 30 - methN * 10 - 22 - H;
-    noteCard(P, M, sy, nwid, H, cat, L('CATATAN', 'NOTES'), 'note', STY.cat); noteCard(P, M + nwid + 12, sy, nwid, H, ana, L('ANALISIS', 'ANALYSIS'), 'bulb', STY.ana); sigCard(P, d, sigs, w - M - sw, sy, sw, H);
-    footer(P, M, d, r.meth); return {cv: cv, d: d};
+    var H = Math.max(112, Math.min(158, Math.max(noteNeed(P, nwid, cat), noteNeed(P, nwid, ana)))), ml = P.wrap(r.meth, w - 2 * M, 7.5, 400), sy = (d.endY || 0) + 14;
+    if (sy + H + ml.length * 10 + 16 > h - 46) { var np = newPage(d); sy = np.y; }
+    var PL = d.cur;
+    noteCard(PL, M, sy, nwid, H, cat, L('CATATAN', 'NOTES'), 'note', STY.cat); noteCard(PL, M + nwid + 12, sy, nwid, H, ana, L('ANALISIS', 'ANALYSIS'), 'bulb', STY.ana); sigCard(PL, d, sigs, w - M - sw, sy, sw, H);
+    ml.forEach(function (q, k) { PL.t(q, M, sy + H + 14 + k * 10, {size: 7.5, w: 400, color: MUT}); });
+    d.pages.forEach(function (pg, i) { footer(pg.P, M, d, '', i + 1, d.pages.length); });
+    return {cv: d.pages[0].cv, cvs: d.pages.map(function (pg) { return pg.cv; }), d: d};
   }
   function make(kind, o) {
     return (X.nota.fonts ? X.nota.fonts() : Promise.resolve()).then(function () { var us = users(); var pp = M42.per(o || 0); var own0 = M42.own(), lg = own0 && own0.pemilik ? [own0.pemilik] : us, ph = (X.x42 && X.x42.photoOf) || function () { return ''; }; return Promise.all([Promise.all(lg.map(function (n) { return loadImg(ph(n)).then(function (im) { return {name: n, img: im}; }); }))].concat(us.map(function (n) { return loadImg(repSig(kind, pp, n)); }))).then(function (r) { var sigs = {}; us.forEach(function (n, i) { if (r[i + 1]) sigs[n] = r[i + 1]; }); var so = M42.R.o; M42.R.o = o || 0; try { return draw(kind, r[0], sigs); } finally { M42.R.o = so; } }); });
   }
 
   /* ---------- PDF ---------- */
-  function mkPdf(cv, title) {
-    var u = (function (url) { var b = atob(url.split(',')[1]), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; })(cv.toDataURL('image/jpeg', 0.93));
-    var land = cv.width > cv.height, pw = land ? 841.89 : 595.28, ph = land ? 595.28 : 841.89, enc = new TextEncoder(), parts = [], off = 0, xr = [];
-    function push(a) { parts.push(a); off += a.length; } function str(s) { push(enc.encode(s)); } function obj(n, fn2) { xr[n] = off; str(n + ' 0 obj\n'); fn2(); str('endobj\n'); }
-    str('%PDF-1.4\n%âãÏÓ\n'); obj(1, function () { str('<</Type/Catalog/Pages 2 0 R>>\n'); }); obj(2, function () { str('<</Type/Pages/Kids[4 0 R]/Count 1>>\n'); }); obj(3, function () { str('<</Title(' + title.replace(/[^A-Za-z0-9 .\-]/g, '') + ')/Producer(Do it)>>\n'); });
-    var ct = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
-    obj(4, function () { str('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + pw + ' ' + ph + ']/Resources<</XObject<</Im0 6 0 R>>>>/Contents 5 0 R>>\n'); }); obj(5, function () { str('<</Length ' + ct.length + '>>\nstream\n' + ct + '\nendstream\n'); });
-    obj(6, function () { str('<</Type/XObject/Subtype/Image/Width ' + cv.width + '/Height ' + cv.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + u.length + '>>\nstream\n'); push(u); str('\nendstream\n'); });
-    var xo = off; str('xref\n0 7\n0000000000 65535 f \n'); for (var i = 1; i < 7; i++) str(('0000000000' + xr[i]).slice(-10) + ' 00000 n \n'); str('trailer\n<</Size 7/Root 1 0 R/Info 3 0 R>>\nstartxref\n' + xo + '\n%%EOF');
+  function mkPdf(cvs, title) {
+    if (!Array.isArray(cvs)) cvs = [cvs];
+    var enc = new TextEncoder(), parts = [], off = 0, xr = [], n = cvs.length;
+    function push(a) { parts.push(a); off += a.length; } function str(s2) { push(enc.encode(s2)); } function obj(k, fn2) { xr[k] = off; str(k + ' 0 obj\n'); fn2(); str('endobj\n'); }
+    function jpg(cv) { var b = atob(cv.toDataURL('image/jpeg', 0.93).split(',')[1]), a = new Uint8Array(b.length), i2; for (i2 = 0; i2 < b.length; i2++) a[i2] = b.charCodeAt(i2); return a; }
+    str('%PDF-1.4\n%âãÏÓ\n'); obj(1, function () { str('<</Type/Catalog/Pages 2 0 R>>\n'); });
+    obj(2, function () { str('<</Type/Pages/Kids[' + cvs.map(function (z, i2) { return (4 + 3 * i2) + ' 0 R'; }).join(' ') + ']/Count ' + n + '>>\n'); });
+    obj(3, function () { str('<</Title(' + title.replace(/[^A-Za-z0-9 .\-]/g, '') + ')/Producer(Do it)>>\n'); });
+    cvs.forEach(function (cv, i2) {
+      var land = cv.width > cv.height, pw = land ? 841.89 : 595.28, ph = land ? 595.28 : 841.89, u = jpg(cv), ct = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q', b0 = 4 + 3 * i2;
+      obj(b0, function () { str('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + pw + ' ' + ph + ']/Resources<</XObject<</Im0 ' + (b0 + 2) + ' 0 R>>>>/Contents ' + (b0 + 1) + ' 0 R>>\n'); });
+      obj(b0 + 1, function () { str('<</Length ' + ct.length + '>>\nstream\n' + ct + '\nendstream\n'); });
+      obj(b0 + 2, function () { str('<</Type/XObject/Subtype/Image/Width ' + cv.width + '/Height ' + cv.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + u.length + '>>\nstream\n'); push(u); str('\nendstream\n'); });
+    });
+    var tot = 4 + 3 * n, xo = off; str('xref\n0 ' + tot + '\n0000000000 65535 f \n'); for (var i = 1; i < tot; i++) str(('0000000000' + xr[i]).slice(-10) + ' 00000 n \n'); str('trailer\n<</Size ' + tot + '/Root 1 0 R/Info 3 0 R>>\nstartxref\n' + xo + '\n%%EOF');
     var all = new Uint8Array(off), p0 = 0; parts.forEach(function (a) { all.set(a, p0); p0 += a.length; }); return new Blob([all], {type: 'application/pdf'});
   }
   function fname(d) { return ('Laporan ' + KIND[d.kind] + ' ' + (d.p.y ? 'Tahun ' + d.p.lab : d.p.lab) + (d.scope !== L('Gabungan', 'Combined') ? ' ' + d.scope : '')).replace(/[^A-Za-z0-9 ._-]/g, ''); }
   function dl(blob, f) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast(L('Tersimpan: ', 'Saved: ') + f); }
-  function sharePdf(r) { var f = fname(r.d) + '.pdf', blob = mkPdf(r.cv, fname(r.d)), file; try { file = new File([blob], f, {type: 'application/pdf'}); } catch (e) { file = null; } if (file && navigator.canShare && navigator.canShare({files: [file]}) && navigator.share) navigator.share({files: [file], title: f}).catch(function (er) { if (!er || er.name !== 'AbortError') dl(blob, f); }); else dl(blob, f); }
+  function sharePdf(r) { var f = fname(r.d) + '.pdf', blob = mkPdf(r.cvs || r.cv, fname(r.d)), file; try { file = new File([blob], f, {type: 'application/pdf'}); } catch (e) { file = null; } if (file && navigator.canShare && navigator.canShare({files: [file]}) && navigator.share) navigator.share({files: [file], title: f}).catch(function (er) { if (!er || er.name !== 'AbortError') dl(blob, f); }); else dl(blob, f); }
 
   /* ---------- lembar pratinjau ---------- */
   var LAST = null, CURK = 'rl';
@@ -387,21 +418,25 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
     var pr = img ? X.rc.save('tampilan', body, r ? r.id : undefined) : (r ? X.rc.remove(r.id) : Promise.resolve());
     return pr.then(function () { if (X.m42 && X.m42.bust) X.m42.bust(); open(kind, CURO); toast(img ? L('Tanda tangan tersimpan', 'Signature saved') : L('Tanda tangan dihapus', 'Signature removed')); }).catch(function (er) { toast(X.srvErr ? X.srvErr(er) : String(er)); });
   }
+  function stitch(r) {
+    var cs = r.cvs || [r.cv]; if (cs.length < 2) return cs[0]; var W = cs[0].width, H = cs.reduce(function (a, c) { return a + c.height; }, 0), cv = document.createElement('canvas'), y = 0; cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'); cs.forEach(function (c) { x.drawImage(c, 0, y); y += c.height; }); return cv;
+  }
   var PD = {drawn: 0, down: 0};
   function pPt(ev, cv) { var r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; }
   document.addEventListener('pointerdown', function (ev) { var cv = ev.target; if (!cv || cv.id !== 'rppad') return; ev.preventDefault(); PD.down = 1; PD.drawn = 1; var c = cv.getContext('2d'), p = pPt(ev, cv); c.strokeStyle = '#1c3d7a'; c.lineWidth = 4; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + .1, p[1] + .1); c.stroke(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} });
   document.addEventListener('pointermove', function (ev) { var cv = ev.target; if (!PD.down || !cv || cv.id !== 'rppad') return; var c = cv.getContext('2d'), p = pPt(ev, cv); c.lineTo(p[0], p[1]); c.stroke(); });
   document.addEventListener('pointerup', function () { PD.down = 0; });
-  function sheetHTML(url, kind) {
-    var land = M42.R.m === 'tahun';
-    return '<h3 class="x-sh-t">' + L('Laporan ', 'Report · ') + L(KIND[kind], KIND_EN[kind]) + '</h3><div class="x-sh-s">' + (land ? L('Tahunan · A4 landscape · 1 halaman', 'Annual · A4 landscape · 1 page') : L('Bulanan · A4 portrait · 1 halaman', 'Monthly · A4 portrait · 1 page')) + '</div>' +
-      '<div class="rp5-pv' + (land ? ' land' : '') + '">' + (url ? '<img src="' + url + '" alt="">' : '<div class="rp5-ld">' + L('Menyiapkan laporan…', 'Preparing report…') + '</div>') + '</div>' +
+  function sheetHTML(url, kind, np) {
+    var land = M42.R.m === 'tahun', urls = Array.isArray(url) ? url : (url ? [url] : []); np = np || urls.length || 1;
+    return '<h3 class="x-sh-t">' + L('Laporan ', 'Report · ') + L(KIND[kind], KIND_EN[kind]) + '</h3><div class="x-sh-s">' + (land ? L('Tahunan · A4 landscape · ' + np + ' halaman', 'Annual · A4 landscape · ' + np + ' page(s)') : L('Bulanan · A4 portrait · ' + np + ' halaman', 'Monthly · A4 portrait · ' + np + ' page(s)')) + '</div>' +
+      '<div class="rp5-pv' + (land ? ' land' : '') + (urls.length > 1 ? ' multi' : '') + '">' + (urls.length ? urls.map(function (u2) { return '<img src="' + u2 + '" alt="">'; }).join('') : '<div class="rp5-ld">' + L('Menyiapkan laporan…', 'Preparing report…') + '</div>') + '</div>' +
       ttdHTML(kind) +
       Z.foot('<button class="x-b2" data-xr="png"' + (url ? '' : ' disabled') + '>PNG</button>', '<button class="x-b1" data-xr="pdf"' + (url ? '' : ' disabled') + '>PDF</button>');
   }
   function open(kind, o) {
     CURK = kind || CURK; CURO = o || 0; LAST = null; Z.sheet('rp5', sheetHTML('', CURK));
-    make(CURK, o).then(function (r) { LAST = r; Z.resheet(sheetHTML(r.cv.toDataURL('image/jpeg', 0.72), CURK)); }).catch(function (e) { toast(L('Gagal membuat laporan: ', 'Report failed: ') + (e && e.message || e)); });
+    make(CURK, o).then(function (r) { LAST = r; Z.resheet(sheetHTML((r.cvs || [r.cv]).map(function (c2) { return c2.toDataURL('image/jpeg', 0.72); }), CURK)); }).catch(function (e) { toast(L('Gagal membuat laporan: ', 'Report failed: ') + (e && e.message || e)); });
   }
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-xr]'); if (!el) return; var k = el.dataset.xr; if (!/^(prev|png|pdf|ttd|ttdclr|ttdsave|ttduse|ttddel)$/.test(k)) return; e.stopPropagation(); e.preventDefault();
@@ -412,7 +447,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.18';
     if (k === 'ttduse') return ttdSave(CURK, nm, sigSrc(nm));
     if (k === 'ttddel') return ttdSave(CURK, nm, '');
     if (k === 'prev') return open(el.dataset.v || CURK, CURO);
-    if (!LAST) return; if (k === 'png') X.nota.share(LAST.cv, fname(LAST.d), L('Laporan keuangan', 'Financial report')); else sharePdf(LAST);
+    if (!LAST) return; if (k === 'png') X.nota.share(stitch(LAST), fname(LAST.d), L('Laporan keuangan', 'Financial report')); else sharePdf(LAST);
   }, true);
   var IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
   function pend(kind, o) { var p = M42.per(o || 0); return closedP(p) ? users().filter(function (n) { return !sigRec(kind, p, n); }).length : 0; }

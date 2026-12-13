@@ -104,7 +104,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['lap'] = '3.3.0';
     return {cols: ks.map(mshort), rows: rows, sum: true, any: data.some(function (d) { return d && (d.pendapatan.groups.length || d.beban.groups.length); })};
   }
   function matBS(y, f, detail) {
-    var ks = mkeys(y), lines = X.getLines(), cur = today().substr(0, 7), data = ks.map(function (k) { return k > cur ? null : C.balanceSheet(lines, S.M, k === cur ? today() : C2.monthEnd(k), f); }), rows = [];
+    var ks = mkeys(y), lines = X.getLines(), cur = today().substr(0, 7), data = ks.map(function (k) { return k > cur ? null : X.grp.bsRe(C.balanceSheet(lines, S.M, k === cur ? today() : C2.monthEnd(k), f)); }), rows = [];
     function groupRows(part, label) {
       rows.push({l: label, v: data.map(function (d) { return d ? d[part].total : null; }), k: 'sec'});
       var names = [], gm = {};

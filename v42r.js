@@ -71,7 +71,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   }
   function inline(key) { NOBAR = 1; try { var d = Z.PG[key]; return d && d.render ? d.render() : ''; } finally { NOBAR = 0; } }
   /* ---- karusel per jenis laporan (v5.5.3): tiap bagian = 1 jenis laporan, geser = periode lain ---- */
-  var SECS = [{k: 'rl', c: '#2f8f6a'}, {k: 'ak', c: '#3f6aa8'}, {k: 'nr', c: '#7a5aa8'}];
+  var SECS = [{k: 'ak', c: '#3f6aa8'}, {k: 'rl', c: '#2f8f6a'}, {k: 'nr', c: '#7a5aa8'}];
   var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale};
   function names() { return {rl: L('Laba Rugi', 'Profit & Loss'), ak: L('Arus Kas', 'Cash Flow'), nr: L('Neraca', 'Balance Sheet')}; }
   function modeBar() {
@@ -143,7 +143,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   });
   Z.page('nr', {tab: 'laporan', title: function () { return TT().nr; },
     render: function () {
-      var p = per(), f = own(), bs = C.balanceSheet(X.getLines(), S.M, p.end, f), pv = C.balanceSheet(X.getLines(), S.M, C2.addDays(p.start, -1), f), prev = {};
+      var p = per(), f = own(), bs = X.grp.bsRe(C.balanceSheet(X.getLines(), S.M, p.end, f)), pv = X.grp.bsRe(C.balanceSheet(X.getLines(), S.M, C2.addDays(p.start, -1), f)), prev = {};
       ['aset', 'liabilitas'].forEach(function (s) { pv[s].groups.forEach(function (g) { prev[s + g.nama] = g.total; }); });
       var d = function (k, v) { var dd = v - (prev[k] || 0); return dd ? '<em class="' + (dd > 0 ? 'in' : 'out') + '">' + (dd > 0 ? '+' : '−') + sr(Math.abs(dd)) + '</em>' : '<em>—</em>'; };
       var row = function (n, v, k, t, c) { return '<div class="sr ' + (t || '') + '"><span>' + esc(n) + '</span><b class="' + (c || '') + '">' + rp(v) + '</b>' + (k ? d(k, v) : '<em></em>') + '</div>'; };

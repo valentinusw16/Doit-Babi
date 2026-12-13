@@ -299,3 +299,9 @@ body.m4 .m-bar.fabon .m-tab.on:not(:nth-child(3)) span{max-width:0;opacity:0;mar
 .t5.v52.v58 .t5tkt.hasbg .t5sub div{background:rgba(255,255,255,.14)!important;backdrop-filter:blur(6px)}
 .t5.v52.v58 .t5tkt.hasbg .t5pa{display:flex}.t5.v52.v58 .t5tkt.hasbg .t5cv.hb{flex:1;width:100%;min-width:0}
 .t5.v52.v58 .t5cv.hb{border:0!important}
+
+.rp5-pv.multi{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:8px;padding:0 4px}.rp5-pv.multi img{flex:0 0 84%!important;width:84%!important;max-width:none!important;max-height:none!important;scroll-snap-align:center}.rp5-pv.multi.land img{flex-basis:92%!important;width:92%!important}
+
+.rp5-pv,.rp5-pv.multi{display:block!important;overflow:auto!important;max-height:58vh!important;-webkit-overflow-scrolling:touch;scroll-snap-type:none;padding:0}
+.rp5-pv img,.rp5-pv.multi img{display:block;width:100%!important;max-width:none!important;max-height:none!important;height:auto;flex:none!important;margin:0 0 8px}
+.rp5-pv.land img,.rp5-pv.multi.land img{width:190%!important}

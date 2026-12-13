@@ -132,7 +132,35 @@ function gcfg() { var r = ((X.S && X.S.rencana) || []).filter(function (x) { ret
 function gsave(c) { return X.rc.save('tampilan', {g: c.g, m: c.m}, GID).then(function () { X.render(); }); }
 function gname(id) { var n = T('wn')[id]; if (n) return n; var g = gcfg().g.filter(function (x) { return 'c:' + x.id === id; })[0]; return g ? g.n : id; }
 function gdyn() { var c = gcfg(); c.g.forEach(function (g) { WT['c:' + g.id] = [g.kel === 'Investasi' ? 'tl' : 'lancar', g.kel === 'Investasi' ? 'trend' : 'wal', GCOL[g.kel] || GCOL.Kas]; }); return c; }
+function katNm(id) { var k = 'kat:' + id, d = X.dn ? X.dn(k) : k; return d && d !== k ? d : ''; }
+function pihakRows(end, f, kind, tot) {
+  try {
+    var tx = {}, by = {}, ls; Object.keys(S.tx || {}).forEach(function (k) { if (String(S.tx[k].Waktu).substr(0, 10) <= end) tx[k] = S.tx[k]; });
+    ls = X.C.openLoans(tx).filter(function (l) { return l.kind === kind && (!f || !f.pemilik || l.pemilik === f.pemilik); });
+    ls.forEach(function (l) { by[l.pihak] = (by[l.pihak] || 0) + l.sisa; });
+    var rows = Object.keys(by).map(function (n) { return {kode: '', nama: n, jumlah: by[n]}; }).sort(function (a, b) { return b.jumlah - a.jumlah; });
+    if (!rows.length) return null; var rs = rows.reduce(function (a, r) { return a + r.jumlah; }, 0); if (Math.abs(tot - rs) >= 1) rows.push({kode: '', nama: 'Lainnya', jumlah: tot - rs});
+    return rows;
+  } catch (e) { return null; }
+}
+function bsRe(bs, end, f) {
+  try {
+    var G = gdyn(), ks = {}, ko = {}, src = {}, ord = [];
+    bs.aset.groups.forEach(function (g) { g.rows.forEach(function (r) { var o = G.m[String(r.kode)], k = o && WT[o] ? o : wkey(g.nama, r.nama); (ks[k] = ks[k] || {})[g.nama] = 1; (ko[g.nama] = ko[g.nama] || {})[k] = 1; }); });
+    var M = {};
+    bs.aset.groups.forEach(function (g) { g.rows.forEach(function (r) {
+      var o = G.m[String(r.kode)], k = o && WT[o] ? o : wkey(g.nama, r.nama);
+      if (!M[k]) { var kl = Object.keys(ks[k]), one = kl.length === 1 && Object.keys(ko[kl[0]]).length === 1; M[k] = {nama: katNm(k) || (one ? kl[0] : gname(k)), total: 0, rows: []}; ord.push(k); }
+      M[k].total += r.jumlah; M[k].rows.push(r); }); });
+    if (end && M.pi) { var pr = pihakRows(end, f, 'Piutang', M.pi.total); if (pr) M.pi.rows = pr; }
+    var out = Object.assign({}, bs); out.aset = Object.assign({}, bs.aset); out.aset.groups = ord.map(function (k) { return M[k]; });
+    if (end && bs.liabilitas && bs.liabilitas.groups.length) { var lg = bs.liabilitas.groups.map(function (g) { var kn = katNm(/panjang/i.test(g.nama) ? 'upj' : 'ups'); return kn ? Object.assign({}, g, {nama: kn}) : g; }), ix = -1; lg.forEach(function (g, i) { if (ix < 0 && /pendek/i.test(g.nama)) ix = i; }); lg.forEach(function (g, i) { if (ix < 0 && !/panjang/i.test(g.nama)) ix = i; });
+      if (ix >= 0) { var ur = pihakRows(end, f, 'Utang', lg[ix].total); if (ur) { lg[ix] = Object.assign({}, lg[ix], {rows: ur}); out.liabilitas = Object.assign({}, bs.liabilitas, {groups: lg}); } } }
+    return out;
+  } catch (e) { return bs; }
+}
 X.grp = {
+  bsRe: bsRe, katNm: katNm,
   list: function () { var c = gdyn(); return [['cash', 'Kas'], ['bank', 'Kas'], ['ew', 'Kas'], ['inv', 'Investasi']].map(function (a) { return {id: a[0], n: gname(a[0]), kel: a[1]}; }).concat(c.g.map(function (g) { return {id: 'c:' + g.id, n: g.n, kel: g.kel}; })); },
   of: function (kode, kel, nama) { var c = gdyn(), o = c.m[String(kode)]; return o && WT[o] ? o : wkey(kel, nama); },
   assign: function (kode, id) { var c = gcfg(); if (id === 'inv') delete c.m[String(kode)]; else c.m[String(kode)] = id; return gsave(c); },
