@@ -798,11 +798,11 @@
   var SW = null;
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { SW = null; return; }
-    var p0 = e.touches[0]; SW = {x: p0.clientX, y: p0.clientY, el: e.target, t: Date.now()};
+    var p0 = e.touches[0], pth = e.composedPath ? e.composedPath() : []; SW = {x: p0.clientX, y: p0.clientY, el: e.target, t: Date.now(), bl: !!(e.target.closest && e.target.closest('.m-ov,.m-sheet,#m-ovl,#m-ovl2,canvas,[data-noswipe]')), sh: pth.some(function (n) { return n && n.nodeType === 11 && n.host; }), hs: pth.some(function (n) { return n && n.nodeType === 1 && n !== document.body && n !== document.documentElement && n.scrollWidth > n.clientWidth + 2 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX); })};
   }, {passive: true});
   document.addEventListener('touchend', function (e) {
     var sw = SW; SW = null;
-    if (!sw || !S.cfg || $('#overlay').innerHTML || $('#overlay2').innerHTML) return;
+    if (!sw || sw.bl || sw.sh || sw.hs || !S.cfg || $('#overlay').innerHTML || $('#overlay2').innerHTML) return;
     var p1 = e.changedTouches[0], dx = p1.clientX - sw.x, dy = p1.clientY - sw.y;
     if (S.page) { if (sw.x < 24 && dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - sw.t < 800) goBack(false); return; }
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - sw.t > 800) return;

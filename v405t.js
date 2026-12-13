@@ -203,7 +203,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.8"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.9"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('change', function (e) { var t = e.target; if (!t || (t.id !== 't5df' && t.id !== 't5dt') || !T.fdr) return; if (t.id === 't5df') T.fdr.f = t.value; else T.fdr.t = t.value; if (T.fdr.f && T.fdr.t && T.fdr.f > T.fdr.t) { var z = T.fdr.f; T.fdr.f = T.fdr.t; T.fdr.t = z; } T.dr = {m: 'rg', f: T.fdr.f, t: T.fdr.t}; var b = $s('t5fap'); if (b) b.textContent = fapply(); var sm = SH.querySelector('.t5fx .t5fl small'); if (sm) sm.textContent = drLabel(T.dr); });
@@ -422,7 +422,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
 
   /* ---------- geser = ganti bulan; tahan = pilih (ditangani pilih.js) ---------- */
   document.addEventListener('click', function (e) { var r = e.target.closest && e.target.closest('#app .t5r'); if (!r || psOn()) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); openDetail(r.dataset.id); }, true);
-  document.addEventListener('pointerdown', function (e) { sx = S.tab === 'transaksi' && !S.page && isMob() && !psOn() && e.target.closest('#app .t5') && !e.target.closest('.t5ty') ? {x: e.clientX, y: e.clientY, t: Date.now()} : null; });
+  function hsc(el) { while (el && el !== document.body && el.nodeType === 1) { if (el.scrollWidth > el.clientWidth + 2 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowX)) return true; el = el.parentNode; } return false; }
+  document.addEventListener('pointerdown', function (e) { sx = S.tab === 'transaksi' && !S.page && isMob() && !psOn() && !T.sheet && !(e.composedPath && e.composedPath().some(function (n) { return n && n.nodeType === 11 && n.host; })) && e.target.closest('#app .t5') && !e.target.closest('.t5ty') && !hsc(e.target) ? {x: e.clientX, y: e.clientY, t: Date.now()} : null; });
   ['pointerup', 'pointercancel'].forEach(function (n) {
     document.addEventListener(n, function (e) {
       if (sx && n === 'pointerup') { var dx = e.clientX - sx.x, dy = e.clientY - sx.y; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2 && Date.now() - sx.t < 700) go(dx > 0 ? -1 : 1); }
