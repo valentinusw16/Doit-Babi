@@ -73,7 +73,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     });
     return L.sort(function (a, b) { return a.Waktu < b.Waktu ? 1 : a.Waktu > b.Waktu ? -1 : 0; });
   }
-  function nflt() { return (T.dr ? 1 : 0) + (T.own !== 'all' ? 1 : 0) + T.cats.length + T.subs.length + T.accs.length + T.tags.length + T.pihak.length + (T.vd ? 1 : 0); }
+  function nflt() { return (T.dr ? 1 : 0) + (T.own !== 'all' ? 1 : 0) + T.cats.length + T.subs.length + T.accs.length + T.tags.length + T.pihak.length + T.types.length + (T.vd ? 1 : 0); }
   function fclear() { T.dr = null; T.own = 'all'; T.cats = []; T.subs = []; T.accs = []; T.tags = []; T.pihak = []; T.vd = false; }
   function fdate(d) { var D = new Date(d + 'T00:00'), t = C.todayLocal(), y = X.C2.addDays(t, -1); return d === t ? 'Hari ini' : d === y ? 'Kemarin' : DAY[D.getDay()] + ', ' + D.getDate() + ' ' + MS[D.getMonth()]; }
   function t12(tm) { var h = +tm.substr(0, 2); return (h % 12 || 12) + ':' + tm.substr(3, 2) + ' ' + (h >= 12 ? 'PM' : 'AM'); }
@@ -105,10 +105,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     try { var D = X.debtPeople(X.fObj(S.owner)), p = D.people.filter(function (q) { return q.nama === n; })[0]; if (p) sub = p.tu > 0 ? 'Utang ke ' + n + ' · sisa <b>' + esc(C.fmtRp(p.tu)) + '</b>' : p.tp > 0 ? 'Piutang ' + n + ' · sisa <b>' + esc(C.fmtRp(p.tp)) + '</b>' : ''; } catch (e) {}
     return '<button class="t5pb" data-t5="pihakgo" data-v="' + esc(n) + '"><span>' + (sub || 'Riwayat ' + esc(n)) + '</span><b>Buka riwayat ›</b></button>';
   }
-  function sumHTML() {
-    var s = sums(rows(true)), net = s.i - s.o;
-    return '<small>Net transaksi</small><div class="t5big">' + (net >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(net)) + '</div><div class="t5sub"><div><small><i class="gi"></i>Total masuk</small><b>Rp ' + nf(s.i) + '</b></div><div><small><i class="go"></i>Total keluar</small><b>Rp ' + nf(s.o) + '</b></div></div>';
-  }
+  function mshort() { return T.dr ? drLabel(T.dr) : MS[T.m] + ' ' + T.y; }
+  function sumA() { var s = sums(rows(true)), net = s.i - s.o; return '<div class="t5big">' + (net >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(net)) + '</div>'; }
+  function sumB() { var s = sums(rows(true)); return '<div class="t5sub"><div><small><i class="gi"></i>Total masuk</small><b>Rp ' + nf(s.i) + '</b></div><div><small><i class="go"></i>Total keluar</small><b>Rp ' + nf(s.o) + '</b></div></div>'; }
+  function sumHTML() { return sumA(); }
+  function coverRec() { try { return (X.rc.list('tampilan') || []).filter(function (r) { return r.jenis === 'txcover' && r.img; })[0] || null; } catch (e) { return null; } }
+  var CAMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   var TI = {
     out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
     'in': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M15 17H7V9"/></svg>',
@@ -135,11 +137,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     h += '<div class="t5tot"><span>TOTAL ' + L.length + ' TRX</span><b>' + (nt > 0 ? '+' : nt < 0 ? '−' : '') + 'Rp ' + nf(Math.abs(nt)) + '</b></div><div class="t5bc"></div><div class="t5ty2">TERIMA KASIH SUDAH MENCATAT</div>';
     return h;
   }
-  function flabel0(k, v) { return k === 'cats' || k === 'subs' ? dn(v) : k === 'tags' ? '#' + v : v; }
+  function flabel0(k, v) { if (k === 'types') return KN.filter(function (t) { return t[0] === v; })[0][1]; return k === 'cats' || k === 'subs' ? dn(v) : k === 'tags' ? '#' + v : v; }
   function afc() {
     var h = T.dr ? '<button class="t5fc" data-t5="frm2" data-k="dr">' + esc(drLabel(T.dr)) + ' ✕</button>' : '';
     if (T.own !== 'all') h += '<button class="t5fc" data-t5="frm2" data-k="own" data-v="' + esc(T.own) + '">' + esc(T.own) + ' ✕</button>';
-    ['cats', 'subs', 'accs', 'pihak', 'tags'].forEach(function (k) { T[k].forEach(function (v) { h += '<button class="t5fc" data-t5="frm2" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(flabel0(k, v)) + ' ✕</button>'; }); });
+    ['types', 'cats', 'subs', 'accs', 'pihak', 'tags'].forEach(function (k) { T[k].forEach(function (v) { h += '<button class="t5fc" data-t5="frm2" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(flabel0(k, v)) + ' ✕</button>'; }); });
     if (T.vd) h += '<button class="t5fc" data-t5="frm2" data-k="vd">Termasuk dibatalkan ✕</button>';
     return h;
   }
@@ -149,49 +151,29 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function tyHTML() { return KN.map(function (t) { return '<button class="t5c k-' + t[0] + (T.types.indexOf(t[0]) >= 0 ? ' on' : '') + '" data-t5="type" data-v="' + t[0] + '" aria-pressed="' + (T.types.indexOf(t[0]) >= 0) + '"><i>' + TI[t[0]] + '</i><span>' + t[1] + '</span></button>'; }).join(''); }
   function view() {
     var L = rows();
-    return '<div class="t5 v52' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="' + (T.dr ? 'flt' : 'mpick') + '">' + esc(drLabel(T.dr)) + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() && !T.dr ? ' disabled' : '') + '>' + IC.cr + '</button></div>' +
-      '<div class="t5sm" id="t5sm">' + sumHTML() + '</div></div>' +
-      '<div class="t5ty" id="t5ty">' + tyHTML() + '</div>' +
-      '<div class="t5sheet' + (T.exp ? ' exp' : '') + '" id="t5sheet"><div class="t5pp"><div class="t5grab" id="t5grab"><div class="t5grip"></div><div class="t5rh">NOTA TRANSAKSI<b id="t5rt">' + esc(drLabel(T.dr)) + '</b><span id="t5rs">' + esc(rsub(L)) + '</span></div><button class="t5shs" data-t5="shl" aria-label="Bagikan lembar sebagai PNG">' + SHI + '</button><div class="t5dsh"></div></div>' +
+    T.exp = false; var cv = coverRec(), nf2 = nflt();
+    return '<div class="t5 v52 v58' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5tkt" id="t5tkt"><div class="t5pa"><div class="t5cv' + (cv ? ' has' : '') + '"' + (cv ? ' style="background-image:url(' + esc(cv.img) + ')"' : '') + '>' +
+      '<div class="t5ct"><span class="t5nl">NET TRANSAKSI</span><span class="t5cbs"><button class="t5cvb" data-t5="cover" aria-label="Ubah foto tiket">' + CAMI + '</button>' + (cv ? '<button class="t5cvb x" data-t5="covx" aria-label="Hapus foto tiket">' + IC.x + '</button>' : '') + '</span></div>' +
+      '<div class="t5cb"><div class="t5sm" id="t5sm">' + sumA() + '</div><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="' + (T.dr ? 'flt' : 'mpick') + '">' + esc(mshort()) + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() && !T.dr ? ' disabled' : '') + '>' + IC.cr + '</button></div></div><input type="file" accept="image/*" id="t5cvf" hidden></div></div>' +
+      '<div class="t5pb2" id="t5sb">' + sumB() + '</div></div></div>' +
+      '<div class="t5sheet" id="t5sheet"><div class="t5pp"><div class="t5grab" id="t5grab"><div class="t5rh">NOTA TRANSAKSI<b id="t5rt">' + esc(drLabel(T.dr)) + '</b><span id="t5rs">' + esc(rsub(L)) + '</span></div><button class="t5flb' + (nf2 ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (nf2 ? '<i>' + nf2 + '</i>' : '') + '</button><button class="t5shs" data-t5="shl" aria-label="Bagikan lembar sebagai PNG">' + SHI + '</button><div class="t5dsh"></div></div>' +
       '<div class="t5afc" id="t5afc">' + afc() + '</div><div class="t5lst" id="t5l">' + pihakBan() + listR(L) + '</div></div></div></div>';
   }
   function title() {
-    var n = nflt();
-    return '<div class="t5h"><h1 class="m-pt">' + esc(X.t('nav.tx')) + '</h1><div class="t5i"><button class="t5ib" data-t5="cal" aria-label="Kalender">' + IC.cl + '</button><button class="t5ib' + (n ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (n ? '<i>' + n + '</i>' : '') + '</button></div></div>';
+    return '<div class="t5h"><h1 class="m-pt">' + esc(X.t('nav.tx')) + '</h1><div class="t5i"><button class="t5ib" data-t5="cal" aria-label="Kalender">' + IC.cl + '</button></div></div>';
   }
   function upd() {
     var L = rows(), l = document.getElementById('t5l'); if (l) l.innerHTML = pihakBan() + listR(L);
-    var m = document.getElementById('t5sm'); if (m) m.innerHTML = sumHTML(); var t = document.getElementById('t5ty'); if (t) t.innerHTML = tyHTML();
-    var rs = document.getElementById('t5rs'); if (rs) rs.textContent = rsub(L); var rt = document.getElementById('t5rt'); if (rt) rt.textContent = drLabel(T.dr); var ml = document.querySelector('.t5.v52 .t5ml'); if (ml) { ml.textContent = drLabel(T.dr); ml.dataset.t5 = T.dr ? 'flt' : 'mpick'; } var nx = document.querySelector('.t5.v52 [data-t5="next"]'); if (nx) nx.disabled = cur() && !T.dr; var a = document.getElementById('t5afc'); if (a) a.innerHTML = afc();
+    var m = document.getElementById('t5sm'); if (m) m.innerHTML = sumA(); var sb0 = document.getElementById('t5sb'); if (sb0) sb0.innerHTML = sumB(); var fb = document.querySelector('.t5flb'); if (fb) { var nn = nflt(); fb.classList.toggle('on', !!nn); fb.innerHTML = IC.fl + (nn ? '<i>' + nn + '</i>' : ''); }
+    var rs = document.getElementById('t5rs'); if (rs) rs.textContent = rsub(L); var rt = document.getElementById('t5rt'); if (rt) rt.textContent = drLabel(T.dr); var ml = document.querySelector('.t5.v52 .t5ml'); if (ml) { ml.textContent = mshort(); ml.dataset.t5 = T.dr ? 'flt' : 'mpick'; } var nx = document.querySelector('.t5.v52 [data-t5="next"]'); if (nx) nx.disabled = cur() && !T.dr; var a = document.getElementById('t5afc'); if (a) a.innerHTML = afc();
     sync(); lay();
   }
   /* ---------- v5.2.9: lembar nota bisa ditarik (menutup toggle saja); hanya daftar yang menggulir ---------- */
   function lay() {
-    var sh = document.getElementById('t5sheet'), ty = document.getElementById('t5ty'); if (!sh || !ty) return;
-    var r = ty.getBoundingClientRect(); T.tc = Math.round(r.bottom + 8); T.te = Math.round(r.top - 2);
-    if (!T.drg) sh.style.top = (T.exp ? T.te : T.tc) + 'px';
-    sh.classList.toggle('exp', !!T.exp); bind(sh);
+    var sh = document.getElementById('t5sheet'), tk = document.getElementById('t5tkt'); if (!sh || !tk) return;
+    var r = tk.getBoundingClientRect(); T.tc = T.te = Math.round(r.bottom + 8); T.exp = false; sh.style.top = T.tc + 'px'; sh.classList.remove('exp');
   }
-  function setExp(v) { T.exp = !!v; T.drg = null; var sh = document.getElementById('t5sheet'); if (sh) sh.classList.remove('drg'); lay(); }
-  function dS(y) { var sh = document.getElementById('t5sheet'); T.drg = {y0: y, t0: parseFloat(sh.style.top) || T.tc, last: y, v: 0, tm: Date.now(), mv: false}; sh.classList.add('drg'); }
-  function dM(y) { var d = T.drg, sh = document.getElementById('t5sheet'); if (!d || !sh) return; var dy = y - d.y0, now = Date.now(); if (Math.abs(dy) > 3) d.mv = true; d.v = (y - d.last) / Math.max(1, now - d.tm); d.last = y; d.tm = now; sh.style.top = Math.min(T.tc + 30, Math.max(T.te, d.t0 + dy)) + 'px'; }
-  function dE() { var d = T.drg, sh = document.getElementById('t5sheet'); if (!d || !sh) return; var t = parseFloat(sh.style.top), mid = (T.te + T.tc) / 2; T.gm = d.mv; setExp(d.v < -0.3 ? true : d.v > 0.3 ? false : t < mid); }
-  function bind(sh) {
-    if (sh._b) return; sh._b = 1; var g = sh.querySelector('#t5grab'), l = sh.querySelector('#t5l'); if (!g || !l) return;
-    g.addEventListener('pointerdown', function (e) { if (e.target.closest('[data-t5="shl"]')) return; try { g.setPointerCapture(e.pointerId); } catch (x) {} dS(e.clientY); });
-    g.addEventListener('pointermove', function (e) { if (T.drg) dM(e.clientY); });
-    g.addEventListener('pointerup', dE); g.addEventListener('pointercancel', dE);
-    g.addEventListener('click', function (e) { if (e.target.closest('[data-t5="shl"]')) return; if (T.gm) { T.gm = false; return; } setExp(!T.exp); });
-    var ty0 = null, md = null;
-    l.addEventListener('touchstart', function (e) { ty0 = e.touches[0].clientY; md = null; }, {passive: true});
-    l.addEventListener('touchmove', function (e) {
-      if (ty0 == null || psOn()) return; var y = e.touches[0].clientY, dy = y - ty0;
-      if (md === null) { if (!T.exp && dy < -6) md = 's'; else if (T.exp && l.scrollTop <= 0 && dy > 6) md = 's'; else if (Math.abs(dy) > 6) md = 'l'; if (md === 's') dS(ty0); }
-      if (md === 's') { e.preventDefault(); dM(y); }
-    }, {passive: false});
-    l.addEventListener('touchend', function () { if (md === 's') dE(); ty0 = null; md = null; });
-    l.addEventListener('wheel', function (e) { if (!T.exp && e.deltaY > 0) { e.preventDefault(); setExp(true); } else if (T.exp && l.scrollTop <= 0 && e.deltaY < 0) { e.preventDefault(); setExp(false); } }, {passive: false});
-  }
+  function setExp() { T.exp = false; lay(); }
   window.addEventListener('resize', function () { if (S.tab === 'transaksi' && !S.page) lay(); });
   /* ---------- v5.2.9: bagikan lembar (sesuai toggle + filter) sebagai PNG ---------- */
   function shareList() {
@@ -221,7 +203,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.7"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.8"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('change', function (e) { var t = e.target; if (!t || (t.id !== 't5df' && t.id !== 't5dt') || !T.fdr) return; if (t.id === 't5df') T.fdr.f = t.value; else T.fdr.t = t.value; if (T.fdr.f && T.fdr.t && T.fdr.f > T.fdr.t) { var z = T.fdr.f; T.fdr.f = T.fdr.t; T.fdr.t = z; } T.dr = {m: 'rg', f: T.fdr.f, t: T.fdr.t}; var b = $s('t5fap'); if (b) b.textContent = fapply(); var sm = SH.querySelector('.t5fx .t5fl small'); if (sm) sm.textContent = drLabel(T.dr); });
@@ -245,7 +227,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function hold() { return !!(S.tab === 'transaksi' && !S.page && (psOn() || T.sheet)); }
 
   /* ---------- sheet isi ---------- */
-  function tk(t, c) { return '<span class="t5tk' + (c ? ' ' + c : '') + '">' + esc(t) + '</span>'; }
+  function tk(t, c) { return '<span class="t5tkt' + (c ? ' ' + c : '') + '">' + esc(t) + '</span>'; }
   /* rincian: kotak-kotak baca-saja dengan urutan & label yang sama dengan form Catat (v4.2.2+) */
   function hasRepay(id) { return Object.keys(S.tx).some(function (k) { var r = S.tx[k]; return r.Referensi === id && r.Status === 'Aktif' && C.isRepay(r); }); }
   function notaSpec(x) {
@@ -319,7 +301,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     sheet('<h4><button class="tx2" data-t5="yp">‹</button>' + T.y + '<button class="tx2" data-t5="yn"' + (T.y >= cy ? ' disabled style="opacity:.3"' : '') + '>›</button></h4><div class="mg">' + MON.map(function (m, i) { var dis = T.y > cy || (T.y === cy && i > cm); return '<button class="ch' + (i === T.m ? ' on' : '') + '" ' + (dis ? 'disabled style="opacity:.35"' : '') + ' data-t5="mset" data-v="' + i + '">' + m.slice(0, 3) + '</button>'; }).join('') + '</div>');
   }
   /* ---------- filter v4.9.1: kolom cari + chip, baris ringkas, pemilih per grup ---------- */
-  var FK = {own: 'Pencatat', cats: 'Kategori', subs: 'Subkategori', accs: 'Akun', pihak: 'Pihak', tags: 'Tag'}, FQ = {};
+  var FK = {own: 'Pencatat', types: 'Jenis transaksi', cats: 'Kategori', subs: 'Subkategori', accs: 'Akun', pihak: 'Pihak', tags: 'Tag'}, FQ = {};
   function prune() { var ok = fdata().subs.map(function (o) { return o.v; }); T.subs = T.subs.filter(function (v) { return ok.indexOf(v) >= 0; }); }
   function fdata() {
     var cs = {}, ac = {}, tg = {}, ph = {}, sb = {}, sbc = {};
@@ -333,15 +315,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     S.M.dompetAktif.forEach(function (d) { if (ac[d.Nama] == null) ac[d.Nama] = 0; });
     function top(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a] || (a < b ? -1 : 1); }).map(function (n) { return {v: n, n: o[n]}; }); }
     var subs = top(sb).filter(function (o) { return !T.cats.length || T.cats.some(function (c) { return sbc[o.v][c]; }); });
-    return {subs: subs, cats: top(cs), accs: top(ac), tags: top(tg), pihak: top(ph), own: users().map(function (u) { return {v: u, n: 0}; })};
+    return {types: KN.map(function (t) { return {v: t[0], n: 0}; }), subs: subs, cats: top(cs), accs: top(ac), tags: top(tg), pihak: top(ph), own: users().map(function (u) { return {v: u, n: 0}; })};
   }
-  function flabel(k, v) { return k === 'cats' || k === 'subs' ? dn(v) : k === 'tags' ? '#' + v : v; }
+  function flabel(k, v) { if (k === 'types') return KN.filter(function (t) { return t[0] === v; })[0][1]; return k === 'cats' || k === 'subs' ? dn(v) : k === 'tags' ? '#' + v : v; }
   function fsel(k, v) { return k === 'own' ? T.own === v : T[k].indexOf(v) >= 0; }
   function ftoggle(k, v) { if (k === 'own') { T.own = T.own === v ? 'all' : v; return; } var i = T[k].indexOf(v); if (i >= 0) T[k].splice(i, 1); else T[k].push(v); }
   function fchips() {
     var h = '';
     if (T.own !== 'all') h += '<button class="ch on" data-t5="frm" data-k="own" data-v="' + esc(T.own) + '">' + esc(T.own) + ' ✕</button>';
-    ['cats', 'accs', 'tags', 'pihak'].forEach(function (k) { T[k].forEach(function (v) { h += '<button class="ch on" data-t5="frm" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(flabel(k, v)) + ' ✕</button>'; }); });
+    ['types', 'cats', 'accs', 'tags', 'pihak'].forEach(function (k) { T[k].forEach(function (v) { h += '<button class="ch on" data-t5="frm" data-k="' + k + '" data-v="' + esc(v) + '">' + esc(flabel(k, v)) + ' ✕</button>'; }); });
     return h ? '<div class="chs fac">' + h + '</div>' : '';
   }
   function fsug() {
@@ -377,8 +359,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
       var dq = '<div class="t5fx"><div class="t5fl"><b>Tanggal</b><small>' + (FD.m ? esc(drLabel(FD.m === 'rg' ? FD : {m: FD.m})) : 'Per bulan (' + MON[T.m] + ')') + '</small></div><div class="chs t5dq t5one">' + DQ.map(function (q) { return '<button class="ch' + (FD.m === q[0] ? ' on' : '') + '" data-t5="fdq" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
         (FD.m === 'rg' ? '<div class="t5dr"><label>Dari<input type="date" id="t5df" value="' + esc(FD.f) + '"></label><label>Sampai<input type="date" id="t5dt" value="' + esc(FD.t) + '"></label></div>' : '') + '</div>';
       var own = D0.own.length > 1 ? '<div class="t5fx"><div class="t5fl"><b>' + FK.own + '</b></div><div class="chs"><button class="ch' + (T.own === 'all' ? ' on' : '') + '" data-t5="fo" data-v="all">Semua</button>' + D0.own.map(function (o) { return '<button class="ch' + (T.own === o.v ? ' on' : '') + '" data-t5="fo" data-v="' + esc(o.v) + '">' + esc(flabel('own', o.v)) + '</button>'; }).join('') + '</div></div>' : '';
-      var tiles = ['cats', 'subs', 'accs', 'pihak', 'tags'].map(function (k) { var n = T[k].length; return '<button class="t5fr' + (n ? ' on' : '') + '" data-t5="fpk" data-v="' + k + '"><span><small>' + FK[k] + '</small><b>' + esc(fsum(k)) + '</b></span><em>›</em></button>'; }).join('') + '<button class="t5fr' + (T.vd ? ' on' : '') + '" data-t5="fvd"><span><small>Dibatalkan</small><b>' + (T.vd ? 'Ditampilkan' : 'Disembunyikan') + '</b></span><em>' + (T.vd ? '✓' : '') + '</em></button>';
-      sheet('<h4>Filter <button class="tx2" data-t5="freset">Atur ulang</button></h4><div class="sbx f2 t5fsb">' + IC.sr + '<input id="t5fqm" placeholder="Cari barang, toko, catatan, akun…" autocomplete="off" value="' + esc(T.q) + '"><button class="xq" data-t5="fqx" aria-label="Hapus" style="' + (T.q ? '' : 'display:none') + '">' + IC.x + '</button></div><div id="t5fa">' + fchips() + '</div><div id="t5fs">' + fsug() + '</div>' + dq + own +
+      var tiles = (D0.own.length > 1 ? ['own'] : []).concat(['types', 'cats', 'subs', 'accs', 'pihak', 'tags']).map(function (k) { var n = k === 'own' ? (T.own !== 'all' ? 1 : 0) : T[k].length; return '<button class="t5fr' + (n ? ' on' : '') + '" data-t5="fpk" data-v="' + k + '"><span><small>' + FK[k] + '</small><b>' + esc(fsum(k)) + '</b></span><em>›</em></button>'; }).join('') + '<button class="t5fr' + (T.vd ? ' on' : '') + '" data-t5="fvd"><span><small>Dibatalkan</small><b>' + (T.vd ? 'Ditampilkan' : 'Disembunyikan') + '</b></span><em>' + (T.vd ? '✓' : '') + '</em></button>';
+      sheet('<h4>Filter <button class="tx2" data-t5="freset">Atur ulang</button></h4><div class="sbx f2 t5fsb">' + IC.sr + '<input id="t5fqm" placeholder="Cari barang, toko, catatan, akun…" autocomplete="off" value="' + esc(T.q) + '"><button class="xq" data-t5="fqx" aria-label="Hapus" style="' + (T.q ? '' : 'display:none') + '">' + IC.x + '</button></div><div id="t5fa">' + fchips() + '</div><div id="t5fs">' + fsug() + '</div>' + dq +
         '<div class="t5fx"><div class="t5fl"><b>Saring menurut</b></div><div class="t5grid">' + tiles + '</div></div>' +
         '<button class="t5bt p" style="width:100%;margin-top:12px" id="t5fap" data-t5="fapply">' + fapply() + '</button>');
       return;
@@ -419,11 +401,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     else if (a === 'frm') { ftoggle(el.dataset.k, v); openFilter(); }
     else if (a === 'fpick') { ftoggle(el.dataset.k, v); var on = fsel(el.dataset.k, v); if (el.dataset.k === 'own') { openFilter(); } else { el.classList.toggle('on', on); el.querySelector('i').innerHTML = on ? IC.ok : ''; var b2 = $s('t5fap'); if (b2) b2.textContent = fapply(); } }
     else if (a === 'fo') { T.own = v; openFilter(); }
+    else if (a === 'ftype') { var fs4 = $s('t5s'), st4 = fs4 ? fs4.scrollTop : 0, ti2 = T.types.indexOf(v); if (ti2 >= 0) T.types.splice(ti2, 1); else T.types.push(v); upd(); openFilter(); if (fs4) fs4.scrollTop = st4; }
+    else if (a === 'cover') { var fi = document.getElementById('t5cvf'); if (fi) fi.click(); }
+    else if (a === 'covx') { var cr = coverRec(); if (cr) X.rc.remove(cr.id).then(function () { X.render(); }); }
     else if (a === 'fc' || a === 'fa' || a === 'ft') { var k = a === 'fc' ? 'cats' : a === 'fa' ? 'accs' : 'tags'; var i = T[k].indexOf(v); if (i >= 0) T[k].splice(i, 1); else T[k].push(v); openFilter(); }
     else if (a === 'pihakgo') { X.x42.person(v); }
     else if (a === 'fqx') { T.q = ''; T.fq = ''; openFilter(); upd(); var qi = $s('t5fqm'); if (qi) try { qi.focus(); } catch (x) {} }
     else if (a === 'fvd') { var fs2 = $s('t5s'), st2 = fs2 ? fs2.scrollTop : 0; T.vd = !T.vd; openFilter(); if (fs2) fs2.scrollTop = st2; }
-    else if (a === 'freset') { fclear(); FQ = {}; T.fdr = null; T.fq = ''; T.fv = 'main'; openFilter(); upd(); sync(); }
+    else if (a === 'freset') { fclear(); T.types = []; FQ = {}; T.fdr = null; T.fq = ''; T.fv = 'main'; openFilter(); upd(); sync(); }
     else if (a === 'fapply') { T.fdr = null; T.fv = 'main'; T.fq = ''; T.fpq = ''; FQ = {}; shx(); upd(); var l2 = document.getElementById('t5l'); if (l2) l2.scrollTop = 0; }
     else if (a === 'clr') { fclear(); T.q = ''; T.types = []; upd(); }
     else if (a === 'edit') { var x = S.tx[id]; shx(); if (x) X.openForm(X.txRowToForm(x), {edit: x.ID}); }
@@ -454,6 +439,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   var oa = X.m4.after; X.m4.after = function () { var r = oa.apply(this, arguments); try { sync(); if (S.tab === 'transaksi' && !S.page) { lay(); requestAnimationFrame(lay); setTimeout(lay, 120); } } catch (e) { } return r; };
   var ob = X.m4.back; X.m4.back = function () { if (T.sheet) { shx(); return true; } if (psOn() && S.tab === 'transaksi') { X.pilih.exit(); sync(); return true; } return ob ? ob.apply(this, arguments) : false; };
   X.t5k = {vw: vw, kind: kindOf, TI: TI, nf: nf};
+  document.addEventListener('change', function (e) {
+    var f = e.target; if (!f || f.id !== 't5cvf' || !f.files || !f.files[0]) return; var fr = new FileReader();
+    fr.onload = function () { var im = new Image(); im.onload = function () {
+      var W = 760, H = 260, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc);
+      var old = coverRec(), img = c.toDataURL('image/jpeg', .8);
+      X.rc.save('tampilan', {jenis: 'txcover', img: img}, old ? old.id : undefined).then(function () { X.toast('Foto tiket disimpan'); X.render(); }).catch(function (er) { X.toast(X.srvErr ? X.srvErr(er) : String(er)); }); };
+      im.src = fr.result; }; fr.readAsDataURL(f.files[0]); f.value = '';
+  });
   X.m5t = {listHTML: listHTML, view: view, title: title, hold: hold, state: T, filterPihak: function (n) { fclear(); T.q = ''; T.types = []; T.pihak = [n]; X.setTab('transaksi'); }, ext: function (on) { T.ext = !!on; if (SH) sync(); }};
 
   /* semua jalan masuk ke rincian transaksi (Portofolio, Beranda, cari, notifikasi) memakai rincian ini */
