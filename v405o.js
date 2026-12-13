@@ -79,7 +79,7 @@ s+=box(S[0]-.9,y-.4,S[1]+.2,1.5,.8,.35,sh(p.b));
 s+=ln([H[0],y,H[1]],[H[0]-.3,y,H[1]+.8],3.2,DK)+ln([H[0]-.3,y-1,H[1]+.8],[H[0]-.3,y+1,H[1]+.8],3.2,DK);
 s+=ln([BB[0],y+.2,BB[1]],[BB[0]+.6,y+.2,BB[1]-.7],3.2,p.c)+ln([BB[0],y+.2,BB[1]],[BB[0]-.6,y+.2,BB[1]+.7],3.2,p.c);
 return s}
-function laptop(p){const B=sh(p.b),A=sh(p.a);let s=shadow+tile(p);
+function laptopOLD(p){const B=sh(p.b),A=sh(p.a);let s=shadow+tile(p);
 s+=box(1.2,1.5,.8,7.4,7,.45,B);
 s+=top(2,7.8,3.2,6.6,1.26,sh(mix(p.b,'#000000',.2)).l);
 for(let r=0;r<3;r++)s+=top(2.1,7.7,3.4+r*.9,3.9+r*.9,1.27,mix(p.b,'#ffffff',.25));
@@ -89,7 +89,7 @@ s+=wL(1.55,8.25,1.6,5.4,1.96,p.c);
 s+=wL(1.9,4.6,3.8,5.1,1.97,mix(p.c,'#ffffff',.25))+wL(5,7.9,4.3,5.1,1.97,mix(p.c,'#ffffff',.15));
 s+=wL(4.5,5.3,5.5,5.62,1.96,A.l);
 return s}
-function hp(p){const B=sh(p.b),A=sh(p.a);let s=shadow+tile(p);
+function hpOLD(p){const B=sh(p.b),A=sh(p.a);let s=shadow+tile(p);
 s+=box(2.9,4.4,.8,4.2,.6,7.4,B);
 s+=wL(3.15,6.85,1.2,7.7,5.01,p.c);
 const cx=[3.55,5.35],cz=[5.3,3.95,2.6];
@@ -132,6 +132,72 @@ s+=poly([[cx-1,y,gz+.8],[cx+1,y,gz+.8],[cx+.45,y,gz+1.7],[cx-.45,y,gz+1.7]],gem)
 s+=poly([[cx-.45,y,gz+1.7],[cx+.45,y,gz+1.7],[cx,y,gz+1.35]],mix(gem,'#ffffff',.6));
 s+=poly([[cx-1,y,gz+.8],[cx-.1,y,gz+.8],[cx-.45,y,gz+1.7]],mix(gem,'#ffffff',.3));
 return s}
+function headphoneOLD(p){const A=sh(p.a),B=sh(p.b);let s=shadow+tile(p);
+const N=30;for(let k=0;k<=N;k++){const a=Math.PI*k/N,x=5+3.45*Math.cos(a),z=2.2+5.6*Math.sin(a);s+=box(x-.32,4.55,z-.32,.64,.9,.64,sh(mix(p.b,p.a,.15+.25*Math.sin(a))))}
+[[1.0,0],[8.0,1]].forEach(q=>{const x=q[0];s+=box(x,3.2,1.4,1.1,3.6,3.2,A);s+=box(q[1]?x-.28:x+1.1,3.35,1.6,.28,3.3,2.8,sh(mix(p.a,'#000000',.45)));s+=box(x+.25,3.05,2.0,.6,.2,.4,sh(p.c))});
+s+=box(1.2,4.3,3.3,.4,.6,.5,B)+box(8.4,4.3,3.3,.4,.6,.5,B);
+return s}
+function jamOLD(p){const A=sh(p.a),B=sh(p.b);let s=shadow+tile(p);
+s+=box(3.8,4.2,.8,2.4,.7,2.9,B);s+=box(3.8,4.2,6.4,2.4,.7,2.9,B);
+for(let k=0;k<4;k++)s+=wL(4.3,5.7,1.4+k*.55,1.62+k*.55,4.93,mix(p.b,'#000000',.25));
+s+=box(3.1,3.9,3.7,3.8,1.2,3.5,A);s+=box(6.9,4.2,5.1,.45,.5,.7,sh(p.b));
+s+=wL(3.45,6.55,4.1,7.0,5.11,mix(p.a,'#ffffff',.55));s+=wL(3.7,6.3,4.4,6.7,5.12,p.c);
+for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r=1.12;s+=wL(5+r*Math.cos(a)-.05,5+r*Math.cos(a)+.05,5.55+r*Math.sin(a)-.05,5.55+r*Math.sin(a)+.05,5.13,'#ffffff')}
+s+=ln([5,5.14,5.55],[5,5.14,6.45],1.6,'#ffffff')+ln([5,5.14,5.55],[5.65,5.14,5.2],1.6,'#f2a541');
+return s}
+
+let UID=0;
+const grad=(id,a,b,v)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(v?0:1)+'" y2="'+(v?1:1)+'"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
+const SH='<ellipse cx="110" cy="203" rx="78" ry="9" fill="#000" opacity=".14"/>';
+function headphone(p){const u='h'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.1);
+let s='<defs>'+grad(u+'a',mix(A,'#ffffff',.25),mix(A,'#000000',.35))+grad(u+'b',mix(Bk,'#ffffff',.2),mix(Bk,'#000000',.3),1)+'<radialGradient id="'+u+'c"><stop offset="0" stop-color="'+mix(Bk,'#ffffff',.1)+'"/><stop offset="1" stop-color="'+mix(Bk,'#000000',.5)+'"/></radialGradient></defs>'+SH;
+s+='<path d="M44 132C40 62 70 26 110 26s70 36 66 106" fill="none" stroke="'+mix(Bk,'#000000',.25)+'" stroke-width="17" stroke-linecap="round"/>';
+s+='<path d="M44 132C40 62 70 26 110 26s70 36 66 106" fill="none" stroke="url(#'+u+'b)" stroke-width="12" stroke-linecap="round"/>';
+s+='<path d="M60 70C72 44 90 36 110 36" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>';
+s+='<path d="M52 120v24M168 120v24" stroke="'+mix(Bk,'#000000',.4)+'" stroke-width="9" stroke-linecap="round"/>';
+[[52,0],[168,1]].forEach(q=>{const x=q[0],r=q[1];
+s+='<ellipse cx="'+(x+(r?-7:7))+'" cy="150" rx="25" ry="40" fill="'+mix(A,'#000000',.55)+'"/>';
+s+='<ellipse cx="'+x+'" cy="148" rx="27" ry="42" fill="url(#'+u+'a)"/>';
+s+='<ellipse cx="'+x+'" cy="148" rx="19" ry="33" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>';
+s+='<ellipse cx="'+x+'" cy="148" rx="9" ry="15" fill="url(#'+u+'c)"/>';
+s+='<ellipse cx="'+(x+(r?-2:2))+'" cy="132" rx="5" ry="10" fill="#fff" fill-opacity=".2"/>';
+s+='<circle cx="'+x+'" cy="176" r="2.4" fill="'+p.c+'"/>'});
+return s}
+function earphone(p){const u='e'+(++UID),A=p.a,W=mix(p.b,'#ffffff',.5);
+let s='<defs>'+grad(u+'a',mix(W,'#ffffff',.5),mix(W,'#000000',.18),1)+grad(u+'b',mix(A,'#ffffff',.35),mix(A,'#000000',.2))+'</defs>'+SH;
+s+='<rect x="52" y="122" width="116" height="70" rx="30" fill="'+mix(W,'#000000',.28)+'"/>';
+s+='<rect x="52" y="116" width="116" height="70" rx="30" fill="url(#'+u+'a)"/>';
+s+='<path d="M54 146h112" stroke="'+mix(W,'#000000',.3)+'" stroke-width="2"/>';
+s+='<circle cx="110" cy="166" r="4" fill="'+A+'"/><rect x="98" y="146" width="24" height="3" rx="1.5" fill="#000" fill-opacity=".12"/>';
+[[84,-14],[136,14]].forEach(q=>{const x=q[0],t=q[1];
+s+='<g transform="rotate('+t+' '+x+' 70)"><rect x="'+(x-5)+'" y="70" width="10" height="56" rx="5" fill="url(#'+u+'a)"/><ellipse cx="'+x+'" cy="62" rx="20" ry="23" fill="url(#'+u+'a)"/><ellipse cx="'+(x+(t<0?-4:4))+'" cy="66" rx="11" ry="12" fill="url(#'+u+'b)"/><ellipse cx="'+(x-6)+'" cy="52" rx="6" ry="9" fill="#fff" fill-opacity=".5"/></g>'});
+return s}
+function jam(p){const u='j'+(++UID),A=p.a,Bk=p.b;
+let s='<defs>'+grad(u+'a',mix(A,'#ffffff',.3),mix(A,'#000000',.4))+grad(u+'s',mix(Bk,'#ffffff',.15),mix(Bk,'#000000',.4),1)+'<radialGradient id="'+u+'f" cx=".35" cy=".3"><stop offset="0" stop-color="'+mix(p.c,'#ffffff',.18)+'"/><stop offset="1" stop-color="'+mix(p.c,'#000000',.3)+'"/></radialGradient></defs>'+SH;
+s+='<path d="M80 12h60l8 62H72z" fill="url(#'+u+'s)"/><path d="M72 142h76l-8 62H80z" fill="url(#'+u+'s)"/>';
+for(let k=0;k<4;k++)s+='<circle cx="110" cy="'+(166+k*9)+'" r="2.2" fill="#000" fill-opacity=".3"/>';
+s+='<rect x="143" y="96" width="9" height="20" rx="3" fill="'+mix(A,'#000000',.2)+'"/>';
+s+='<circle cx="110" cy="108" r="46" fill="url(#'+u+'a)"/><circle cx="110" cy="108" r="39" fill="'+mix(A,'#000000',.55)+'"/><circle cx="110" cy="108" r="36" fill="url(#'+u+'f)"/>';
+for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r1=k%3?30:27,r2=33;s+='<line x1="'+(110+r1*Math.cos(a)).toFixed(1)+'" y1="'+(108+r1*Math.sin(a)).toFixed(1)+'" x2="'+(110+r2*Math.cos(a)).toFixed(1)+'" y2="'+(108+r2*Math.sin(a)).toFixed(1)+'" stroke="#fff" stroke-width="'+(k%3?1.2:2.2)+'" stroke-opacity=".85"/>'}
+s+='<line x1="110" y1="108" x2="110" y2="86" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="110" y1="108" x2="127" y2="116" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="110" y1="108" x2="96" y2="124" stroke="#f2a541" stroke-width="1.4"/><circle cx="110" cy="108" r="3.2" fill="#f2a541"/>';
+s+='<path d="M80 84a36 36 0 0 1 36-18" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>';
+return s}
+function hp(p){const u='p'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.15);
+let s='<defs>'+grad(u+'a',mix(A,'#ffffff',.3),mix(A,'#000000',.3),1)+grad(u+'s',mix(p.c,'#ffffff',.25),p.c,1)+grad(u+'k',mix(Bk,'#ffffff',.25),mix(Bk,'#000000',.2))+'</defs>'+SH;
+s+='<g transform="rotate(8 150 110)"><rect x="104" y="22" width="76" height="162" rx="14" fill="url(#'+u+'a)"/><rect x="112" y="30" width="26" height="30" rx="8" fill="'+mix(A,'#000000',.45)+'"/><circle cx="125" cy="38" r="6" fill="#111"/><circle cx="125" cy="52" r="6" fill="#111"/><circle cx="125" cy="38" r="2.5" fill="#6aa7d8"/><circle cx="125" cy="52" r="2.5" fill="#6aa7d8"/></g>';
+s+='<rect x="56" y="18" width="80" height="174" rx="16" fill="'+mix(Bk,'#000000',.2)+'"/><rect x="58" y="20" width="76" height="170" rx="14" fill="url(#'+u+'k)"/><rect x="62" y="24" width="68" height="162" rx="11" fill="url(#'+u+'s)"/>';
+s+='<circle cx="96" cy="33" r="3.2" fill="#0b0f14"/><rect x="62" y="24" width="68" height="162" rx="11" fill="none" stroke="#fff" stroke-opacity=".12"/>';
+for(let r=0;r<4;r++)for(let c=0;c<3;c++)s+='<rect x="'+(68+c*20)+'" y="'+(52+r*26)+'" width="15" height="15" rx="4.5" fill="'+(((r+c)%2)?mix(A,'#ffffff',.35):A)+'" fill-opacity=".92"/>';
+s+='<rect x="76" y="168" width="40" height="4" rx="2" fill="#fff" fill-opacity=".6"/><path d="M68 40l30-12" stroke="#fff" stroke-opacity=".2" stroke-width="10" stroke-linecap="round"/>';
+return s}
+function laptop(p){const u='l'+(++UID),A=p.a,Bk=mix(p.b,'#000000',.05);
+let s='<defs>'+grad(u+'a',mix(Bk,'#ffffff',.5),mix(Bk,'#000000',.15),1)+'<linearGradient id="'+u+'s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+mix(A,'#ffffff',.1)+'"/><stop offset=".55" stop-color="'+A+'"/><stop offset="1" stop-color="'+mix(p.c,'#ffffff',.2)+'"/></linearGradient></defs>'+SH;
+s+='<path d="M52 34h116l8 108H44z" fill="'+mix(Bk,'#000000',.45)+'"/><path d="M57 40h106l6.5 96H50.5z" fill="url(#'+u+'s)"/><circle cx="110" cy="37" r="1.8" fill="#222"/>';
+s+='<path d="M64 52c30 6 60 20 90 54" stroke="#fff" stroke-opacity=".25" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M70 120c34-6 62-24 84-60" stroke="#000" stroke-opacity=".12" stroke-width="10" fill="none" stroke-linecap="round"/>';
+s+='<path d="M44 142h132l16 36c1 3-1 6-5 6H33c-4 0-6-3-5-6z" fill="url(#'+u+'a)"/><path d="M44 142h132l3 7H41z" fill="#000" fill-opacity=".15"/>';
+for(let r=0;r<3;r++)for(let c=0;c<11;c++)s+='<rect x="'+(56+c*10.6+r*1.6)+'" y="'+(152+r*8)+'" width="8.6" height="5.4" rx="1.2" fill="#000" fill-opacity=".22"/>';
+s+='<rect x="92" y="177" width="36" height="4" rx="2" fill="#000" fill-opacity=".18"/><path d="M90 183h40" stroke="#fff" stroke-opacity=".4"/>';
+return s}
 const F=(d)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const M={
  rumah:{n:'Rumah',g:'Properti',f:rumah,i:F('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>'),d:{a:'#e4572e',b:'#f3e3cf',c:'#b8431f',t:'#9aa0a6'}},
@@ -142,6 +208,9 @@ const M={
  sepeda:{n:'Sepeda',g:'Kendaraan',f:sepeda,i:F('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h6l2 8M10 8l3 8 3-8M8.5 6H11"/>'),d:{a:'#35a88e',b:'#4b5563',c:'#f0b429',t:'#a9bdb7'}},
  laptop:{n:'Laptop',g:'Elektronik',f:laptop,i:F('<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>'),d:{a:'#7b61c4',b:'#c9cdd4',c:'#1f2937',t:'#b0a9bf'}},
  hp:{n:'Ponsel',g:'Elektronik',f:hp,i:F('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'),d:{a:'#e56b9b',b:'#e5e7eb',c:'#1f2937',t:'#b0a9bf'}},
+ earphone:{n:'Earphone',g:'Elektronik',f:earphone,i:F('<circle cx="8" cy="7" r="3"/><path d="M8 10v8M16 7a3 3 0 1 1 0 .1M16 10v8"/>'),d:{a:'#2f6fb0',b:'#e5e7eb',c:'#1f2937',t:'#a9b4c2'}},
+ headphone:{n:'Headphone',g:'Elektronik',f:headphone,i:F('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),d:{a:'#2f6fb0',b:'#4b5563',c:'#f2a541',t:'#a9b4c2'}},
+ jam:{n:'Jam tangan',g:'Elektronik',f:jam,i:F('<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2.5l1.5 1"/>'),d:{a:'#4b5563',b:'#1f2937',c:'#2a3340',t:'#9ca3af'}},
  kamera:{n:'Kamera',g:'Elektronik',f:kamera,i:F('<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),d:{a:'#e0a526',b:'#4b5563',c:'#2f6fb0',t:'#b5b2a4'}},
  batang:{n:'Emas batang',g:'Emas',f:batang,i:F('<path d="M3 17l2-6h14l2 6z"/><path d="M8 11l1-4h6l1 4"/>'),d:{a:'#f6e08a',b:'#d9a62b',c:'#a8791a',t:'#b5b2a4'}},
  koin:{n:'Koin emas',g:'Emas',f:koin,i:F('<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>'),d:{a:'#f6e08a',b:'#d9a62b',c:'#a8791a',t:'#b5b2a4'}},
