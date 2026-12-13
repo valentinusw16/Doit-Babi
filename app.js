@@ -845,7 +845,7 @@
     if (!anim) window.scrollTo(0, y);
   }
   function showMenu() {
-    var groups = [['v361.g.fin', [['flow', 'pg.flow', ICON.inArr], ['portfolio', 'pg.portfolio', ICON.pie], ['debts', 'pg.debts', ICON.loan]]],
+    var groups = [['v361.g.fin', [['flow', 'pg.flow', ICON.inArr], ['debts', 'pg.debts', ICON.loan]]],
       ['v361.plan', [['event', 'pg.event', ICON.tag], ['anggaran', 'pg.anggaran', ICON.plan], ['tujuan', 'pg.tujuan', ICON.target]]],
       ['v361.g.data', [['parties', 'pg.parties', ICON.people], ['categories', 'pg.categories', ICON.tag], ['opening', 'pg.opening', ICON.flag], ['settings', 'pg.settings', ICON.gear]]]], n = 0;
     $('#overlay').innerHTML = '<div class="scrim" data-act="ov-close"></div><div class="sheet menu-sheet"><div class="sheet-h"><div class="sh-t">' + t('nav.menu') + '</div><button class="x" data-act="ov-close" aria-label="' + t('close') + '">' + ICON.x + '</button></div>' +
@@ -1403,7 +1403,7 @@
       else if (v === 'debts') S.debtF = el.dataset.k || 'Semua';
       if (v === 'income' || v === 'expense') { S.per = 'bulan'; S.flowK = v; v = 'flow'; }
       if (v === 'flow') S.per = S.per || 'bulan';
-      if (v === 'assets') v = 'portfolio';
+      if (v === 'assets' || v === 'portfolio') { setTab('dompet'); return; }
       if (v === 'notif') { S.notifFrom = S.prefs.actSeen || 0; S.ntab = X.analisis && X.analisis.newWarnCount() && !unreadAct() ? 'warn' : 'notif'; }
       openPage(v, null, el.dataset.g);
     },

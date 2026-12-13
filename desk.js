@@ -119,7 +119,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['desk'] = '3.3.0';
   var MAPP = {income: 'flow', expense: 'flow', receivable: 'debts', payable: 'debts', asset: 'portfolio', assets: 'portfolio'};
   var NAV = [
     [null, [['beranda', 'home', 'nav.home', 'tab'], ['transaksi', 'list', 'nav.tx', 'tab'], ['laporan', 'chart', 'nav.report', 'tab']]],
-    ['dk.g.fin', [['flow', 'inArr', 'pg.flow', 'page'], ['portfolio', 'pie', 'pg.portfolio', 'page'], ['debts', 'loan', 'pg.debts', 'page']]],
+    ['dk.g.fin', [['flow', 'inArr', 'pg.flow', 'page'], ['debts', 'loan', 'pg.debts', 'page']]],
     ['dk.g.plan', [['event', 'tag', 'pg.event', 'page'], ['anggaran', 'plan', 'pg.anggaran', 'page'], ['tujuan', 'target', 'pg.tujuan', 'page']]],
     ['dk.g.data', [['categories', 'tag', 'pg.categories', 'page'], ['parties', 'people', 'pg.parties', 'page'], ['opening', 'flag', 'pg.opening', 'saldo-awal']]],
     ['dk.g.sys', [['notif', 'bell', 'pg.notif', 'page'], ['settings', 'gear', 'pg.settings', 'page']]]

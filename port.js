@@ -212,7 +212,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['port'] = '3.3.0';
         '<div class="a">' + esc(fm(r.nilai)) + '<small class="' + cls(u) + '">' + esc(r.modal ? sgn(u) + ' · ' + pctT(u / r.modal) : '') + '</small></div></div>';
     }).join('') + '</div>';
   }
-  X.pages.portfolio = {title: function () { return t('pg.portfolio'); }, render: vPort};
+
 
   // ---------------------------------------------------------------- halaman akun (kait ke vAsset)
   X.hooks.assetHero = function (kode, d, book) {
