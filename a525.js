@@ -45,7 +45,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     var d = I.data(), pf = prefs(), ws = d.ws.filter(function (w) { return lbm ? w.sec === 'liab' : w.sec !== 'liab'; }).map(function (w) {
       var cs = w.cards.filter(function (c) { return pf.hide.indexOf(c.n) < 0 && !(w.type === 'people' && !(cardVal(w, c) > 0)); }).map(function (c) { return {n: c.n, o: c.o || (c.p && ((lbm ? c.p.utang : c.p.piutang)[0] || c.p.piutang[0] || c.p.utang[0] || {}).pemilik) || '', v: cardVal(w, c), c: c, people: w.type === 'people'}; });
       cs.sort(function (a, b) { return b.v - a.v; });
-      return {id: w.id, n: (pf.nm && pf.nm[w.id]) || I.wname(w), sec: w.sec, ic: w.ic, col: pf.col[w.id] || w.col, people: w.type === 'people', cards: cs, total: cs.reduce(function (a, c) { return a + c.v; }, 0), w: w};
+      return {id: w.id, n: (pf.nm && pf.nm[w.id]) || sharedNm(w) || I.wname(w), sec: w.sec, ic: w.ic, col: pf.col[w.id] || w.col, people: w.type === 'people', cards: cs, total: cs.reduce(function (a, c) { return a + c.v; }, 0), w: w};
     }).filter(function (g) { return g.cards.length; });
     if (pf.ord.length) ws.sort(function (a, b) { var i = pf.ord.indexOf(a.id), j = pf.ord.indexOf(b.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     return ws;
@@ -187,7 +187,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   }
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el || !el.dataset || el.dataset.a5nm == null) return; var p = prefs(), v = String(el.value || '').trim();
-    if (v) p.nm[el.dataset.a5nm] = v; else delete p.nm[el.dataset.a5nm]; savePrefs(p); X.toast && X.toast(L('Nama kategori disimpan', 'Category renamed')); X.render();
+    if (v) p.nm[el.dataset.a5nm] = v; else delete p.nm[el.dataset.a5nm]; savePrefs(p);
+    var kk = kelOf(el.dataset.a5nm); if (kk && X.v361 && X.v361.setNM) X.v361.setNM(kk, v === kk ? '' : v, ''); X.toast && X.toast(L('Nama kategori disimpan', 'Category renamed')); X.render();
   });
   X.a5hide = function (n) { var p = prefs(); if (p.hide.indexOf(n) < 0) p.hide.push(n); savePrefs(p); };
   X.a5shp = function (F, c, w) {
@@ -391,6 +392,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   }
 
   /* ---------- pengaturan aset ---------- */
+  function kelOf(id) { var w = (I.data().ws || []).filter(function (x) { return x.id === id; })[0]; return w && w.cards && w.cards[0] && w.cards[0].kel || ''; }
+  function sharedNm(w) { var k = w.cards && w.cards[0] && w.cards[0].kel; if (!k || !X.dn) return ''; var d = X.dn(k); return d && d !== k ? d : ''; }
   function setHTML(v) {
     var pf = prefs(), G0 = (I.data().ws || []).filter(function (w) { return MODE === 'liab' ? w.sec === 'liab' : w.sec !== 'liab'; });
     if (v === 'hide' || v === 'style') {
