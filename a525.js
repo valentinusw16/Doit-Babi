@@ -238,7 +238,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
 
   /* ---------- layar 1: Aset ---------- */
   function gcard(g) {
-    return '<div class="a5card a5gc" data-a5="cat" data-v="' + esc(g.id) + '" style="--c:' + g.col + '"><div class="t"><b>' + esc(g.n) + '</b><span>' + g.cards.length + (g.people ? L(' pihak', ' people') : L(' akun', ' accounts')) + '</span></div><div class="o"><i>' + gIcon(g) + '</i>' + L('Ketuk untuk melihat daftar', 'Tap to see the list') + '</div><small>' + (isLiab(g) ? L('Total utang', 'Total owed') : g.people ? L('Sisa piutang', 'Outstanding') : L('Total', 'Total')) + '</small><div class="m">' + rp(g.total) + '</div></div>';
+    return '<div class="a5card a5gc' + (g.people ? ' a5gk' : '') + '" data-a5="cat" data-v="' + esc(g.id) + '" style="--c:' + g.col + '"><div class="t"><b>' + esc(g.n) + '</b><span>' + g.cards.length + (g.people ? L(' pihak', ' people') : L(' akun', ' accounts')) + '</span></div><div class="o"><i>' + gIcon(g) + '</i>' + L('Ketuk untuk melihat daftar', 'Tap to see the list') + '</div><small>' + (isLiab(g) ? L('Total utang', 'Total owed') : g.people ? L('Sisa piutang', 'Outstanding') : L('Total', 'Total')) + '</small><div class="m">' + rp(g.total) + '</div></div>';
   }
   var SID = 0;
   var SVG_ = {lancar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r="1"/></svg>', tl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', tetap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg>'};
@@ -264,24 +264,21 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   /* ---------- Liabilitas ---------- */
   function liabMain() {
     I.setData(I.build()); MODE = 'liab';
-    var G = groups('liab'), T = G.reduce(function (a, g) { return a + g.total; }, 0), sr = series('liabilitas'), d = I.data();
-    var y = sr.base ? (T - sr.base) / sr.base * 100 : null;
-    var h = '<div class="a5 a5m a5l"><div class="a5hero"><div class="a5top"><small>' + L('Total liabilitas', 'Total liabilities') + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
-      (y != null && isFinite(y) ? '<span class="a5chg' + (y > 0 ? ' dn' : '') + '"><b>' + (y > 0 ? '▲ +' : '▼ ') + y.toFixed(1).replace('.', ',') + '%</b> ' + L('sejak 1 Jan', 'since 1 Jan') + '</span>' : '') + spark(sr.pts.length ? sr.pts.slice(0, -1).concat([T]) : []) + '</div>';
-    var due = [], over = 0, t7 = new Date(today() + 'T00:00'); t7.setDate(t7.getDate() + 7); var D7 = t7.getFullYear() + '-' + p2(t7.getMonth() + 1) + '-' + p2(t7.getDate());
-    G.forEach(function (g) { if (!g.people) return; g.cards.forEach(function (a) { (a.c.p && a.c.p.utang || []).forEach(function (l) { if (l.sisa > 0 && l.jatuhTempo && l.jatuhTempo <= D7) { due.push(l); if (l.jatuhTempo < today()) over++; } }); }); });
-    var dT = due.reduce(function (a, l) { return a + l.sisa; }, 0), cards = [], A0 = d.aset || 0;
-    cards.push('<div class="a5ic" style="--k:#c0533b"><div class="h"><span class="bg">' + IC.clock + '</span>' + L('Jatuh tempo ≤ 7 hari', 'Due within 7 days') + '</div><div class="v">' + rp(dT) + '</div><div class="c">' + due.length + L(' tagihan · ', ' bills · ') + over + L(' sudah lewat', ' overdue') + '</div></div>');
-    if (A0 > 0) cards.push('<div class="a5ic" style="--k:#2a62b0"><div class="h"><span class="bg">' + IC.shield + '</span>' + L('Rasio utang / aset', 'Debt to assets') + '</div><div class="v">' + (T / A0 * 100).toFixed(1).replace('.', ',') + '%</div><div class="c">' + L('Sehat bila di bawah 30%', 'Healthy below 30%') + '</div>' + ring(Math.min(100, T / A0 * 100 / 30 * 100), '#2a62b0') + '</div>');
-    var ppl = 0; G.forEach(function (g) { if (g.people) ppl += g.cards.length; });
-    if (ppl) cards.push('<div class="a5ic" style="--k:#8a6a2f"><div class="h"><span class="bg">' + IC.inv + '</span>' + L('Utang ke pihak', 'Owed to people') + '</div><div class="v">' + ppl + L(' pihak', ' people') + '</div><div class="c">' + L('Bayar lewat Catat › Utang', 'Pay via Record › Debt') + '</div></div>');
-    h += '<div class="a5ins a5sw" data-a5d="a5ind">' + cards.join('') + '</div><div id="a5ind">' + dots(cards.length) + '</div>';
-    h += comp(G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }), T);
-    if (G.length) h += '<div class="a5c a5sec"><h3>' + L('Liabilitas', 'Liabilities') + '<b>' + rp(T) + '</b></h3>' + G.map(function (g) {
+    var G = groups('liab'), T = G.reduce(function (a, g) { return a + g.total; }, 0), sr = series('liabilitas');
+    var y = sr.base ? (T - sr.base) / sr.base * 100 : null, items = G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }).filter(function (i) { return i.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+    var h = '<div class="a5 a5m a5l"><div class="a5hero a5tc"><div class="a5top"><small>' + L('Total liabilitas', 'Total liabilities') + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
+      (y != null && isFinite(y) ? '<span class="a5chg' + (y > 0 ? ' dn' : '') + '"><b>' + (y > 0 ? '▲ +' : '▼ ') + y.toFixed(1).replace('.', ',') + '%</b> ' + (y > 0 ? '+' : '−') + jt(T - sr.base) + ' ' + L('sejak 1 Jan', 'since 1 Jan') + '</span>' : '') +
+      (items.length ? '<div class="a5tcl"><small>' + L('Alokasi', 'Allocation') + '</small></div><div class="a5bar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div>' +
+        items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') : '') + '</div>';
+    G.forEach(function (g) {
+      var cs = [], id = 'a5s' + (++SID);
+      if (g.people) cs.push(gcard(g)); else g.cards.forEach(function (a) { var c = acard(g, a, false); if (c) cs.push(c); });
+      if (!cs.length) return;
       var od = g.people ? g.cards.filter(function (a) { return (a.c.p && a.c.p.utang || []).some(function (l) { return l.sisa > 0 && l.jatuhTempo && l.jatuhTempo < today(); }); }).length : 0;
-      return '<button class="a5row" data-a5="cat" data-v="' + esc(g.id) + '" style="--c:' + g.col + '"><span class="ic">' + gIcon(g) + '</span><span class="tx"><b>' + esc(g.n) + '</b><small>' + g.cards.length + (g.people ? L(' pihak', ' people') : L(' akun', ' accounts')) + (od ? ' · <span class="a5tag l">' + od + L(' LEWAT', ' OVERDUE') + '</span>' : '') + '</small></span><span class="am">' + rp(g.total) + '</span><span class="cv">' + IC.ch + '</span></button>';
-    }).join('') + '</div>';
-    else h += '<div class="a5c"><div class="m-empty">' + L('Tidak ada utang. Mantap!', 'No debts.') + '</div></div>';
+      h += '<div class="a5sx"><div class="a5sh a5rb" style="--rc:' + g.col + '"><span class="a5ri">' + gIcon(g) + '</span><h3>' + esc(g.n) + '</h3><small>' + g.cards.length + (g.people ? L(' pihak', ' people') : L(' akun', ' accounts')) + (od ? ' · <span class="a5tag l">' + od + L(' LEWAT', ' OVERDUE') + '</span>' : '') + '</small><b>' + rp(g.total) + '</b></div>' +
+        '<div class="a5car a5sw" data-a5d="' + id + '">' + cs.join('') + '</div><div id="' + id + '">' + dots(cs.length) + '</div></div>';
+    });
+    if (!G.length) h += '<div class="m-empty">' + L('Tidak ada utang. Mantap!', 'No debts.') + '</div>';
     return h + '</div>';
   }
 
