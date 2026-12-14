@@ -71,9 +71,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   }
   function inline(key) { NOBAR = 1; try { var d = Z.PG[key]; return d && d.render ? d.render() : ''; } finally { NOBAR = 0; } }
   /* ---- karusel per jenis laporan (v5.5.3): tiap bagian = 1 jenis laporan, geser = periode lain ---- */
-  var SECS = [{k: 'ak', c: '#3f6aa8'}, {k: 'rl', c: '#2f8f6a'}, {k: 'nr', c: '#7a5aa8'}];
-  var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale};
-  function names() { return {rl: L('Laba Rugi', 'Profit & Loss'), ak: L('Arus Kas', 'Cash Flow'), nr: L('Neraca', 'Balance Sheet')}; }
+  var SECS = [{k: 'ak', c: '#3f6aa8'}, {k: 'rl', c: '#2f8f6a'}, {k: 'nr', c: '#7a5aa8'}, {k: 'bd', c: '#b7791f'}];
+  var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale, bd: IX.wallet || IX.scale};
+  function names() { return {rl: L('Laba Rugi', 'Profit & Loss'), ak: L('Arus Kas', 'Cash Flow'), nr: L('Neraca', 'Balance Sheet'), bd: L('Budget', 'Budget')}; }
   function modeBar() {
     return '<div class="x-per"><div class="x-seg sm"><button class="' + (R.m !== 'tahun' ? 'on' : '') + '" data-xr="m" data-v="bulan">' + L('Bulan', 'Month') + '</button><button class="' + (R.m === 'tahun' ? 'on' : '') + '" data-xr="m" data-v="tahun">' + L('Tahun', 'Year') + '</button></div></div>';
   }
@@ -83,7 +83,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
     return Math.max(1, Math.min(n, R.m === 'tahun' ? 6 : 24));
   }
   var TH = {}, TQ = Promise.resolve();
-  function sig() { var n = 0, s = 0; X.getLines().forEach(function (l) { n++; s += (l.debit || 0) * 3 + (l.kredit || 0); }); return n + ':' + s + ':' + (R.w == null ? S.owner : R.w) + ':' + R.m; }
+  function sig() { var n = 0, s = 0; X.getLines().forEach(function (l) { n++; s += (l.debit || 0) * 3 + (l.kredit || 0); }); return n + ':' + s + ':' + (R.w == null ? S.owner : R.w) + ':' + R.m + ':' + (S.rev || 0) + ':' + Object.keys(S.tx).length; }
   function bust() { TH = {}; }
   function thumb(k, o) {
     var key = sig() + '|' + k + '|' + o; if (TH[key]) return Promise.resolve(TH[key]);
@@ -93,6 +93,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
     return TQ;
   }
   function section(sc) {
+    if (sc.k === 'bd' && R.m === 'tahun') return '<section class="rp6-sec" style="--sc:' + sc.c + '"><div class="rp6-hd"><span class="rp6-ic">' + ICS[sc.k] + '</span><b>' + names()[sc.k] + '</b></div><div class="m-empty" style="padding:18px 8px;text-align:center">' + L('Budget hanya tersedia per bulan. Pilih mode Bulan untuk melihat laporannya.', 'Budget is monthly only. Switch to Month to see this report.') + '</div></section>';
     var n = nPer(), land = R.m === 'tahun', sl = '', i;
     for (i = 0; i < n; i++) { var p = per(-i); sl += '<div data-xr="sl" class="rp6-sl' + (i === 0 ? ' cur' : '') + '" data-k="' + sc.k + '" data-o="' + (-i) + '" data-i="' + i + '"><div class="pg"><div class="ld">' + L('Menyiapkan…', 'Preparing…') + '</div></div><div class="lb"><b>' + esc(p.lab) + '</b>' + (i === 0 ? '<small>' + L('Berjalan', 'Current') + '</small>' : (X.lap5.pend(sc.k, -i) ? '<small class="nt">' + L('Belum TTD', 'Unsigned') + '</small>' : '<small>' + L('Selesai · TTD lengkap', 'Closed · signed') + '</small>')) + '</div></div>'; }
     return '<section class="rp6-sec' + (land ? ' land' : '') + '" style="--sc:' + sc.c + '"><div class="rp6-hd"><span class="rp6-ic">' + ICS[sc.k] + '</span><b>' + names()[sc.k] + '</b><span class="rp6-ct">1 / ' + n + '</span></div>' +

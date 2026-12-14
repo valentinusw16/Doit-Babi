@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.22';
-/* Do it v5.5.22 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.28';
+/* Do it v5.5.28 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
    Bulanan = A4 portrait (per kelompok + banding bulan lalu). Tahunan = A4 landscape (tabel 12 bulan + total).
    Kertas putih (ramah cetak), aksen mengikuti tema aplikasi; catatan otomatis, nomor dokumen, TTD dua user. Maksimal 1 halaman.
    Digambar di canvas, dibagikan sebagai PNG atau PDF (tanpa pustaka luar). */
@@ -11,7 +11,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.22';
   var MS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   var PAPER = '#ffffff', INK = '#1d2733', MUT = '#6b7685', LINE = '#e3e7ee', BAND = '#f5f7fa', IN = '#1f7a4f', OUT = '#b5452f';
   var PALX = ['#3f6aa8', '#2f8f6a', '#b7791f', '#7a5aa8', '#c0504d', '#2a8a9a', '#8a8f3a'];
-  var KIND = {rl: 'Laba Rugi', ak: 'Arus Kas', nr: 'Neraca'}, KIND_EN = {rl: 'Income Statement', ak: 'Cash Flow Statement', nr: 'Balance Sheet'}, CODE = {rl: 'LR', ak: 'AK', nr: 'NR'};
+  var KIND = {rl: 'Laba Rugi', ak: 'Arus Kas', nr: 'Neraca', bd: 'Budget'}, KIND_EN = {rl: 'Income Statement', ak: 'Cash Flow Statement', nr: 'Balance Sheet', bd: 'Budget'}, CODE = {rl: 'LR', ak: 'AK', nr: 'NR', bd: 'BD'};
 
   function acc() { var cs = getComputedStyle(document.documentElement); function g(n, d) { return (cs.getPropertyValue(n) || '').trim() || d; } return {a: g('--wal1', '#c0436a'), b: g('--wal2', '#7a2745')}; }
   function nm(s) { return (Z.dn ? Z.dn(s) : s) || L('Lainnya', 'Other'); }
@@ -26,11 +26,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.22';
 
   /* ================= DATA ================= */
   function users() { return ((S.M && S.M.users) || [S.cfg.user]).slice(0, 2).reverse(); }
-  function meta(kind) {
+  function meta(kind) { var d = meta0(kind); return kind === 'bd' ? metaBD(d) : d; }
+  function meta0(kind) {
     var R = M42.R, p = M42.per(), f = M42.own(), us = users(), me = S.cfg.user, other = us.filter(function (u) { return u !== me; })[0], owner = f && f.pemilik ? f.pemilik : me;
     var mk = p.y ? p.key : p.key;
     return {kind: kind, p: p, f: f, land: !!p.y, fam: us.join(' & '), scope: M42.scope(), today: C.todayLocal(), me: me, owner: owner, know: us.filter(function (u) { return u !== owner; })[0] || other || '',
       code: 'LK-' + (p.y ? p.key : p.key.replace('-', '')) + '/' + CODE[kind], title: L(KIND[kind], KIND_EN[kind])};
+  }
+  function metaBD(d) { d.scope = d.owner; return d;
   }
   function monthsOf(p) {
     var y = +p.key, t = C.todayLocal(), out = [], i; for (i = 1; i <= 12; i++) { var k = y + '-' + (i < 10 ? '0' : '') + i, st = k + '-01', en = C2.addDays(addM(k, 1) + '-01', -1); if (st > t) break; if (en > t) en = t; out.push({k: k, st: st, en: en, l: MS[i - 1]}); }
@@ -93,7 +96,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.22';
     act: ['M22 12h-4l-3 9L9 3l-3 9H2'], flow: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3'], bulb: ['M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5', 'M9 18h6', 'M10 22h4'],
     scale: ['M12 3v18', 'M7 21h10', 'M5 7h14', 'm5 7-3 8a4 4 0 0 0 6 0z', 'm19 7-3 8a4 4 0 0 0 6 0z'], user: ['M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], alert: ['M12 9v4', 'M12 17h.01', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z']
   };
-  var KICON = {rl: 'trend', ak: 'flow', nr: 'scale'};
+  var KICON = {rl: 'trend', ak: 'flow', nr: 'scale', bd: 'pie'};
   Pen.prototype.ic = function (name, cx, cy, s, col) { var c = this.c; c.save(); c.translate(cx - s / 2, cy - s / 2); c.scale(s / 24, s / 24); c.strokeStyle = col; c.lineWidth = 2.1; c.lineCap = 'round'; c.lineJoin = 'round'; (ICON[name] || []).forEach(function (p) { c.stroke(new Path2D(p)); }); c.restore(); };
   function badge(P, name, cx, cy, r, col) { P.c.save(); P.c.globalAlpha = .16; P.c.beginPath(); P.c.arc(cx, cy, r, 0, 7); P.c.fillStyle = col; P.c.fill(); P.c.restore(); P.ic(name, cx, cy, r * 1.15, col); }
 
@@ -294,6 +297,43 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.22';
     return {notes: ln, extra: {cat: [{ic: 'note', c: P.a, t: L('Persentase komposisi dihitung terhadap kekayaan bersih (' + rp(nw) + ' = 100%).', 'Composition percentages are of net worth (' + rp(nw) + ' = 100%).')}], ana: [{ic: 'pct', c: P.a, t: L('Liabilitas setara ' + dec(nw ? tl / nw * 100 : 0, 2) + '% dari kekayaan bersih; rasio utang/aset ' + dec(dta * 100, 2) + '%.', 'Liabilities equal ' + dec(nw ? tl / nw * 100 : 0, 2) + '% of net worth; debt/assets ' + dec(dta * 100, 2) + '%.')}]}, meth: L('Nilai aset mengikuti saldo buku, termasuk penyesuaian nilai pasar bila ada. Pembanding = saldo akhir bulan sebelumnya.' + (a.seimbang ? '' : ' Perhatian: neraca belum seimbang, periksa transaksi yang gagal.'), 'Asset values follow book balances, including market-value adjustments. Comparison = prior month-end.' + (a.seimbang ? '' : ' Note: balance sheet is out of balance.'))};
   }
 
+
+  /* ================= BUDGET (bulanan, per pemilik) ================= */
+  function bdCols(P, M) { var w = P.w - 2 * M, vw = [78, 78, 78, 78, 44], nw = w - sum(vw), c = [{x: M, w: nw}], x = M + nw; vw.forEach(function (v) { c.push({x: x, w: v, al: 'r'}); x += v; }); return c; }
+  function bdHd(a, b, c, e) { return {k: 'hd', c: [a, L('AWAL', 'INITIAL'), L('REVISI', 'REVISED'), b, c, e]}; }
+  function bdRow(k, n, aw, rv, us, inc) { var left = inc ? us - rv : rv - us, over = left < -.5, pcv = rv ? Math.round(us / rv * 100) : (us ? 100 : 0); return {k: k, c: [n, fv(aw), fv(rv), fv(us), over ? '(' + fn(left) + ')' : fv(left), pcv + '%'], col: [INK, MUT, INK, INK, over ? OUT : INK, !inc && over ? OUT : MUT]}; }
+  function monthlyBD(P, d, M, y) {
+    var k = d.p.key, own = d.owner, E = X.b5.eff(own, k), D = E.d, cols = bdCols(P, M), meth = L('Pagu revisi = pagu awal ± pindah/tambah dana. Realisasi = transaksi yang cocok dengan baris budget; belanja event tidak dihitung. Akurasi = 100% − selisih mutlak realisasi vs revisi.', 'Revised = initial ± moved/added funds. Actual = transactions matched to budget lines; event spending excluded. Accuracy = 100% − absolute gap of actual vs revised.');
+    if (!D) { y = tbl(d, P, M, y, cols, [bdHd(L('URAIAN', 'DESCRIPTION'), L('TERPAKAI', 'USED'), L('SISA', 'LEFT'), '%'), {k: 'gi', c: [L('Tidak ada budget untuk bulan ini', 'No budget for this month')], col: [MUT]}], 20, 9.3);
+      return {notes: [{ic: 'alert', c: OUT, t: L('Belum ada budget ' + own + ' pada ' + d.p.lab + '.', 'No budget for ' + own + ' in ' + d.p.lab + '.')}], extra: {cat: [], ana: []}, meth: meth}; }
+    var Q = X.b5.calc(D, k), T = Q.T, R = Q.R, done = d.p.end < C.todayLocal(), awOf = function (l) { return D.awal && D.awal[l.id] != null ? +D.awal[l.id] : X.b5.base(l, k); }, rvOf = function (l) { return X.b5.pagu(l, k); }, usOf = function (l) { return R[l.id] ? R[l.id].used : 0; };
+    var outs = D.lines.filter(function (l) { return l.k === 'out'; }), ins = D.lines.filter(function (l) { return l.k === 'in' && l.m !== 'pot'; }), pots = D.lines.filter(function (l) { return l.k === 'in' && l.m === 'pot'; }), savs = D.lines.filter(function (l) { return l.k === 'sav'; });
+    var A0 = sum(outs.map(awOf)), R0 = sum(outs.map(rvOf)), E0 = sum(outs.map(usOf)), acc = R0 ? Math.max(0, Math.round(100 - sum(outs.map(function (l) { return Math.abs(usOf(l) - rvOf(l)); })) / R0 * 100)) : 0, left = R0 - E0, H0 = D.hist || [];
+    y = kpis(P, M, y, [{l: L('PAGU AWAL', 'INITIAL'), v: rp(A0), ic: 'wallet', c: '#3f6aa8'}, {l: L('PAGU REVISI', 'REVISED'), v: rp(R0), ic: 'pen', c: '#7a5aa8', s: A0 === R0 ? (H0.length ? L('pindah antar baris', 'moved between lines') : L('tanpa revisi', 'no revision')) : (R0 > A0 ? '+' : '−') + fn(R0 - A0), sc: MUT}, {l: L('REALISASI', 'ACTUAL'), v: rp(E0), ic: 'out', c: OUT, s: pc(E0, R0) + L(' dari pagu', ' of budget'), sc: MUT}, {l: L('SISA', 'LEFT'), v: (left < 0 ? '−' : '') + rp(Math.abs(left)).replace('−', ''), ic: 'check', c: left < 0 ? OUT : IN, s: left < 0 ? L('melebihi pagu', 'over budget') : L('masih tersedia', 'available'), sc: left < 0 ? OUT : IN}, {l: L('AKURASI', 'ACCURACY'), v: done ? acc + '%' : '–', ic: 'pct', c: acc >= 80 ? IN : '#b7791f', s: done ? L('realisasi vs revisi', 'actual vs revised') : L('bulan berjalan', 'month in progress'), sc: MUT}]);
+    var rows = [], gs = [], blk = function (title, ic, col, h1, fn2) { if (rows.length) rows.push({k: 'sp'}); rows.push(sec(title, ic, col), h1); fn2(); };
+    outs.forEach(function (l) { if (gs.indexOf(l.g) < 0) gs.push(l.g); });
+    var sec2 = function (title, ic, col, lbls, list, inc) { if (!list.length) return; blk(title, ic, col, bdHd(L('URAIAN', 'DESCRIPTION'), lbls[0], lbls[1], '%'), function () { list.forEach(function (l) { rows.push(bdRow('gi', nm(l.n), awOf(l), rvOf(l), usOf(l), inc)); }); rows.push(bdRow('tot', lbls[2], sum(list.map(awOf)), sum(list.map(rvOf)), sum(list.map(usOf)), inc)); }); };
+    sec2(L('PEMASUKAN', 'INCOME'), 'inn', IN, [L('DITERIMA', 'RECEIVED'), L('SELISIH', 'GAP'), L('Total pemasukan', 'Total income')], ins, 1);
+    sec2(L('POTENSI (BELUM PASTI)', 'POTENTIAL (UNCERTAIN)'), 'trend', '#b7791f', [L('CAIR', 'RECEIVED'), L('SELISIH', 'GAP'), L('Total potensi', 'Total potential')], pots, 1);
+    blk(L('PENGELUARAN', 'SPENDING'), 'out', OUT, bdHd(L('URAIAN', 'DESCRIPTION'), L('TERPAKAI', 'USED'), L('SISA', 'LEFT'), '%'), function () {
+      gs.forEach(function (g) { var gl = outs.filter(function (l) { return l.g === g; }), nmG = nm(g || L('Lainnya', 'Other'));
+        if (gl.length === 1 && nm(gl[0].n) === nmG) { rows.push(bdRow('gi', nmG, awOf(gl[0]), rvOf(gl[0]), usOf(gl[0]))); return; }
+        rows.push(bdRow('grp', nmG, sum(gl.map(awOf)), sum(gl.map(rvOf)), sum(gl.map(usOf)))); gl.forEach(function (l) { rows.push(bdRow('item', nm(l.n), awOf(l), rvOf(l), usOf(l))); }); });
+      rows.push(bdRow('tot', L('Total pengeluaran', 'Total spending'), A0, R0, E0)); });
+    sec2(L('TABUNGAN', 'SAVINGS'), 'gem', '#7a5aa8', [L('DISETOR', 'DEPOSITED'), L('SISA', 'LEFT'), L('Total tabungan', 'Total savings')], savs, 0);
+    y = tbl(d, P, M, y, cols, rows, 18.5, 9.2) + 12;
+    var H = (D.hist || []).slice().sort(function (a, b) { return String(a.tgl).localeCompare(String(b.tgl)); }), lb = function (id) { var l = D.lines.filter(function (x) { return x.id === id; })[0]; return l ? nm(l.n) : '?'; };
+    if (H.length) { var w = P.w - 2 * M, c2 = [{x: M, w: 74}, {x: M + 74, w: w - 74 - 84}, {x: M + w - 84, w: 84, al: 'r'}], hr = [{k: 'sec', c: [L('RIWAYAT PINDAH & TAMBAH DANA', 'FUND MOVES & TOP-UPS')], ic: 'flow', color: P.a}, {k: 'hd', c: [L('TANGGAL', 'DATE'), L('KETERANGAN', 'DETAIL'), L('NOMINAL', 'AMOUNT')]}];
+      H.forEach(function (r) { hr.push({k: 'gi', c: [fds(r.tgl), (r.t === 'td' ? L('Tambah dana → ', 'Add funds → ') + lb(r.to) : lb(r.f) + ' → ' + lb(r.to)) + (r.oleh ? ' · ' + r.oleh : '') + (r.why ? ' · ' + r.why : ''), fn(r.a)], col: [MUT, INK, INK]}); });
+      y = tbl(d, P, M, y, c2, hr, 18.5, 9.2) + 8; }
+    var over = outs.filter(function (l) { return usOf(l) > rvOf(l) + .5; }).sort(function (a, b) { return (usOf(b) - rvOf(b)) - (usOf(a) - rvOf(a)); }), under = outs.filter(function (l) { return rvOf(l) - usOf(l) > .5; }).sort(function (a, b) { return (rvOf(b) - usOf(b)) - (rvOf(a) - usOf(a)); });
+    var moved = sum(H.filter(function (r) { return r.t === 'pd'; }).map(function (r) { return +r.a || 0; })), added = sum(H.filter(function (r) { return r.t === 'td'; }).map(function (r) { return +r.a || 0; }));
+    var ln = [{ic: 'pie', c: P.a, t: L('Realisasi ' + rp(E0) + ' dari pagu revisi ' + rp(R0) + ' (' + pc(E0, R0) + '). ' + (left >= 0 ? 'Sisa ' + rp(left) + '.' : 'Melebihi pagu ' + rp(-left) + '.'), 'Actual ' + rp(E0) + ' of revised ' + rp(R0) + ' (' + pc(E0, R0) + '). ' + (left >= 0 ? 'Left ' + rp(left) + '.' : 'Over by ' + rp(-left) + '.'))}];
+    if (over[0]) ln.push({ic: 'alert', c: OUT, t: L('Paling melebihi pagu: ' + nm(over[0].n) + ' (+' + rp(usOf(over[0]) - rvOf(over[0])) + ').', 'Most over budget: ' + nm(over[0].n) + ' (+' + rp(usOf(over[0]) - rvOf(over[0])) + ').')});
+    else if (under[0]) ln.push({ic: 'bulb', c: '#b7791f', t: L('Semua baris dalam pagu. Sisa terbesar: ' + nm(under[0].n) + ' (' + rp(rvOf(under[0]) - usOf(under[0])) + ').', 'All lines within budget. Largest remainder: ' + nm(under[0].n) + ' (' + rp(rvOf(under[0]) - usOf(under[0])) + ').')});
+    return {notes: ln, extra: {cat: [{ic: 'note', c: P.a, t: L('Pemasukan direncanakan ' + rp(sum(ins.map(rvOf))) + ', diterima ' + rp(sum(ins.map(usOf))) + '; potensi ' + rp(sum(pots.map(rvOf))) + ' (cair ' + rp(sum(pots.map(usOf))) + '). Tabungan terencana ' + rp(T.pSav) + ', disetor ' + rp(T.uSav) + '.', 'Planned income ' + rp(sum(ins.map(rvOf))) + ', received ' + rp(sum(ins.map(usOf))) + '; potential ' + rp(sum(pots.map(rvOf))) + ' (realised ' + rp(sum(pots.map(usOf))) + '). Planned savings ' + rp(T.pSav) + ', deposited ' + rp(T.uSav) + '.')}], ana: [{ic: 'flow', c: P.a, t: moved || added ? L('Pindah dana ' + rp(moved) + ', tambah dana ' + rp(added) + ' selama bulan ini (' + H.length + ' catatan).', 'Moved ' + rp(moved) + ', added ' + rp(added) + ' this month (' + H.length + ' entries).') : L('Tidak ada pindah atau tambah dana bulan ini.', 'No fund moves or top-ups this month.')}, {ic: 'pct', c: P.a, t: done ? L('Akurasi budget ' + acc + '%.', 'Budget accuracy ' + acc + '%.') : L('Akurasi dihitung setelah bulan selesai.', 'Accuracy is computed once the month closes.')}]}, meth: meth};
+  }
+
   /* ================= TAHUNAN (landscape) ================= */
   function unitOf(vals) { var mx = Math.max.apply(null, vals.map(function (v) { return Math.abs(v); }).concat([0])); return mx >= 1e8 ? 1000 : 1; }
   function treeVals(gs) { return gs.reduce(function (a, g) { return a.concat(g.v, g.items.reduce(function (b, i) { return b.concat(i.v); }, [])); }, []); }
@@ -363,7 +403,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.22';
     var cv = document.createElement('canvas'); cv.width = w * SC; cv.height = h * SC; var c = cv.getContext('2d'); c.scale(SC, SC); c.fillStyle = PAPER; c.fillRect(0, 0, w, h); var P = new Pen(cv, w, h);
     d.pages = [{cv: cv, P: P}]; d.cur = P;
     var y = header(P, d, M, logo); d.bottom = h - 30 - 20 - 22 - 158 - 10;
-    var r = (land ? {rl: yearlyRL, ak: yearlyAK, nr: yearlyNR} : {rl: monthlyRL, ak: monthlyAK, nr: monthlyNR})[kind](P, d, M, y);
+    var r = (land ? {rl: yearlyRL, ak: yearlyAK, nr: yearlyNR, bd: monthlyBD} : {rl: monthlyRL, ak: monthlyAK, nr: monthlyNR, bd: monthlyBD})[kind](P, d, M, y);
     var methN = P.wrap(r.meth, w - 2 * M, 7.5, 400).length, sw = land ? 300 : 244, nwid = (w - 2 * M - sw - 24) / 2, cat = [r.notes[0]].concat(r.extra.cat), ana = r.notes.slice(1).concat(r.extra.ana);
     var H = Math.max(112, Math.min(158, Math.max(noteNeed(P, nwid, cat), noteNeed(P, nwid, ana)))), ml = P.wrap(r.meth, w - 2 * M, 7.5, 400), sy = (d.endY || 0) + 14;
     if (sy + H + ml.length * 10 + 16 > h - 46) { var np = newPage(d); sy = np.y; }

@@ -123,7 +123,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
   function calc(D, k) {
     if (!D) return null; var key = k + '|' + D.pemilik + '|' + (D.t || 0) + '|' + Object.keys(S.tx).length + '|' + (S.rev || 0) + '|' + JSON.stringify(D.links || {}).length + '|' + D.lines.length + '|' + sum(D.lines, function (l) { return +l.rev || 0; });
     if (MC[key]) return MC[key];
-    var R = {}, unb = [], ln = D.lines, byId = {};
+    var R = {}, unb = [], unbI = [], ln = D.lines, byId = {};
     ln.forEach(function (l) { byId[l.id] = l; R[l.id] = {used: 0, tx: [], items: (l.items || []).map(function () { return {q: 0, a: 0, tx: []}; }), luar: [], occ: occDays(l, k), paid: 0}; });
     function match(x) {
       if (x.Jenis === 'Transfer' && X.g5) { var gi = X.g5.txGoal(x.ID); if (gi) return byId['g5:' + gi] ? {l: byId['g5:' + gi]} : 'none'; }
@@ -144,7 +144,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
     monthTx(D.pemilik, k).forEach(function (x) {
       if (x.Jenis === 'Expense' && X.g5 && X.g5.txOut(x.ID)) return;
       if (EI && x.Jenis === 'Expense' && (EI.l[x.ID] || String(x.Tag || '').split(/[\s,]+/).some(function (t) { return EI.t[nz(t).replace(/^#/, '')]; }))) return;
-      var m = match(x); if (m === 'none') return; if (!m) { if (x.Jenis === 'Expense') unb.push(x); return; }
+      var m = match(x); if (m === 'none') return; if (!m) { if (x.Jenis === 'Expense') unb.push(x); else if (x.Jenis === 'Income') unbI.push(x); return; }
       var r = R[m.l.id], v = +x.Jumlah || 0; r.used += v; r.tx.push(x);
       if (m.l.m === 'r') { if (m.i != null && r.items[m.i]) { r.items[m.i].q += m.q || 0; r.items[m.i].a += v; r.items[m.i].tx.push({x: x, q: m.q || 0}); } else r.luar.push(x); }
       if (m.l.m === 't' && !m.extra) r.paid++;
@@ -154,7 +154,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
       inPasti: sum(i.filter(function (l) { return l.m === 't'; }), function (l) { return pagu(l, k); }), inPot: sum(i.filter(function (l) { return l.m === 'pot'; }), function (l) { return pagu(l, k); }),
       inGot: sum(i.filter(function (l) { return l.m === 't'; }), function (l) { return R[l.id].used; }), potCair: sum(i.filter(function (l) { return l.m === 'pot'; }), function (l) { return R[l.id].used; }), unb: sum(unb, function (x) { return +x.Jumlah || 0; })};
     T.tdAvail = Math.max(0, T.potCair - (+D.tdUsed || 0));
-    return (MC[key] = {R: R, T: T, unb: unb, td: td, k: k, mk: D.marks || {}});
+    return (MC[key] = {R: R, T: T, unb: unb, unbI: unbI, td: td, k: k, mk: D.marks || {}});
   }
   function lst(l, Q) {
     var r = Q.R[l.id], p = pagu(l, Q.k), u = r.used, td = Q.td, df = td / dim(Q.k);
@@ -182,7 +182,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
   function chart(F, pj) {
     var W = 340, H = 150, Pd = 8, n = F.n, mx = Math.max.apply(null, F.pts.concat([F.s0, 1])) * 1.08, mn = Math.min.apply(null, F.pts.concat([0])) * 1.15, y = function (v) { return Pd + (mx - v) / ((mx - mn) || 1) * (H - 2 * Pd); }, x = function (d) { return Pd + (d - 1) / (n - 1) * (W - 2 * Pd); };
     var td = pj ? 1 : Math.max(1, F.td), pth = function (a, b) { return F.pts.slice(a - 1, b).map(function (v, i) { return (i ? 'L' : 'M') + x(a + i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); };
-    var s = '<svg class="b5ch" viewBox="0 0 ' + W + ' ' + (H + 14) + '" preserveAspectRatio="none"><rect x="0" y="' + y(0) + '" width="' + W + '" height="' + Math.max(0, H - y(0) + 2) + '" fill="color-mix(in srgb,var(--rc-out) 10%,transparent)"/><line x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--rc-out)" stroke-dasharray="3 3" opacity=".6"/>';
+    var s = '<svg class="b5cg" viewBox="0 0 ' + W + ' ' + (H + 14) + '" preserveAspectRatio="none"><rect x="0" y="' + y(0) + '" width="' + W + '" height="' + Math.max(0, H - y(0) + 2) + '" fill="color-mix(in srgb,var(--rc-out) 10%,transparent)"/><line x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="var(--rc-out)" stroke-dasharray="3 3" opacity=".6"/>';
     if (!pj && td > 1) s += '<path d="' + pth(1, td) + '" fill="none" stroke="var(--wal1)" stroke-width="2.6" stroke-linecap="round"/>';
     s += '<path d="' + pth(td, n) + '" fill="none" stroke="var(--wal1)" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/>';
     if (!pj && F.td) s += '<line x1="' + x(td) + '" x2="' + x(td) + '" y1="' + Pd + '" y2="' + H + '" stroke="#c08a2a" stroke-width="1.5"/>';
@@ -204,57 +204,90 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
   function firstK(o) { var ks = Object.keys(docs()).map(function (id) { return docs()[id]; }).filter(function (d) { return d.pemilik === o; }).map(function (d) { return d.bulan; }).sort(); return ks[0] && ks[0] < curK() ? ks[0] : curK(); }
 
   /* ===================== halaman Budget ===================== */
+  function donut2(pc, col, sz) { var v = Math.min(100, pc), t = pc > 999 ? '999' : pc; return '<svg class="b5dn" viewBox="0 0 60 60" width="' + sz + '" height="' + sz + '"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(90,60,20,.16)" stroke-width="7"/><circle cx="30" cy="30" r="24" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (v * 1.508).toFixed(1) + ' 150.8" transform="rotate(-90 30 30)"/><text x="30" y="34.5" text-anchor="middle" style="stroke:none;fill:#3b2a12;font:800 14px Poppins,sans-serif">' + t + '%</text></svg>'; }
+  function envHTML(o) {
+    var inc = o.inc, q = o.p ? o.u / o.p : (o.u ? 2 : 0), over = !inc && q > 1.0001, shut = !inc && !over && q >= .96, closed = over || shut, warn = !inc && !closed && q >= .85, left = o.p - o.u, rem = inc ? Math.min(1, q) : Math.max(0, Math.min(1, 1 - q));
+    var col = over ? '#c0392b' : warn ? '#b7791f' : inc ? '#2f8f5b' : o.c, cls = 'b5e3' + (over ? ' ov' : shut ? ' sh' : warn ? ' wn' : '') + (inc ? ' inc' : '');
+    return '<button class="' + cls + '" data-b5="line" data-v="' + o.id + '" style="--c:' + o.c + ';--r:' + rem.toFixed(2) + '"><span class="ev"><i class="fl"></i><span class="bl"><i></i><i></i></span><span class="bd"></span><i class="cl"></i><span class="ct"><span class="tx"><span class="lb"><i class="ic">' + o.ic + '</i><b>' + esc(o.n) + '</b></span><strong>' + (inc ? L('diterima ', 'received ') + jt(o.u) : over ? L('lewat ', 'over ') + jt(-left) : L('sisa ', 'left ') + jt(left)) + '</strong><em>' + (inc ? L('dari ', 'of ') + jt(o.p) : L('pagu ', 'budget ') + jt(o.p)) + '</em></span>' + donut2(Math.round(q * 100), col, 76) + '</span>' + (closed ? '<i class="wx"></i>' : '') + (over ? '<em class="stp">' + L('LEWAT', 'OVER') + '</em>' : '') + '</span></button>';
+  }
+  function envCard(title, lines, Q, k, inc) {
+    var gs = []; lines.forEach(function (l) { if (gs.indexOf(l.g) < 0) gs.push(l.g); });
+    var tu = sum(lines, function (l) { return Q.R[l.id].used; }), tp = sum(lines, function (l) { return pagu(l, k); });
+    return '<div class="b5fl"><div class="b5fh"><b>' + title + '</b><span>' + jt(tu) + ' / ' + jt(tp) + '</span></div>' + (lines.length ? '' : '<div class="m-empty">' + L('Belum ada baris.', 'No lines yet.') + '</div>') + gs.map(function (g) {
+      var gl = lines.filter(function (l) { return l.g === g; }), gu = sum(gl, function (l) { return Q.R[l.id].used; }), gp = sum(gl, function (l) { return pagu(l, k); });
+      return '<div class="b5cg"><b>' + esc(dn(g)) + '</b><span>' + jt(gu) + ' / ' + jt(gp) + '</span><em>' + (gp ? Math.round(gu / gp * 100) : 0) + '%</em></div><div class="b5ec">' + gl.map(function (l) { return envHTML({id: l.id, n: l.n, u: Q.R[l.id].used, p: pagu(l, k), c: colOf(l.g), ic: icOf(l), inc: inc}); }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+  function ecSync(car) { var cs = car.children, mid = car.scrollLeft + car.clientWidth / 2, best = 0, bd = 1e9, i, d; for (i = 0; i < cs.length; i++) { d = Math.abs(cs[i].offsetLeft + cs[i].offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } } for (i = 0; i < cs.length; i++) cs[i].classList.toggle('cur', i === best); }
+  function ecInit() { var cs = document.querySelectorAll('.b5ec'), i; for (i = 0; i < cs.length; i++) ecSync(cs[i]); }
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('b5ec')) ecSync(t); }, true);
+  function outCard(list, inc) {
+    var tot = sum(list, function (x) { return +x.Jumlah || 0; }), gm = {}, gk = [];
+    list.forEach(function (x) { var g = x.Kategori || '-'; if (!gm[g]) { gm[g] = []; gk.push(g); } gm[g].push(x); });
+    if (!list.length) return '<div class="a5c a5sec b5sec"><h3>' + (inc ? L('Pemasukan di luar budget', 'Income outside budget') : L('Pengeluaran di luar budget', 'Spending outside budget')) + '<b>' + rp(0) + '</b></h3><div class="m-empty">' + L('Semua transaksi sudah masuk budget.', 'Everything is within budget.') + '</div></div>';
+    return '<div class="a5c a5sec b5sec"><h3>' + (inc ? L('Pemasukan di luar budget', 'Income outside budget') : L('Pengeluaran di luar budget', 'Spending outside budget')) + '<b>' + rp(tot) + '</b></h3>' + gk.map(function (g) {
+      return '<div class="b5gh">' + esc(dn(g)) + '<b>' + jt(sum(gm[g], function (x) { return +x.Jumlah || 0; })) + '</b></div>' + gm[g].slice().reverse().map(function (x) { return '<div class="b5kv" data-act="tx-open" data-id="' + esc(x.ID) + '"><span>' + esc(x.Barang || x.SubKategori || x.Kategori) + '<small>' + C.fmtTgl(x.Waktu.substr(0, 10)) + ' · ' + esc(dn(x.SubKategori || '')) + '</small></span><b>' + jt(+x.Jumlah) + '</b></div>'; }).join('');
+    }).join('') + '</div>';
+  }
+  function schedCard(D, Q, k, inc) {
+    var ev = []; D.lines.filter(function (l) { return l.m === 't' && (inc ? l.k === 'in' : l.k !== 'in'); }).forEach(function (l) { var r = Q.R[l.id]; r.occ.forEach(function (d, n) { ev.push({d: d, l: l, a: +l.w > 0 ? +l.a : pagu(l, k), done: n < r.paid}); }); }); ev.sort(function (a, b) { return a.d - b.d; });
+    return '<div class="a5c a5sec b5sec"><h3>' + L('Terjadwal ', 'Scheduled ') + mLab(k) + '<b>' + ev.filter(function (e) { return e.done; }).length + '/' + ev.length + L(' selesai', ' done') + '</b></h3>' + (ev.length ? '' : '<div class="m-empty">' + L('Tidak ada yang terjadwal.', 'Nothing scheduled.') + '</div>') + ev.map(function (e) {
+      var st = e.done ? (e.l.k === 'in' ? L('Diterima', 'Received') : e.l.k === 'sav' ? L('Disetor', 'Saved') : L('Sudah dibayar', 'Paid')) : e.d < Q.td ? L('Lewat tanggal', 'Late') : e.d === Q.td ? L('Hari ini', 'Today') : (e.d - Q.td) + L(' hari lagi', ' days left');
+      return calRow(e, k, Q.td, st);
+    }).join('') + '</div>';
+  }
+  function bookCar(lines, Q, k) {
+    if (!lines.length) return '<div class="a5c a5sec b5sec"><div class="m-empty">' + L('Belum ada baris.', 'No lines yet.') + '</div></div>';
+    return '<div class="g5cw b5bk"><div class="g5car">' + lines.map(function (l) {
+      var r = Q.R[l.id], p = pagu(l, k), u = r.used, pc = p ? Math.round(u / p * 100) : 0, st = lst(l, Q);
+      return '<div class="g5bk" data-b5="line" data-v="' + l.id + '" style="--c:' + colOf(l.g) + '"><div class="ph"><span class="art"><i class="gi">' + icOf(l) + '</i></span><span class="tp">' + tag(st) + '</span><div class="ti"><b>' + esc(l.n) + '</b><small>' + L('Transfer ke ', 'To ') + esc(l.acct || '-') + '</small></div><span class="pr">' + pc + '%</span></div><div class="tx"><div class="am"><span><small>' + L('Disetor', 'Saved') + '</small><b>' + rp(u) + '</b></span><span class="r"><small>' + L('Rencana', 'Plan') + '</small><b>' + jt(p) + '</b></span></div><div class="b5lb" style="--c:' + colOf(l.g) + '"><i style="width:' + Math.min(100, pc) + '%"></i></div></div></div>';
+    }).join('') + '</div><div class="g5dots">' + lines.map(function (l, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('') + '</div></div>';
+  }
+  function histList(D, Q, k) {
+    var rows = [];
+    D.lines.forEach(function (l) { Q.R[l.id].tx.forEach(function (x) { rows.push({d: x.Waktu.substr(0, 10), id: x.ID, t: esc(x.Barang || x.Toko || x.Catatan || x.SubKategori || x.Jenis), s: esc(l.n), a: (l.k === 'in' ? '+' : '−') + jt(+x.Jumlah), k: l.k === 'in' ? 'in' : 'out', ic: icOf(l), c: colOf(l.g)}); }); });
+    Q.unb.forEach(function (x) { rows.push({d: x.Waktu.substr(0, 10), id: x.ID, t: esc(x.Barang || x.SubKategori || x.Kategori), s: L('Di luar budget', 'Outside budget'), a: '−' + jt(+x.Jumlah), k: 'out', ic: I.out || IC.plus, c: '#8a8f99'}); });
+    (D.hist || []).forEach(function (r) { var nmL = function (id) { var l = lineById(D, id); return l ? esc(l.n) : '?'; }; rows.push({d: r.tgl, t: r.t === 'td' ? L('Tambah dana → ', 'Add funds → ') + nmL(r.to) : nmL(r.f) + ' → ' + nmL(r.to), s: (r.oleh ? esc(r.oleh) : '') + (r.why ? ' · ' + esc(r.why) : ''), a: jt(r.a), k: 'mv', ic: I.swap, c: '#7a5aa8'}); });
+    rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    if (!rows.length) return '<div class="a5c a5sec b5sec"><div class="m-empty">' + L('Belum ada riwayat.', 'No history yet.') + '</div></div>';
+    var h = '<div class="a5c a5sec b5sec"><h3>' + L('Riwayat ', 'History ') + mLab(k) + '<b>' + rows.length + '</b></h3>', last = '';
+    rows.slice(0, 80).forEach(function (r) { if (r.d !== last) { h += '<div class="b5gh">' + C.fmtTgl(r.d) + '</div>'; last = r.d; } h += '<div class="b5hr"' + (r.id ? ' data-act="tx-open" data-id="' + esc(r.id) + '"' : '') + ' style="--c:' + r.c + '"><i class="ic">' + r.ic + '</i><span><b>' + r.t + '</b><small>' + r.s + '</small></span><b class="am ' + r.k + '">' + r.a + '</b></div>'; });
+    return h + '</div>';
+  }
   function main() {
     var o = own(), k = U.k || curK(); if (k > curK()) k = U.k = curK();
     var E = eff(o, k), D = E.d, mine = o === me(), h = '<div class="a5 b5">';
-    h += '<div class="a5hero b5h"><div class="a5top">' + mnav(k, firstK(o), curK(), 'mon') + '<span style="flex:1"></span>' + ownBtn() + '</div>';
+    h += '<div class="a5hero b5h b5bind"><div class="a5top">' + mnav(k, firstK(o), curK(), 'mon') + '<span style="flex:1"></span>' + ownBtn() + '</div>';
     if (!D) {
       h += '<div class="b5none"><b>' + L('Belum ada budget', 'No budget yet') + '</b><small>' + L('Susun budget bulanan per sumber pemasukan dan pos pengeluaran.', 'Plan a monthly budget.') + '</small></div></div>';
       h += mine ? '<div class="a5acts" id="a5acts"><button data-b5="sus"><i>' + IC.edit + '</i>' + L('Penyusunan', 'Plan') + '</button></div>' : '';
-      return h + tasks(o) + '</div>';
+      return h + '</div>';
     }
-    var Q = calc(D, k), T = Q.T, sisa = T.pOut - T.uOut, df = Q.td / dim(k), ro = !mine || E.st !== 'aktif' || k !== curK();
-    h += '<div class="b5row"><div><small>' + L('Sisa budget', 'Budget left') + '</small><div class="a5big">' + rpn(sisa) + '</div></div><span class="b5sd' + (E.st === 'tmp' ? ' tmp' : '') + '"><i></i>' + (E.st === 'tmp' ? L('Sementara', 'Temporary') : L('Aktif', 'Active')) + '</span></div>' +
-      '<div class="b5hb"><i style="width:' + Math.min(100, T.pOut ? T.uOut / T.pOut * 100 : 0) + '%"></i>' + (Q.td ? '<em style="left:' + df * 100 + '%"></em>' : '') + '</div><div class="b5hbl"><span>' + L('Terpakai ', 'Used ') + jt(T.uOut) + ' / ' + jt(T.pOut) + '</span><span>' + (k === curK() ? L('Hari ke-', 'Day ') + Q.td : k < curK() ? L('Bulan selesai', 'Month ended') : '') + '</span></div>' +
-      '<button class="b5rt" data-b5="hr">' + (U.hr ? L('Tutup ringkasan', 'Hide summary') : L('Lihat ringkasan', 'Show summary')) + '<span class="' + (U.hr ? 'up' : '') + '">' + IC.dn + '</span></button><div class="b5hx' + (U.hr ? ' on' : '') + '"><div class="b5stt' + (E.st === 'tmp' ? ' tmp' : '') + '">' +
-      (E.st === 'tmp' ? L('SEMENTARA · ', 'TEMPORARY · ') + (E.from === 'lama' ? L('dari budget lama', 'from the old budget') : L('salinan ', 'copy of ') + mLab(E.from)) + L(' · belum disetujui', ' · not approved yet') : L('AKTIF', 'ACTIVE') + (D.ap ? ' · ' + L('disetujui ', 'approved by ') + esc(D.ap.oleh) + ' · ' + C.fmtTgl(D.ap.tgl) : '')) + '</div>' +
-      '<div class="b5two"><button data-b5="tab" data-v="in"><small><i style="background:#9fe3bf"></i>' + L('Pemasukan pasti', 'Certain income') + '</small><b>' + jt(T.inGot) + ' / ' + jt(T.inPasti) + '</b><em>+ ' + L('potensi ', 'potential ') + jt(T.inPot) + (T.potCair ? L(' · cair ', ' · in ') + jt(T.potCair) : '') + '</em></button>' +
-      '<button data-b5="tab" data-v="sav"><small><i style="background:#f0d28a"></i>' + L('Tabungan & Goals', 'Savings & Goals') + '</small><b>' + jt(T.uSav) + ' / ' + jt(T.pSav) + '</b><em>' + D.lines.filter(function (l) { return l.k === 'sav'; }).length + L(' tujuan', ' goals') + '</em></button></div></div></div>';
-    h += '<div class="a5acts b5acts" id="a5acts">' + [[IC.edit, L('Penyusunan', 'Plan'), 'sus', !mine], [I.swap, L('Pindah dana', 'Move funds'), 'pd', ro], [IC.plus, L('Tambah dana', 'Add funds'), 'td', ro], [I.chart, L('Laporan', 'Report'), 'rep', 0]].map(function (a) { return '<button data-b5="' + a[2] + '" class="' + (a[3] ? 'dim' : '') + '"><i>' + a[0] + '</i>' + a[1] + '</button>'; }).join('') + '</div>';
-    h += tasks(o);
-    /* wawasan */
-    var out = D.lines.filter(function (l) { return l.k === 'out'; }), w = out.filter(function (l) { var s = lst(l, Q)[0]; return s === 'w' || s === 'l'; }), F = flow(D, k);
-    var nx = out.concat(D.lines.filter(function (l) { return l.k === 'sav'; })).filter(function (l) { return l.m === 't' && Q.R[l.id].paid < Q.R[l.id].occ.length; }).map(function (l) { return {l: l, d: Q.R[l.id].occ[Q.R[l.id].paid]}; }).filter(function (z) { return z.d >= Q.td; }).sort(function (a, b) { return a.d - b.d; })[0];
-    var pace = sum(out, function (l) { var p = pagu(l, k), u = Q.R[l.id].used, s = lst(l, Q)[0]; return l.m !== 't' && (s === 'w' || s === 'l') && df > 0 ? Math.max(p, Math.min(2 * p, u / df)) : Math.max(p, u); });
-    var C0 = [icard('#c0533b', I.warn, L('Perlu diwaspadai', 'Needs attention'), w.length + L(' baris', ' lines'), w.length ? esc(w.map(function (l) { return l.n + ' ' + (l.m === 't' ? lst(l, Q)[1].toLowerCase() : Math.round(Q.R[l.id].used / (pagu(l, k) || 1) * 100) + '%'); }).join(', ')) : L('semua aman', 'all good')),
-      icard('#2a62b0', I.chart, L('Proyeksi akhir bulan', 'Month-end projection'), rp(pace), L('pagu ', 'budget ') + rp(T.pOut) + (pace > T.pOut ? L(' · lewat ', ' · over ') + jt(pace - T.pOut) : L(' · aman', ' · ok'))),
-      icard(F.min.v < 0 ? '#b5452f' : '#2f7a58', I.cal, L('Arus kas', 'Cash flow'), F.min.v < 0 ? L('Minus tgl ', 'Negative on ') + F.min.d : L('Aman', 'OK'), F.min.v < 0 ? L('proyeksi ', 'projected ') + rpn(F.min.v) : L('saldo terendah ', 'lowest ') + rpn(F.min.v))];
-    if (nx) C0.push(icard('#2f8f8a', IC.bell, L('Tagihan berikutnya', 'Next bill'), esc(nx.l.n), nx.d + ' ' + MS[+k.substr(5, 2) - 1] + ' · ' + rp(+nx.l.w > 0 ? nx.l.a : pagu(nx.l, k))));
-    C0.push(icard('#7c4d96', I.wallet, L('Potensi pemasukan', 'Potential income'), rp(T.inPot), T.tdAvail ? L('cair belum dialokasikan ', 'received, unallocated ') + rp(T.tdAvail) : L('tidak dihitung · tandai cair untuk Tambah dana', 'not counted · mark received to add funds')));
-    if (T.unb) C0.push(icard('#8a6a2f', I.list, L('Di luar budget', 'Outside budget'), rp(T.unb), Q.unb.length + L(' transaksi tanpa baris budget', ' transactions without a budget line')));
-    h += '<div class="a5ins a5sw" data-a5d="b5ind">' + C0.join('') + '</div><div id="b5ind">' + A.dots(C0.length) + '</div>';
-    var TB = [['out', L('Pengeluaran', 'Spending')], ['in', L('Pemasukan', 'Income')], ['sav', L('Tabungan', 'Savings')], ['sch', L('Terjadwal', 'Scheduled')], ['cash', L('Arus kas', 'Cash flow')]];
-    h += '<div class="b5fch">' + TB.map(function (t) { return '<button data-b5="tab" data-v="' + t[0] + '" class="' + (U.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if (U.tab === 'out' || U.tab === 'in' || U.tab === 'sav') {
-      var ls = D.lines.filter(function (l) { return l.k === U.tab; }), gs = []; ls.forEach(function (l) { if (gs.indexOf(l.g) < 0) gs.push(l.g); });
-      h += '<div class="a5c a5sec b5sec">' + (ls.length ? '' : '<div class="m-empty">' + L('Belum ada baris.', 'No lines yet.') + '</div>') + gs.map(function (g) { var gl = ls.filter(function (l) { return l.g === g; }); return '<div class="b5gh">' + esc(dn(g)) + '<b>' + jt(sum(gl, function (l) { return Q.R[l.id].used; })) + ' / ' + jt(sum(gl, function (l) { return pagu(l, k); })) + '</b></div>' + gl.map(function (l) { return lrow(l, Q); }).join(''); }).join('') + '</div>';
-      if (U.tab === 'out' && Q.unb.length) h += '<div class="a5c a5sec b5sec"><h3>' + L('Di luar budget', 'Outside budget') + '<b>' + rp(T.unb) + '</b></h3>' + Q.unb.slice(-8).reverse().map(function (x) { return '<div class="b5kv" data-act="tx-open" data-id="' + esc(x.ID) + '"><span>' + esc(x.Barang || x.SubKategori || x.Kategori) + '<small>' + C.fmtTgl(x.Waktu.substr(0, 10)) + ' · ' + esc(x.SubKategori || '') + '</small></span><b>' + jt(+x.Jumlah) + '</b></div>'; }).join('') + '</div>';
-      if (U.tab === 'in') h += '<div class="b5info">' + L('Potensi tidak dihitung untuk menutup pengeluaran. Saat cair, catat pemasukannya lalu pakai <b>Tambah dana</b>.', 'Potential income is not counted. Once received, use <b>Add funds</b>.') + '</div>';
+    var Q = calc(D, k), T = Q.T, sisa = T.pOut - T.uOut, df = Q.td / dim(k), ro = !mine || E.st !== 'aktif' || k !== curK(), dl = dim(k) - Q.td + 1;
+    var inl = D.lines.filter(function (l) { return l.k === 'in' && l.m !== 'pot'; }), iG = sum(inl, function (l) { return Q.R[l.id].used; }), iP = sum(inl, function (l) { return pagu(l, k); });
+    var pace = k === curK() ? (sisa > 0 && dl > 0 ? L('Boleh ', 'Can spend ') + '<b>' + rp(Math.floor(sisa / dl)) + L(' / hari</b> · ', ' / day</b> · ') + dl + L(' hari lagi', ' days left') : L('Budget pengeluaran habis', 'Spending budget used up')) : k < curK() ? L('Bulan selesai', 'Month ended') : '';
+    var pu = T.pOut ? Math.round(T.uOut / T.pOut * 100) : 0, tile = function (lbl, col, u, p) { var q = p ? Math.min(100, u / p * 100) : 0; return '<div class="t" style="--tc:' + col + '"><small><i style="background:' + col + '"></i>' + lbl + '</small><b>' + jt(u) + '</b><em>' + L('dari ', 'of ') + jt(p) + '</em><span class="bar"><i style="width:' + q + '%;background:' + col + '"></i></span></div>'; };
+    h += '<div class="b5m"><div class="b5mt1"><small>' + L('Sisa budget', 'Budget left') + '</small><span class="b5sd' + (E.st === 'tmp' ? ' tmp' : '') + '"><i></i>' + (E.st === 'tmp' ? L('Sementara', 'Temporary') : L('Aktif', 'Active')) + '</span></div><div class="b5big2">' + rpn(sisa) + '</div>' +
+      '<div class="b5pg"><span class="b5pgh"><b>' + pu + '%</b> ' + L('terpakai', 'used') + '</span><div class="b5hb"><i style="width:' + Math.min(100, pu) + '%" class="' + (pu > 100 ? 'ov' : '') + '"></i>' + (Q.td ? '<em style="left:' + df * 100 + '%"></em>' : '') + '</div><div class="b5hbl"><span>' + jt(T.uOut) + ' ' + L('dari', 'of') + ' ' + jt(T.pOut) + '</span><span>' + (k === curK() ? L('Hari ke-', 'Day ') + Q.td + '/' + dim(k) : '') + '</span></div></div>' +
+      (pace ? '<div class="b5pace"><i>' + I.cal + '</i><span>' + pace + '</span></div>' : '') +
+      '<div class="b5tri">' + tile(L('Pemasukan', 'Income'), '#7fe0ad', iG, iP) + tile(L('Pengeluaran', 'Spending'), '#ff9d8a', T.uOut, T.pOut) + tile(L('Tabungan', 'Savings'), '#f3d27a', T.uSav, T.pSav) + '</div></div></div>';
+    h += '<div class="a5acts b5acts" id="a5acts">' + [[IC.edit, L('Susun budget', 'Plan'), 'sus', !mine], [I.swap, L('Pindah dana', 'Move funds'), 'pd', ro], [IC.plus, L('Tambah dana', 'Add funds'), 'td', ro], [I.chart, L('Laporan', 'Report'), 'rep', 0]].map(function (a) { return '<button data-b5="' + a[2] + '" class="' + (a[3] ? 'dim' : '') + '"><i>' + a[0] + '</i>' + a[1] + '</button>'; }).join('') + '</div>';
+    var TB = [['in', L('Pendapatan', 'Income')], ['out', L('Pengeluaran', 'Spending')], ['sav', L('Tabungan', 'Savings')], ['his', L('Riwayat', 'History')]];
+    if (TB.every(function (t) { return t[0] !== U.tab; })) U.tab = 'out';
+    h += '<div class="b5fch b5fc4">' + TB.map(function (t) { return '<button data-b5="tab" data-v="' + t[0] + '" class="' + (U.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (U.tab === 'out' || U.tab === 'in') {
+      var inc2 = U.tab === 'in', sv = U.sv === 'sch' || U.sv === 'out' ? U.sv : 'bud';
+      h += '<div class="b5tg"><button data-b5="sv" data-v="bud" class="' + (sv === 'bud' ? 'on' : '') + '">Budget</button><button data-b5="sv" data-v="sch" class="' + (sv === 'sch' ? 'on' : '') + '">' + L('Terjadwal', 'Scheduled') + '</button><button data-b5="sv" data-v="out" class="' + (sv === 'out' ? 'on' : '') + '">' + L('Luar budget', 'Outside') + '</button></div>';
+      if (sv === 'out') h += outCard(inc2 ? Q.unbI : Q.unb, inc2);
+      else if (sv === 'sch') h += schedCard(D, Q, k, inc2);
+      else if (inc2) h += envCard(L('Budget pendapatan', 'Income budget'), D.lines.filter(function (l) { return l.k === 'in'; }), Q, k, true) + '<div class="b5info">' + L('Potensi tidak dihitung untuk menutup pengeluaran. Saat cair, catat pemasukannya lalu pakai <b>Tambah dana</b>.', 'Potential income is not counted. Once received, use <b>Add funds</b>.') + '</div>';
+      else {
+        h += envCard(L('Budget pengeluaran', 'Spending budget'), D.lines.filter(function (l) { return l.k === 'out'; }), Q, k, false);
+      }
+      if (sv === 'bud') setTimeout(ecInit, 40);
     }
-    if (U.tab === 'sch') {
-      var ev = []; D.lines.filter(function (l) { return l.m === 't'; }).forEach(function (l) { var r = Q.R[l.id]; r.occ.forEach(function (d, n) { ev.push({d: d, l: l, a: +l.w > 0 ? +l.a : pagu(l, k), done: n < r.paid}); }); }); ev.sort(function (a, b) { return a.d - b.d; });
-      h += '<div class="a5c a5sec b5sec"><h3>' + L('Terjadwal ', 'Scheduled ') + mLab(k) + '<b>' + ev.filter(function (e) { return e.done; }).length + '/' + ev.length + L(' selesai', ' done') + '</b></h3>' + ev.map(function (e) {
-        var st = e.done ? (e.l.k === 'in' ? L('Diterima', 'Received') : e.l.k === 'sav' ? L('Disetor', 'Saved') : L('Sudah dibayar', 'Paid')) : e.d < Q.td ? L('Lewat tanggal', 'Late') : e.d === Q.td ? L('Hari ini', 'Today') : (e.d - Q.td) + L(' hari lagi', ' days left');
-        return calRow(e, k, Q.td, st);
-      }).join('') + '</div>';
-    }
-    if (U.tab === 'cash') {
-      h += '<div class="a5c b5cash"><h3>' + L('Arus kas ', 'Cash flow ') + MS[+k.substr(5, 2) - 1] + '<small>' + L('saldo siap pakai', 'available cash') + '</small></h3>' + chart(F) + '<div class="b5chl"><span><i style="background:var(--wal1)"></i>' + L('aktual', 'actual') + '</span><span><i style="background:var(--wal1);opacity:.5"></i>' + L('proyeksi', 'projected') + '</span><span><i style="background:#c08a2a"></i>' + L('hari ini', 'today') + '</span></div>' +
-        (F.min.v < 0 ? '<div class="b5wn">' + I.warn + '<div>' + L('Saldo diproyeksi <b>minus ', 'Balance projected <b>negative ') + F.neg[0] + '–' + F.neg[F.neg.length - 1] + ' ' + MS[+k.substr(5, 2) - 1] + '</b> (' + L('terendah ', 'lowest ') + rpn(F.min.v) + L(' tgl ', ' on ') + F.min.d + '). ' + L('Geser pembayaran setelah pemasukan, atau siapkan dana.', 'Move payments after income, or prepare funds.') + '</div></div>' : '<div class="b5wn ok">' + I.ok + '<div>' + L('Saldo tidak minus bulan ini. Terendah ', 'Balance never negative. Lowest ') + rpn(F.min.v) + '.</div></div>') +
-        '<div class="b5kv"><span>' + L('Saldo awal (kas + bank)', 'Opening cash + bank') + '</span><b>' + rpn(F.s0) + '</b></div><div class="b5kv"><span>' + L('Belanja harian rata-rata', 'Average daily spending') + '</span><b>' + rp(F.daily) + '</b></div><div class="b5kv"><span>' + L('Proyeksi saldo akhir bulan', 'Projected month-end') + '</span><b>' + rpn(F.end) + '</b></div></div>';
-      h += '<div class="a5c a5sec b5sec"><h3>' + L('Urutan terjadwal', 'Schedule order') + '<b>' + L('saldo setelahnya', 'balance after') + '</b></h3>' + F.ev.map(function (e) { return calRow({d: e.d, l: e.l, a: e.a, done: false}, k, Q.td, '', e.bal); }).join('') + '</div>';
-    }
-    if (D.hist && D.hist.length && U.tab === 'out') h += '<div class="a5c a5sec b5sec"><h3>' + L('Riwayat pindah dana', 'Fund moves') + '<b>' + D.hist.length + '</b></h3>' + D.hist.slice().reverse().map(function (r) { return hrow(r, D); }).join('') + '</div>';
+    if (U.tab === 'sav') h += bookCar(D.lines.filter(function (l) { return l.k === 'sav'; }), Q, k);
+    if (U.tab === 'his') h += histList(D, Q, k);
     return h + '</div>';
   }
   function calRow(e, k, td, st, bal) {
@@ -499,7 +532,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
 
   /* ===================== aksi ===================== */
   function toast(t) { if (X.toast) X.toast(t); }
-  function reshow(h) { if ($('#m-ovl .m-sheet.x-sh')) Z.resheet(h); else Z.sheet('b5x', h); }
+  function reshow(h) { if (/^<div class="b5lh"/.test(h)) h = '<div class="b5note"><i class="tp"></i>' + h + '</div>'; if ($('#m-ovl .m-sheet.x-sh')) Z.resheet(h); else Z.sheet('b5x', h); }
   function cur() { var p = S.page; return p && p.name === 'x42' ? p.arg : ''; }
   function rer() { MC = {}; X.render(); }
   function formOpen(init) { var go = function () { if (X.m5c) X.m5c.open(init); else X.openForm(init); }; if ($('#m-ovl .m-sheet.x-sh')) Z.close(go); else go(); }
@@ -525,10 +558,11 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
     if (a === 'mon') { U.k = addM(U.k || curK(), +v); rer(); return; }
     if (a === 'rmon') { RU.k = addM(RU.k || curK(), +v); rer(); return; }
     if (a === 'hr') { U.hr = !U.hr; rer(); return; }
+    if (a === 'sv') { U.sv = v; rer(); return; }
     if (a === 'sr') { PS.sr = !PS.sr; rer(); return; }
-    if (a === 'tab') { U.tab = v; if (cur() !== 'b5' && cur() !== 'bud') Z.go('bud'); else rer(); setTimeout(function () { var f = $('.b5fch'); if (f) f.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 60); return; }
+    if (a === 'tab') { U.tab = v; U.sv = 'bud'; if (cur() !== 'b5' && cur() !== 'bud') Z.go('bud'); else rer(); setTimeout(function () { var f = $('.b5fch'); if (f) f.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 60); return; }
     if (a === 'sus') { if (b.classList.contains('dim')) { toast(L('Penyusunan hanya untuk budget milikmu', 'You can only plan your own budget')); return; } PS.step = -1; PS.k = ''; Z.go('b5s'); return; }
-    if (a === 'rep') { RU.k = U.k; Z.go('b5r'); return; }
+    if (a === 'rep') { var M2 = X.m42 && X.m42.R, ck = curK(), kk = U.k || ck; if (M2) { M2.m = 'bulan'; M2.o = (+kk.substr(0, 4) - +ck.substr(0, 4)) * 12 + (+kk.substr(5, 2) - +ck.substr(5, 2)); M2.w = own(); } if (window.DoIt && DoIt.setTab) { DoIt.setTab('laporan'); setTimeout(function () { var cr = document.querySelector('.rp6-car[data-k="bd"]'); if (cr) cr.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 350); } else { RU.k = U.k; Z.go('b5r'); } return; }
     if (a === 'rpng') { var sp = repSpec(); if (sp) X.nota.fonts().then(function () { X.nota.share(X.nota.render(sp), 'Laporan Budget ' + (RU.k || curK()), L('Laporan budget', 'Budget report')); }); return; }
     if (a === 'evt') { Z.go('e5d', v); return; }
     if (a === 'line') { if (/^g5:/.test(v) && X.g5) { Z.go('g5d', v.slice(3)); return; } reshow(lineHTML(v)); return; }
