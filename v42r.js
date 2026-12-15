@@ -72,7 +72,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   function inline(key) { NOBAR = 1; try { var d = Z.PG[key]; return d && d.render ? d.render() : ''; } finally { NOBAR = 0; } }
   /* ---- karusel per jenis laporan (v5.5.3): tiap bagian = 1 jenis laporan, geser = periode lain ---- */
   var SECS = [{k: 'ak', c: '#3f6aa8'}, {k: 'rl', c: '#2f8f6a'}, {k: 'nr', c: '#7a5aa8'}, {k: 'bd', c: '#b7791f'}];
-  var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale, bd: IX.wallet || IX.scale};
+  var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale, bd: IX.wallet || IX.scale, ev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>'};
   function names() { return {rl: L('Laba Rugi', 'Profit & Loss'), ak: L('Arus Kas', 'Cash Flow'), nr: L('Neraca', 'Balance Sheet'), bd: L('Budget', 'Budget')}; }
   function modeBar() {
     return '<div class="x-per"><div class="x-seg sm"><button class="' + (R.m !== 'tahun' ? 'on' : '') + '" data-xr="m" data-v="bulan">' + L('Bulan', 'Month') + '</button><button class="' + (R.m === 'tahun' ? 'on' : '') + '" data-xr="m" data-v="tahun">' + L('Tahun', 'Year') + '</button></div></div>';
@@ -85,7 +85,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   var TH = {}, TQ = Promise.resolve();
   function sig() { var n = 0, s = 0; X.getLines().forEach(function (l) { n++; s += (l.debit || 0) * 3 + (l.kredit || 0); }); return n + ':' + s + ':' + (R.w == null ? S.owner : R.w) + ':' + R.m + ':' + (S.rev || 0) + ':' + Object.keys(S.tx).length; }
   function bust() { TH = {}; }
-  function thumb(k, o) {
+  function evFind(id) { return (X.e5 && X.e5.repList ? X.e5.repList() : []).filter(function (e) { return e.id === id; })[0]; }
+  function thumb(k, o, id) {
+    if (k === 'ev') { var ev = evFind(id); if (!ev) return Promise.resolve(''); var ek = 'ev|' + id + '|' + JSON.stringify(ev).length; if (TH[ek]) return Promise.resolve(TH[ek]);
+      TQ = TQ.then(function () { return X.e5pdf.pages(X.e5.pdfData(ev), X.e5.pdfOpts()); }).then(function (u) { return (TH[ek] = u && u[0] || ''); }, function () { return ''; }); return TQ; }
     var key = sig() + '|' + k + '|' + o; if (TH[key]) return Promise.resolve(TH[key]);
     TQ = TQ.then(function () { return X.lap5.make(k, o); }).then(function (r) {
       var cv = r.cv, w = cv.width > cv.height ? 820 : 560, c = document.createElement('canvas'); c.width = w; c.height = Math.round(cv.height * w / cv.width); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return (TH[key] = c.toDataURL('image/jpeg', .82));
@@ -99,15 +102,21 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
     return '<section class="rp6-sec' + (land ? ' land' : '') + '" style="--sc:' + sc.c + '"><div class="rp6-hd"><span class="rp6-ic">' + ICS[sc.k] + '</span><b>' + names()[sc.k] + '</b><span class="rp6-ct">1 / ' + n + '</span></div>' +
       '<div class="rp6-car' + (land ? ' land' : '') + '" data-k="' + sc.k + '">' + sl + '</div></section>';
   }
+  function evSection() {
+    var E = X.e5 && X.e5.repList ? X.e5.repList() : []; if (!E.length) return '';
+    var lab = {run: L('Berjalan', 'Running'), close: L('Masa tutup', 'Closing'), final: L('Final · terkunci', 'Final · locked')};
+    var sl = E.map(function (e, i) { var f = X.e5.ph(e); return '<div data-xr="sl" class="rp6-sl' + (i === 0 ? ' cur' : '') + '" data-k="ev" data-o="' + i + '" data-id="' + esc(e.id) + '"><div class="pg"><div class="ld">' + L('Menyiapkan…', 'Preparing…') + '</div></div><div class="lb"><b>' + esc(e.nama) + '</b><small' + (f === 'final' ? '' : ' class="nt"') + '>' + (lab[f] || '') + (e.awal ? ' · ' + L('diakhiri awal', 'ended early') : '') + '</small></div></div>'; }).join('');
+    return '<section class="rp6-sec" style="--sc:#b5452f"><div class="rp6-hd"><span class="rp6-ic">' + ICS.ev + '</span><b>' + L('Laporan Event', 'Event Report') + '</b><span class="rp6-ct">1 / ' + E.length + '</span></div><div class="rp6-car" data-k="ev">' + sl + '</div><div class="rp6-evh">' + L('Ketuk laporan untuk membagikan PDF A4 · pilih bagian yang ikut', 'Tap a report to share the A4 PDF · choose the parts') + '</div></section>';
+  }
   function report() {
-    return '<div class="x-pg x-pg-rep"><div class="rp6-top">' + modeBar() + ownerBar() + '</div>' + SECS.map(section).join('') + '</div>';
+    return '<div class="x-pg x-pg-rep"><div class="rp6-top">' + modeBar() + ownerBar() + '</div>' + SECS.map(section).join('') + evSection() + '</div>';
   }
   var IO = null;
   function bind() {
     var cars = [].slice.call(document.querySelectorAll('.rp6-car')); if (!cars.length || cars[0]._b) return;
     if (IO) IO.disconnect();
     IO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (en) { if (!en.isIntersecting) return; var e = en.target; IO.unobserve(e); load(e); }); }, {rootMargin: '0px 260px 0px 260px'}) : null;
-    function load(e) { var img = e.querySelector('img'); if (img || e._l) return; e._l = 1; thumb(e.dataset.k, +e.dataset.o).then(function (u) { var pg = e.querySelector('.pg'); if (pg && u) pg.innerHTML = '<img src="' + u + '" alt="">'; }); }
+    function load(e) { var img = e.querySelector('img'); if (img || e._l) return; e._l = 1; thumb(e.dataset.k, +e.dataset.o, e.dataset.id).then(function (u) { var pg = e.querySelector('.pg'); if (pg && u) pg.innerHTML = '<img src="' + u + '" alt="">'; }); }
     cars.forEach(function (car) {
       car._b = 1; var sl = [].slice.call(car.children), raf = 0, ct = car.parentNode.querySelector('.rp6-ct');
       sl.forEach(function (e) { if (IO) IO.observe(e); else load(e); });
@@ -181,7 +190,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   });
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest('[data-xr]'); if (!el) return; var k = el.dataset.xr; if (!/^(m|o|w|t|s|sl)$/.test(k)) return; e.stopPropagation(); e.preventDefault();
-    if (k === 'm') { R.m = el.dataset.v; R.o = 0; } else if (k === 'w') R.w = el.dataset.v || ''; else if (k === 'sl') { var cr = el.parentNode; if (!el.classList.contains('cur')) cr.scrollTo({left: el.offsetLeft - (cr.clientWidth - el.offsetWidth) / 2, behavior: 'smooth'}); else X.lap5.open(el.dataset.k, +el.dataset.o); return; } else { if (el.classList.contains('dis')) return; R.o += +el.dataset.v; }
+    if (k === 'm') { R.m = el.dataset.v; R.o = 0; } else if (k === 'w') R.w = el.dataset.v || ''; else if (k === 'sl') { var cr = el.parentNode; if (!el.classList.contains('cur')) cr.scrollTo({left: el.offsetLeft - (cr.clientWidth - el.offsetWidth) / 2, behavior: 'smooth'}); else if (el.dataset.k === 'ev') X.e5.repSheetOf(el.dataset.id); else X.lap5.open(el.dataset.k, +el.dataset.o); return; } else { if (el.classList.contains('dis')) return; R.o += +el.dataset.v; }
     X.render();
   }, true);
   X.m42 = {tree: cashTree, report: report, R: R, per: per, own: own, IS: IS, cash: cash, scope: scopeName, bust: bust};
