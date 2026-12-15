@@ -1073,3 +1073,48 @@ html[data-dark="1"] .u5k .kt small,html[data-dark="1"] .u5k .ka small,html[data-
 /* ===== v5.5.32 Nota selalu kertas terang (mode gelap) ===== */
 html[data-dark="1"] .a5sheet,html[data-dark="1"] .t5.v52 .t5sheet,html[data-dark="1"] .a5sheet .pp,html[data-dark="1"] .t5sheet .t5pp{--card:#fffdf9;--paper:#fffdf9;--bg:#f6f1e7;--ink:#1f2b3a;--muted:#59616d;--line:#e2dbcf;--pline:#e2dbcf;--pmut:#59616d;--pchip:rgba(31,43,58,.07);--tgi:#fff;--rc-out:#a83b27;--rc-in:#276a4b;--rc-trf:#2a62b0;--rc-piu:#8a6a2f;--rc-ut:#7c4d96;--rc-other:#6b7380;--in:#0b7a43;--out:#b9381f;--warn:#9a5b00;--accent:#2a4d7a;--accent-ink:#fff;--accent-soft:#e6edf7;color:#1f2b3a}
 html[data-dark="1"] .a5sheet .pp,html[data-dark="1"] .t5sheet .t5pp{background:#fffdf9}
+
+/* ===== v5.5.33 chip, penanda kategori, toggle ===== */
+.b5fch.b5fc4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important;overflow:visible!important;padding:10px 12px 0!important}
+.b5fch.b5fc4 button{min-width:0!important;padding:8px 0!important;font-size:clamp(9.5px,2.8vw,12px)!important;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center;flex:none!important}
+.b5tg{background:none!important;border-radius:0!important;padding:0!important;gap:0!important;border-bottom:1.5px solid var(--line)!important;margin:10px 14px 0!important}
+.b5tg button{background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--muted)!important;font-size:12.5px!important;padding:9px 4px!important;position:relative;margin-bottom:-1.5px;border-bottom:3px solid transparent!important}
+.b5tg button.on{color:var(--ink)!important;border-bottom-color:var(--wal1)!important}
+.b5fl .b5cg{margin:20px 14px 0!important;padding:7px 10px 7px 0;position:relative;border-top:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent);padding-top:12px;background:none}
+.b5fl .b5cg>u{display:block;width:5px;align-self:stretch;border-radius:3px;background:var(--gc);text-decoration:none;flex:none}
+.b5fl .b5cg:first-of-type{border-top:0;margin-top:12px!important;padding-top:7px}
+.b5cg>small{font-size:10px;font-weight:700;color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,transparent);padding:2px 7px;border-radius:99px;flex:none}
+
+/* ===== v5.5.34 ===== */
+/* chip + toggle: pil melayang satu kesatuan */
+.b5fch.b5fc4{background:var(--card);border-radius:99px;padding:4px!important;margin:12px 14px 0;gap:0!important;box-shadow:0 6px 18px rgba(0,0,0,.16),0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+.b5fch.b5fc4 button{background:none!important;box-shadow:none!important;border-radius:99px!important;padding:9px 0!important;color:var(--muted)!important}
+.b5fch.b5fc4 button.on{background:var(--wal1)!important;color:#fff!important;box-shadow:0 3px 8px rgba(0,0,0,.25)!important}
+.b5tg{display:flex!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)!important;border-radius:12px!important;padding:3px!important;margin:12px 14px 0!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.b5tg button{border:0!important;border-radius:9px!important;margin:0!important;padding:8px 4px!important;color:var(--muted)!important;border-bottom:0!important;font-weight:600!important}
+.b5tg button.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 2px 6px rgba(0,0,0,.22)!important;font-weight:800!important}
+/* status kategori */
+.b5cg em.ok{color:#1f7a4f;background:#e3f3ea}.b5cg em.wn{color:#8a5a00;background:#fdf1d8}.b5cg em.ov{color:#fff;background:#c0392b}
+html[data-dark="1"] .b5cg em.ok{background:rgba(70,180,120,.2);color:#8fe0b4}html[data-dark="1"] .b5cg em.wn{background:rgba(230,170,50,.2);color:#f0cd7a}
+/* amplop baru */
+.b5e3 .ct{display:block!important;padding:0!important}
+.b5e3 .ct .lb{position:absolute;left:9px;top:9px;max-width:60%}
+.b5e3 .ct .stm{position:absolute;right:9px;top:11px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;border:2px solid;border-radius:5px;padding:1px 6px;transform:rotate(-7deg);background:rgba(255,253,245,.7)}
+.b5e3 .stm.ok{color:#1f7a4f}.b5e3 .stm.wn{color:#a86a00}.b5e3 .stm.ov{color:#b5301f}.b5e3 .stm.sh{color:#6b6657}
+.b5e3 .ct .nb{position:absolute;left:10px;bottom:9px;display:flex;flex-direction:column;gap:0;text-align:left}
+.b5e3 .nb small{font-size:9.5px;color:#6b5330;line-height:1.2}.b5e3 .nb b{font-size:12.5px;color:#3b2a12;line-height:1.15;margin-bottom:3px}.b5e3 .nb b.sl{font-size:14px;margin-bottom:0}
+.b5e3 .ct .pc{position:absolute;right:11px;bottom:8px;font-size:21px;font-weight:800;color:#3b2a12;margin:0;background:none;padding:0}
+.b5e3.ov .pc{color:#a8321f}.b5e3 .stp{display:none}
+/* lembar catatan */
+.b5k3b{margin-top:2px}.b5k3b em{display:block;font-style:normal;font-size:9.5px;color:var(--muted);margin-top:1px}
+.b5txs{max-height:30vh;overflow-y:auto;overscroll-behavior:contain;margin:0 -2px;padding-right:2px;-webkit-overflow-scrolling:touch}
+
+/* ===== v5.5.35 pil geser ===== */
+.b5sl{position:relative}
+.b5sl::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n));transform:translateX(calc(var(--i) * 100%));border-radius:99px;background:var(--wal1);box-shadow:0 3px 8px rgba(0,0,0,.25);z-index:0}
+html .b5sl::before{transition:transform .28s cubic-bezier(.22,.8,.24,1)!important}
+.b5sl>button{position:relative;z-index:1}
+.b5fch.b5fc4 button.on{background:none!important;box-shadow:none!important;color:#fff!important}
+.b5tg.b5sl::before{top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:9px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.b5tg.b5sl button.on{background:none!important;box-shadow:none!important}
+.b5sl{touch-action:pan-y}
