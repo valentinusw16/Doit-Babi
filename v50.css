@@ -305,3 +305,78 @@ body.m4 .m-bar.fabon .m-tab.on:not(:nth-child(3)) span{max-width:0;opacity:0;mar
 .rp5-pv,.rp5-pv.multi{display:block!important;overflow:auto!important;max-height:58vh!important;-webkit-overflow-scrolling:touch;scroll-snap-type:none;padding:0}
 .rp5-pv img,.rp5-pv.multi img{display:block;width:100%!important;max-width:none!important;max-height:none!important;height:auto;flex:none!important;margin:0 0 8px}
 .rp5-pv.land img,.rp5-pv.multi.land img{width:190%!important}
+
+/* ===== v5.5.36 Transaksi: struk gulung ===== */
+.t5.v52.v58 .t5tkt{filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+.t5.v52.v58 .t5pa{padding:0!important}.t5.v52.v58 .t5cv{padding:10px 14px 6px!important}
+.t5.v52.v58 .t5ct{margin-bottom:2px}.t5.v52.v58 .t5nl{font-size:10.5px!important;letter-spacing:.14em}
+.t5.v52.v58 .t5cb .t5big{font-size:23px!important;text-shadow:none;color:var(--ink)!important}
+.t5.v52.v58 .t5cb .t5mn{background:var(--pchip)!important;backdrop-filter:none}.t5.v52.v58 .t5cb .t5mn .t5ib{background:rgba(127,127,127,.18);color:var(--ink)}.t5.v52.v58 .t5cb .t5mn .t5ml{color:var(--ink)}
+.t5.v52.v58 .t5pb2{padding:7px 14px 9px!important}
+.t5.v52.v58 .t5sub{display:flex!important;justify-content:space-between;gap:10px}
+.t5.v52.v58 .t5sub div{background:none!important;padding:0!important;display:flex;align-items:baseline;gap:6px;min-width:0}
+.t5.v52.v58 .t5sub small{font-size:10.5px}.t5.v52.v58 .t5sub b{font-size:12.5px}
+/* header lembar satu baris */
+.t5.v52.v58 .t5grab{padding:12px 14px 0!important}
+.t5.v52.v58 .t5rh{font-size:0;display:flex;align-items:baseline;gap:8px;text-align:left;padding-right:130px;flex-wrap:nowrap}
+.t5.v52.v58 .t5rh b{display:inline;padding:0!important;font-size:14.5px;margin:0;white-space:nowrap}
+.t5.v52.v58 .t5rh span{display:inline;padding:0!important;font-size:10.5px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.t5.v52.v58 .t5rh em{display:none;font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;margin-left:auto}
+
+.t5.v52.v58 .t5flb,.t5.v52.v58 .t5shs{width:32px!important;height:32px!important}
+.t5.v52.v58 .t5rl{display:none;position:absolute;right:78px;top:11px;width:32px;height:32px;border:0;border-radius:50%;background:var(--pchip);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
+.t5.v52.v58.gone .t5rl{display:grid;place-items:center}
+
+/* baris lebih padat */
+.t5.v52 .t5dh{padding:7px 0 4px!important;font-size:10px!important}
+.t5.v52 .t5r.t5rr{padding:5px 0!important;gap:10px!important;min-height:0!important}
+.t5.v52 .t5r .t5ri{width:30px!important;height:30px!important;border-radius:9px!important}.t5.v52 .t5r .t5ri svg{width:15px!important;height:15px!important}
+.t5.v52 .t5r .t5rt b{font-size:13.5px!important;line-height:1.2}.t5.v52 .t5r .t5rt small{font-size:10.5px!important;line-height:1.2}
+.t5.v52 .t5r .t5ra{font-size:12.5px!important}
+.t5.v52.v58 .t5cv{height:auto!important;background:none!important;color:var(--ink)!important;justify-content:flex-start!important;gap:4px}
+.t5.v52.v58 .t5cv::before{display:none!important}
+.t5.v52.v58 .t5nl{color:var(--pmut)!important}
+.t5.v52.v58.gone .t5rh span{display:none}.t5.v52.v58.gone .t5rh{padding-right:118px}
+
+/* ===== v5.5.38 Mesin struk: hero tetap, kertas keluar dari celah ===== */
+.t5.v52.v58 .t5top{position:relative;z-index:8;padding:0 8px}
+.t5.v52.v58 .t5tkt{filter:drop-shadow(0 6px 8px rgba(0,0,0,.3));background:linear-gradient(165deg,var(--wal1),var(--wal2));border-radius:18px;padding-bottom:6px}
+.t5.v52.v58 .t5pa,.t5.v52.v58 .t5pb2{background:none!important;-webkit-mask:none!important;mask:none!important;border-radius:0!important;color:#fff}
+.t5.v52.v58 .t5nl{color:rgba(255,255,255,.7)!important}
+.t5.v52.v58 .t5cv{color:#fff!important}
+.t5.v52.v58 .t5cb .t5big{color:#fff!important}
+.t5.v52.v58 .t5cb .t5mn{background:rgba(0,0,0,.28)!important}.t5.v52.v58 .t5cb .t5mn .t5ib{background:rgba(255,255,255,.18);color:#fff}.t5.v52.v58 .t5cb .t5mn .t5ml{color:#fff}
+.t5.v52.v58 .t5sub small{color:rgba(255,255,255,.78)!important}.t5.v52.v58 .t5sub b{color:#fff!important}
+.t5.v52.v58 .t5pb2::before{border-top-color:rgba(255,255,255,.35)!important}
+.t5.v52.v58 .t5cbs{display:flex;gap:6px;align-items:center}
+.t5.v52.v58 .t5cbs .t5flb,.t5.v52.v58 .t5cbs .t5shs{position:relative!important;right:auto!important;top:auto!important;width:30px!important;height:30px!important;border:0;border-radius:50%;background:rgba(255,255,255,.18)!important;color:#fff!important;display:grid;place-items:center;cursor:pointer;padding:0}
+.t5.v52.v58 .t5cbs svg{width:15px;height:15px}.t5.v52.v58 .t5cbs .t5flb i{position:absolute;top:-3px;right:-3px}
+.t5.v52.v58 .t5tkt::before{display:none}
+/* celah keluar kertas */
+.t5.v52.v58 .t5tkt::after{content:"";position:absolute;left:12px;right:12px;bottom:-5px;height:11px;border-radius:6px;background:linear-gradient(180deg,#04070b,#1b2430);box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.2);z-index:9}
+/* kertas */
+.t5.v52.v58 .t5sheet{left:22px!important;right:22px!important;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))!important;z-index:5}
+.t5.v52.v58 .t5pp{-webkit-mask:none!important;mask:none!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:0;padding-top:12px}
+.t5.v52.v58 .t5lst{overflow:visible!important;flex:none!important;padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+.t5.v52.v58 .t5grab{padding:6px 14px 0!important}
+.t5.v52.v58 .t5rh{justify-content:center!important;padding-right:0!important;text-align:center}
+.t5.v52.v58 .t5rh em{display:none!important}
+.t5.v52.v58 .t5rl,.t5.v52.v58 .t5dsh{display:none!important}
+.t5.v52.v58 .t5sheet{display:flex}
+.t5.v52.v58 .t5pp{scrollbar-width:none}.t5.v52.v58 .t5pp::-webkit-scrollbar{display:none}
+
+/* ===== v5.5.40 Badan mesin struk (printer kasir) ===== */
+.t5.v52.v58 .t5tkt{background:linear-gradient(180deg,#eceae4 0,#dcd9d1 55%,#cdc9bf 100%)!important;border-radius:16px 16px 12px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.12);filter:drop-shadow(0 7px 8px rgba(0,0,0,.28));padding:9px 0 20px!important;color:#3a3a36}
+.t5.v52.v58 .t5pa{margin:0 11px;background:linear-gradient(180deg,#27312c,#1c2420)!important;border-radius:9px!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.7);border:1px solid #0d1210}
+.t5.v52.v58 .t5cv{padding:8px 11px 8px!important}
+.t5.v52.v58 .t5nl{color:rgba(190,235,205,.7)!important}
+.t5.v52.v58 .t5cb .t5big{color:#d5f6df!important;text-shadow:0 0 8px rgba(120,230,160,.35)}
+.t5.v52.v58 .t5cb .t5mn{background:rgba(255,255,255,.08)!important}
+.t5.v52.v58 .t5cbs .t5flb,.t5.v52.v58 .t5cbs .t5shs{background:rgba(255,255,255,.1)!important;color:#bfe8cb!important}
+.t5.v52.v58 .t5pb2{padding:8px 14px 0!important;color:#3a3a36!important}
+.t5.v52.v58 .t5pb2::before{display:none!important}.t5.v52.v58 .t5pb2::after{display:none!important}
+.t5.v52.v58 .t5sub small{color:#6b6a63!important}.t5.v52.v58 .t5sub b{color:#2f2f2b!important}
+/* detail badan: LED, tombol FEED, ventilasi */
+.t5.v52.v58 .t5tkt::before{display:block!important;content:"";position:absolute;left:16px;bottom:5px;width:92px;height:10px;margin:0;border-radius:0;box-shadow:none;background:radial-gradient(circle at 5px 5px,#5fd68a 0 3px,#2f8f55 3.5px 4.5px,transparent 5px),linear-gradient(#bdb8ac,#bdb8ac) 18px 2px/24px 6px no-repeat,repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 6px) 50px 2px/40px 6px no-repeat;z-index:1}
+.t5.v52.v58 .t5tkt::after{left:12px!important;right:12px!important;bottom:-4px!important;height:12px!important;border-radius:6px!important;background:linear-gradient(180deg,#05080b,#222b35)!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 0 0 3px #bdb9af,0 4px 6px rgba(0,0,0,.25)!important}
+.t5.v52.v58 .t5tkt{padding-bottom:28px!important}.t5.v52.v58 .t5tkt::before{bottom:10px!important}

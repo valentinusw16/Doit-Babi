@@ -145,6 +145,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
     if (T.vd) h += '<button class="t5fc" data-t5="frm2" data-k="vd">Termasuk dibatalkan ✕</button>';
     return h;
   }
+  function mini() { var s = sums(rows(true)), net = s.i - s.o; return (net >= 0 ? '+' : '−') + 'Rp ' + nf(Math.abs(net)); }
   function rsub(L) { return L.length + ' transaksi' + (T.types.length ? ' · ' + KN.filter(function (k) { return T.types.indexOf(k[0]) >= 0; }).map(function (k) { return k[1]; }).join(', ') : ''); }
   function body() { return pihakBan() + listR(rows()); }
   var SHI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -153,12 +154,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function tyHTML() { return KN.map(function (t) { return '<button class="t5c k-' + t[0] + (T.types.indexOf(t[0]) >= 0 ? ' on' : '') + '" data-t5="type" data-v="' + t[0] + '" aria-pressed="' + (T.types.indexOf(t[0]) >= 0) + '"><i>' + TI[t[0]] + '</i><span>' + t[1] + '</span></button>'; }).join(''); }
   function view() {
     var L = rows();
-    T.exp = false; var cv = coverRec(), nf2 = nflt();
+    T.exp = false; var cv = null, nf2 = nflt();
     return '<div class="t5 v52 v58' + (T.dir ? ' ' + T.dir : '') + '" id="t5"><div class="t5top"><div class="t5tkt' + (cv ? ' hasbg' : '') + '" id="t5tkt"' + (cv ? ' style="--dim:' + ((cv.dim == null ? 40 : cv.dim) / 100) + ';--bl:' + (cv.blur || 0) + 'px"' : '') + '>' + (cv ? '<div class="t5bg"><i style="background-image:url(' + esc(cv.img) + ')"></i></div>' : '') + '<div class="t5pa"><div class="t5cv' + (cv ? ' hb' : '') + '">' +
-      '<div class="t5ct"><span class="t5nl">NET TRANSAKSI</span><span class="t5cbs"><button class="t5cvb" data-t5="cover" aria-label="Ubah foto tiket">' + CAMI + '</button>' + (cv ? '<button class="t5cvb" data-t5="covfx" aria-label="Atur gelap dan blur">' + FXI + '</button><button class="t5cvb x" data-t5="covx" aria-label="Hapus foto tiket">' + IC.x + '</button>' : '') + '</span></div>' +
+      '<div class="t5ct"><span class="t5nl">NET TRANSAKSI</span><span class="t5cbs"><button class="t5flb' + (nf2 ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (nf2 ? '<i>' + nf2 + '</i>' : '') + '</button><button class="t5shs" data-t5="shl" aria-label="Bagikan lembar sebagai PNG">' + SHI + '</button></span></div>' +
       '<div class="t5cb"><div class="t5sm" id="t5sm">' + sumA() + '</div><div class="t5mn"><button class="t5ib" data-t5="prev" aria-label="Bulan sebelumnya">' + IC.ch + '</button><button class="t5ml" data-t5="' + (T.dr ? 'flt' : 'mpick') + '">' + esc(mshort()) + '</button><button class="t5ib" data-t5="next" aria-label="Bulan berikutnya"' + (cur() && !T.dr ? ' disabled' : '') + '>' + IC.cr + '</button></div></div><input type="file" accept="image/*" id="t5cvf" hidden></div></div>' +
       '<div class="t5pb2" id="t5sb">' + sumB() + '</div></div></div>' +
-      '<div class="t5sheet" id="t5sheet"><div class="t5pp"><div class="t5grab" id="t5grab"><div class="t5rh">NOTA TRANSAKSI<b id="t5rt">' + esc(drLabel(T.dr)) + '</b><span id="t5rs">' + esc(rsub(L)) + '</span></div><button class="t5flb' + (nf2 ? ' on' : '') + '" data-t5="flt" aria-label="Filter">' + IC.fl + (nf2 ? '<i>' + nf2 + '</i>' : '') + '</button><button class="t5shs" data-t5="shl" aria-label="Bagikan lembar sebagai PNG">' + SHI + '</button><div class="t5dsh"></div></div>' +
+      '<div class="t5sheet" id="t5sheet"><div class="t5pp"><div class="t5grab" id="t5grab"><div class="t5rh">NOTA TRANSAKSI<b id="t5rt">' + esc(drLabel(T.dr)) + '</b><span id="t5rs">' + esc(rsub(L)) + '</span><em id="t5mn">' + mini() + '</em></div><button class="t5rl" data-t5="roll" aria-label="Tampilkan ringkasan">↑</button><div class="t5dsh"></div></div>' +
       '<div class="t5afc" id="t5afc">' + afc() + '</div><div class="t5lst" id="t5l">' + pihakBan() + listR(L) + '</div></div></div></div>';
   }
   function title() {
@@ -167,14 +168,16 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function upd() {
     var L = rows(), l = document.getElementById('t5l'); if (l) l.innerHTML = pihakBan() + listR(L);
     var m = document.getElementById('t5sm'); if (m) m.innerHTML = sumA(); var sb0 = document.getElementById('t5sb'); if (sb0) sb0.innerHTML = sumB(); var fb = document.querySelector('.t5flb'); if (fb) { var nn = nflt(); fb.classList.toggle('on', !!nn); fb.innerHTML = IC.fl + (nn ? '<i>' + nn + '</i>' : ''); }
-    var rs = document.getElementById('t5rs'); if (rs) rs.textContent = rsub(L); var rt = document.getElementById('t5rt'); if (rt) rt.textContent = drLabel(T.dr); var ml = document.querySelector('.t5.v52 .t5ml'); if (ml) { ml.textContent = mshort(); ml.dataset.t5 = T.dr ? 'flt' : 'mpick'; } var nx = document.querySelector('.t5.v52 [data-t5="next"]'); if (nx) nx.disabled = cur() && !T.dr; var a = document.getElementById('t5afc'); if (a) a.innerHTML = afc();
+    var mn = document.getElementById('t5mn'); if (mn) mn.textContent = mini(); var rs = document.getElementById('t5rs'); if (rs) rs.textContent = rsub(L); var rt = document.getElementById('t5rt'); if (rt) rt.textContent = drLabel(T.dr); var ml = document.querySelector('.t5.v52 .t5ml'); if (ml) { ml.textContent = mshort(); ml.dataset.t5 = T.dr ? 'flt' : 'mpick'; } var nx = document.querySelector('.t5.v52 [data-t5="next"]'); if (nx) nx.disabled = cur() && !T.dr; var a = document.getElementById('t5afc'); if (a) a.innerHTML = afc();
     sync(); lay();
   }
   /* ---------- v5.2.9: lembar nota bisa ditarik (menutup toggle saja); hanya daftar yang menggulir ---------- */
   function lay() {
     var sh = document.getElementById('t5sheet'), tk = document.getElementById('t5tkt'); if (!sh || !tk) return;
-    var r = tk.getBoundingClientRect(); T.tc = T.te = Math.round(r.bottom + 8); T.exp = false; sh.style.top = T.tc + 'px'; sh.classList.remove('exp');
+    var r = tk.getBoundingClientRect(), th = document.querySelector('.t5h'); T.tc = T.te = Math.round(r.bottom - 6); var sp = function (k, v) { sh.style.setProperty(k, v, 'important'); }; sp('left', Math.round(r.left + 14) + 'px'); sp('right', 'auto'); sp('width', Math.round(r.width - 28) + 'px'); sp('transform', 'none'); T.exp = false; sh.style.top = T.tc + 'px'; sh.classList.remove('exp');
   }
+  function setGone(g) { var t = document.getElementById('t5'); if (!t || t.classList.contains('gone') === g) return; t.classList.toggle('gone', g); lay(); }
+  document.addEventListener('scroll', function (e) { var l = e.target; return; if (!l || l.id !== 't5l') return; var t = document.getElementById('t5'); if (!t) return; var g = t.classList.contains('gone'); if (!g && l.scrollTop > 36) setGone(true); else if (g && l.scrollTop <= 0) setGone(false); }, true);
   function setExp() { T.exp = false; lay(); }
   window.addEventListener('resize', function () { if (S.tab === 'transaksi' && !S.page) lay(); });
   /* ---------- v5.2.9: bagikan lembar (sesuai toggle + filter) sebagai PNG ---------- */
@@ -205,7 +208,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function ensure() {
     if (SH) return;
     var h = document.createElement('div'); h.id = 't5h'; h.style.cssText = 'position:fixed;inset:0;z-index:55;pointer-events:none;color:var(--ink)'; SH = h.attachShadow({mode: 'open'});
-    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.35"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
+    SH.innerHTML = '<link rel="stylesheet" href="v405t.css?v=5.5.40"><div id="t5f"><div class="sbx">' + IC.sr + '<input id="t5q" placeholder="Cari transaksi…" autocomplete="off"><button class="xq" id="t5x" aria-label="Hapus">' + IC.x + '</button></div><button class="fb" id="t5fb" data-t5="flt" aria-label="Filter">' + IC.fl + '<i></i></button></div><div id="t5sc" data-t5="shx"></div><div id="t5s"></div><div id="t5t"></div>';
     document.body.appendChild(h);
     SH.addEventListener('click', onClick);
     SH.addEventListener('change', function (e) { var t = e.target; if (!t || (t.id !== 't5df' && t.id !== 't5dt') || !T.fdr) return; if (t.id === 't5df') T.fdr.f = t.value; else T.fdr.t = t.value; if (T.fdr.f && T.fdr.t && T.fdr.f > T.fdr.t) { var z = T.fdr.f; T.fdr.f = T.fdr.t; T.fdr.t = z; } T.dr = {m: 'rg', f: T.fdr.f, t: T.fdr.t}; var b = $s('t5fap'); if (b) b.textContent = fapply(); var sm = SH.querySelector('.t5fx .t5fl small'); if (sm) sm.textContent = drLabel(T.dr); });
@@ -385,6 +388,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v405t'] = '4.0.5';
   function onClick(e) {
     var el = e.target.closest('[data-t5]'); if (!el) return; var a = el.dataset.t5, v = el.dataset.v, id = el.dataset.id;
     if (e.currentTarget === document && !el.closest('#app')) return;
+    if (a === 'roll') { var l9 = document.getElementById('t5l'); if (l9) l9.scrollTop = 0; setGone(false); return; }
     if (a === 'prev') go(-1); else if (a === 'next') go(1);
     else if (a === 'type') { var ti = T.types.indexOf(v); if (ti >= 0) T.types.splice(ti, 1); else T.types.push(v); upd(); var l0 = document.getElementById('t5l'); if (l0) l0.scrollTop = 0; }
     else if (a === 'frm2') { if (el.dataset.k === 'vd') T.vd = false; else if (el.dataset.k === 'dr') T.dr = null; else ftoggle(el.dataset.k, v); upd(); }
