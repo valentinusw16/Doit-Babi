@@ -1234,3 +1234,13 @@ html .a5sheet .grab .rh b{max-width:none!important;white-space:nowrap;overflow:h
 .e5en .e5el div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px;border-top:1px dotted var(--line)}.e5en .e5el div:first-of-type{border-top:0}.e5en .e5el span{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .e5en-n{font-size:11.5px;color:var(--muted);line-height:1.45;margin:10px 2px 0}
 .lz-ac.tt{opacity:.62}.lz-ac.tt .bd b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35)}.lz-ac em.off.tt{background:#8d8f94;color:#fff}
+/* v5.5.50 ikon cepat event dinamis + tanda tangan final */
+.h5qa button.dyn i{background:color-mix(in srgb,var(--c) 22%,var(--pchip,#eee));color:var(--c)}
+.h5qa button.dyn small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);max-width:68px;margin:1px auto 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h5qa{gap:4px}.h5qa button{min-width:0;flex:1}
+.h5fin.sg{flex-wrap:wrap}.h5fin.sg button.gh{background:none;border:1.5px solid color-mix(in srgb,#7c4d96 40%,transparent);color:#7c4d96}
+/* v5.5.51 ikon cepat event: selalu sebaris */
+html .a5acts.h5qa{display:flex!important;flex-wrap:nowrap;gap:2px;margin-left:8px;margin-right:8px}
+html .a5acts.h5qa button{flex:1 1 0;min-width:0;white-space:nowrap}
+html .a5acts.h5qa button>i{width:46px;height:46px}
+html .a5acts.h5qa button small{max-width:100%}

@@ -1,4 +1,4 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.5.49';
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.5.52';
 /* Do it v5.4.4 - Laporan event A4 (PDF) dan itinerary bertema e-ticket / boarding pass, warna mengikuti tiket event.
    Digambar di canvas (Poppins/Courier), lalu dirakit menjadi PDF tanpa pustaka luar. */
 (function () {
@@ -132,17 +132,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.5.49';
       this.y += rows * (phh + 8); }
     }
     /* nota pengesahan selebar kertas */
-    var H0 = 232; this.need(H0 + 20); this.y += only ? 0 : 12; var y0 = this.y, bx = M, bw = CW, ap = d.ap, U = pre ? 0 : d.Uu;
+    var H0 = 232; this.need(H0 + 20); this.y += only ? 0 : 12; var y0 = this.y, bx = M, bw = CW, ap = d.ok2, U = pre ? 0 : d.Uu;
     this.rr(bx, y0, bw, H0, 6, '#fbf6ea', '#e0d3b8', 1);
     this.t(L('NOTA PENGESAHAN', 'APPROVAL RECEIPT'), bx + bw / 2, y0 + 24, {size: 11, w: 700, align: 'center', sp: 3, mono: true}); this.t(d.nama + '  ·  ' + d.range, bx + bw / 2, y0 + 38, {size: 8, mono: true, color: MUT, align: 'center'});
     this.ln(bx + 16, y0 + 48, bx + bw - 16, y0 + 48, MUT, [3, 3]);
     var cols = [[L('PAGU RENCANA', 'BUDGET'), rp(d.T), INK], [L('REALISASI', 'ACTUAL'), rp(U), INK], [L('DI LUAR RENCANA', 'OFF-PLAN'), d.off ? rp(d.offAmt) : '—', INK], [U > d.T ? L('LEBIH', 'OVER') : L('SISA', 'LEFT'), rp(Math.abs(d.T - U)), U > d.T ? RED : GRN]], cw = (bw - 32) / 4;
     cols.forEach(function (c, k) { var x = bx + 16 + k * cw; self.t(c[0], x, y0 + 68, {size: 7, w: 600, mono: true, color: MUT, sp: 1}); self.t(c[1], x, y0 + 86, {size: k === 3 ? 12 : 10.5, w: 700, mono: true, color: c[2]}); });
     this.ln(bx + 16, y0 + 100, bx + bw - 16, y0 + 100, MUT, [3, 3]);
-    var sw = (bw - 32 - 60) / 2, sy = y0 + 112, sig = [[L('Dibuat & diketahui oleh', 'Prepared & acknowledged by'), d.own, fds(d.asof)], [L('Disetujui oleh', 'Approved by'), ap ? ap.oleh : (d.who.filter(function (n) { return n !== d.own; })[0] || ''), ap ? fds(ap.tgl) : '']];
+    var sw = (bw - 32 - 60) / 2, sy = y0 + 112, sig = [[L('Dibuat & diketahui oleh', 'Prepared & acknowledged by'), d.own, d.okc ? fds(d.okc) : ''], [L('Disetujui oleh', 'Approved by'), ap ? ap.oleh : (d.who.filter(function (n) { return n !== d.own; })[0] || ''), ap ? fds(ap.tgl) : '']];
     sig.forEach(function (b, k) { var x0 = bx + 16 + k * (sw + 60); self.t(b[0].toUpperCase(), x0, sy + 8, {size: 7, w: 600, color: MUT, sp: 1, mono: true});
-      var im = sg[b[1]]; if (im && (k === 0 || ap)) { var ih = 46, iw = Math.min(sw - 20, im.width * ih / im.height); self.c.drawImage(im, x0 + 8, sy + 14, iw, ih); }
-      self.ln(x0, sy + 64, x0 + sw, sy + 64, INK, null, .8); if (b[1]) self.t(b[1], x0, sy + 77, {size: 10, w: 700, max: sw}); if (b[1] && (k === 0 || ap)) self.t(b[2], x0 + sw, sy + 77, {size: 7.5, mono: true, color: MUT, align: 'right'}); else if (k) self.t(L('menunggu tanda tangan', 'awaiting signature'), x0 + sw, sy + 77, {size: 7.5, mono: true, color: MUT, align: 'right'}); });
+      var im = sg[b[1]]; if (im && (k === 0 ? d.okc : ap)) { var ih = 46, iw = Math.min(sw - 20, im.width * ih / im.height); self.c.drawImage(im, x0 + 8, sy + 14, iw, ih); }
+      self.ln(x0, sy + 64, x0 + sw, sy + 64, INK, null, .8); if (b[1]) self.t(b[1], x0, sy + 77, {size: 10, w: 700, max: sw}); if (b[1] && (k === 0 ? d.okc : ap)) self.t(b[2], x0 + sw, sy + 77, {size: 7.5, mono: true, color: MUT, align: 'right'}); else if (k) self.t(L('menunggu tanda tangan', 'awaiting signature'), x0 + sw, sy + 77, {size: 7.5, mono: true, color: MUT, align: 'right'}); });
     var code = 'EVT-' + String(hsh(d.id + d.asof)).slice(0, 8), h0 = hsh(code), x = bx + bw / 2 - 70, i2 = 0; this.c.fillStyle = INK;
     while (x < bx + bw / 2 + 70) { var w2 = 1 + ((h0 >> (i2 % 24)) & 3) % 3; this.c.fillRect(x, y0 + 202, w2, 14); x += w2 + 1 + ((h0 >> ((i2 + 5) % 24)) & 1) * 2; i2++; }
     this.t(code, bx + bw / 2, y0 + 227, {size: 7, mono: true, color: MUT, align: 'center', sp: 2});
