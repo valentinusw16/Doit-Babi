@@ -27,7 +27,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
 
   /* ---------- preferensi per perangkat ---------- */
   function pk() { return 'doit_a5_' + ((S.cfg && S.cfg.user) || ''); }
-  function prefs() { var d = {hide: [], ord: [], col: {}, nm: {}, ins: {liq: 1, dar: 1, dep: 1, inv: 1, pi: 1}}; try { var o = JSON.parse(localStorage.getItem(pk()) || 'null'); if (o) { for (var k in d) if (o[k] == null) o[k] = d[k]; return o; } } catch (e) {} return d; }
+  function prefs() { var d = {hide: [], ord: [], col: {}, nm: {}, ins: {liq: 1, dar: 1, dep: 1, inv: 1, pi: 1}, tg: 0}; try { var o = JSON.parse(localStorage.getItem(pk()) || 'null'); if (o) { for (var k in d) if (o[k] == null) o[k] = d[k]; return o; } } catch (e) {} return d; }
   function savePrefs(o) { try { localStorage.setItem(pk(), JSON.stringify(o)); } catch (e) {} }
 
   /* ---------- angka ---------- */
@@ -157,7 +157,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     if (!st || g.people) return null;
     if (st.obj && st.om && window.OBJ4 && OBJ4.M[st.om]) return {t: 'obj', om: st.om};
     if (st.obj && X.m4w && X.m4w.int && X.m4w.int.accItem) { var it = X.m4w.int.accItem(a.c, g.w); if (it && it.om && window.OBJ4 && OBJ4.M[it.om]) return {t: 'obj', om: it.om, it: it}; }
-    if (st.k === 'tunai' && (st.g === 'uang' || st.g === 'dolar' || st.g === 'amplop' || st.g === 'dompet')) return {t: st.g};
+    if (st.k === 'tunai' && (st.g === 'uang' || st.g === 'dolar' || st.g === 'amplop' || st.g === 'dompet')) return {t: st.g === 'dolar' ? 'uang' : st.g};
     if (st.k === 'saham' && st.g === 'tiker') return {t: 'tiker'};
     if (st.k === 'sbn' && st.g === 'sertifikat') return {t: 'sertifikat'};
     if (st.k === 'sbn' && st.g === 'sertifikatp') return {t: 'sertp'};
@@ -184,8 +184,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
         '<g transform="translate(258 70)"><ellipse rx="34" ry="44" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/><ellipse rx="31" ry="43" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".8"/><g transform="translate(0 6) scale(.8)">' + bust + '</g></g>' +
         '<text x="160" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="8.6" letter-spacing="2" fill="#fff" fill-opacity=".92" font-weight="700">BANK INDONESIA</text>' +
         '<text x="160" y="136" text-anchor="middle" font-family="Georgia,serif" font-size="7.6" letter-spacing="2.4" fill="#fff" fill-opacity=".85" font-weight="700">RUPIAH</text>' +
-        '<text x="20" y="40" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="19" fill="#fff" fill-opacity=".95" style="paint-order:stroke" stroke="#000" stroke-opacity=".15" stroke-width="2">' + dn + '</text>' +
-        '<text x="300" y="138" text-anchor="end" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="12" fill="#fff" fill-opacity=".9">' + dn + '</text>' +
+        '<text x="20" y="40" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="' + (String(dn).length > 11 ? 13 : String(dn).length > 8 ? 16 : 20) + '" fill="#fff" fill-opacity=".95" style="paint-order:stroke" stroke="#000" stroke-opacity=".15" stroke-width="2">' + dn + '</text>' +
+        '<text x="300" y="138" text-anchor="end" font-family="Poppins,Arial,sans-serif" font-weight="800" font-size="' + (String(dn).length > 11 ? 8 : String(dn).length > 8 ? 10 : 12) + '" fill="#fff" fill-opacity=".9">' + dn + '</text>' +
         '<text x="20" y="124" font-family="ui-monospace,Menlo,monospace" font-size="7.2" fill="#fff" fill-opacity=".85" letter-spacing="1">' + ser + '</text><path d="M214 120l32-3" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>';
     }
     return svg + '</svg>';
@@ -196,7 +196,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
       var usd = sk.t === 'dolar', ex = (I.CSTY[a.c && a.c.id] || {}).col, hh = hs(a.n), ser, dn;
       if (usd) { var DD = ['1', '5', '10', '20', '50', '100']; dn = DD[hh % DD.length]; ser = 'L ' + (hh % 90000000 + 10000000) + ' A'; if (!ex) c = '#6f9467'; }
       else { var NP = [['#c8334a', '100.000'], ['#2f6fb0', '50.000'], ['#2e9e6b', '20.000'], ['#7b4fb0', '10.000'], ['#9a6a3a', '5.000'], ['#7d8590', '2.000'], ['#c9a227', '1.000']], np = NP[hh % NP.length]; if (!ex) c = np[0]; dn = np[1]; ser = 'DT ' + (hh % 900000 + 100000); }
-      body = '<div class="s-note' + (usd ? ' usd' : '') + '" style="--c:' + c + '">' + noteArt(usd, dn, ser) + '<div class="ctr"><b>' + nm + '</b><span>' + amt + '</span></div></div>';
+      if (!usd) dn = hid() ? '••••••' : C.fmtNum(Math.round(Math.abs(a.v))); body = '<div class="s-note' + (usd ? ' usd' : '') + '" style="--c:' + c + '">' + noteArt(usd, dn, ser) + '<div class="ctr"><b>' + nm + '</b></div></div>';
     } else if (sk.t === 'amplop') {
       body = '<div class="s-env" style="--c:' + c + '"><div class="eb"><div class="lb"><small>' + nm + (ow ? ' · ' + ow : '') + '</small></div><div class="pp"><b>' + amt + '</b></div></div><i class="fl"></i><i class="sl">Rp</i></div>';
     } else if (sk.t === 'dompet') {
@@ -240,16 +240,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   function gcard(g) {
     return '<div class="a5card a5gc' + (g.people ? ' a5gk' : '') + '" data-a5="cat" data-v="' + esc(g.id) + '" style="--c:' + g.col + '"><div class="t"><b>' + esc(g.n) + '</b><span>' + g.cards.length + (g.people ? L(' pihak', ' people') : L(' akun', ' accounts')) + '</span></div><div class="o"><i>' + gIcon(g) + '</i>' + L('Ketuk untuk melihat daftar', 'Tap to see the list') + '</div><small>' + (isLiab(g) ? L('Total utang', 'Total owed') : g.people ? L('Sisa piutang', 'Outstanding') : L('Total', 'Total')) + '</small><div class="m">' + rp(g.total) + '</div></div>';
   }
-  var SID = 0;
+  var SID = 0, VOPEN = false;
   var SVG_ = {lancar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r="1"/></svg>', tl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', tetap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg>'};
   function main() {
     I.setData(I.build()); MODE = 'aset';
     var G = groups('aset'), T = G.reduce(function (a, g) { return a + g.total; }, 0), sr = series('aset');
-    var y = sr.base ? (T - sr.base) / sr.base * 100 : null, items = G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }).filter(function (i) { return i.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var h = '<div class="a5 a5m"><div class="a5hero a5tc"><div class="a5top"><small>' + L('Total aset', 'Total assets') + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
+    var tgv = +prefs().tg || 0, y = sr.base ? (T - sr.base) / sr.base * 100 : null, items = G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }).filter(function (i) { return i.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+    var h = '<div class="a5 a5m"><div class="a5hero a5tc a5vault' + (hid() ? ' lk' : '') + '"><div class="vpan"><div class="vhd"><div class="vt"><small class="vl">' + L('Total aset', 'Total assets') + '</small><button class="a5mi vown" data-a5="own">' + esc((!S.owner || S.owner === 'Semua') ? L('Semua', 'All') : S.owner) + IC.dn + '</button></div><div class="vdw"><button class="vdial" data-m="eye" aria-label="' + L('Kunci / buka saldo', 'Lock / unlock balance') + '"><i></i></button><span class="vled"><i></i>' + (hid() ? L('TERKUNCI', 'LOCKED') : L('TERBUKA', 'OPEN')) + '</span></div></div><div class="a5big">' + rp(T) + '</div>' +
       (y != null ? '<span class="a5chg' + (y < 0 ? ' dn' : '') + '"><b>' + (y >= 0 ? '▲ +' : '▼ ') + y.toFixed(1).replace('.', ',') + '%</b> ' + (y >= 0 ? '+' : '−') + jt(T - sr.base) + ' ' + L('sejak 1 Jan', 'since 1 Jan') + '</span>' : '') +
-      (items.length ? '<div class="a5tcl"><small>' + L('Alokasi', 'Allocation') + '</small></div><div class="a5bar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div>' +
-        items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') : '') + '</div>';
+      (tgv ? '<button class="vtg" data-a5="tg"><span class="vtgh"><small>' + L('ISI BRANKAS', 'VAULT FILL') + '</small><span class="vtb"><i style="width:' + Math.min(100, T / tgv * 100).toFixed(1) + '%"></i></span><b>' + Math.round(Math.min(100, T / tgv * 100)) + '%</b></span><small>' + (T < tgv ? L('Sisa ', 'Left ') + rp(tgv - T) + L(' dari target ', ' of target ') + rp(tgv) : L('Target tercapai! ', 'Target reached! ') + rp(tgv)) + '</small></button>' : '<button class="vtg0" data-a5="tg">+ ' + L('Atur target isi brankas', 'Set a vault target') + '</button>') +
+      (items.length ? '<div class="a5bar vbar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div><button class="vlg" data-a5="vopen">' + items.slice(0, VOPEN ? 0 : 5).map(function (i) { return '<span><i style="background:' + i.c + '"></i>' + esc(i.n) + ' ' + pct(i.v, T) + '</span>'; }).join('') + '<em>' + (VOPEN ? L('Tutup rincian ▴', 'Hide details ▴') : L('Rincian ▾', 'Details ▾')) + '</em></button>' +
+        (VOPEN ? items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') : '') : '') + '</div></div>';
     G.forEach(function (g) {
       var cs = [], id = 'a5s' + (++SID);
       if (g.people) cs.push(gcard(g)); else g.cards.forEach(function (a) { var c = acard(g, a, false); if (c) cs.push(c); });
@@ -266,7 +267,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     I.setData(I.build()); MODE = 'liab';
     var G = groups('liab'), T = G.reduce(function (a, g) { return a + g.total; }, 0), sr = series('liabilitas');
     var y = sr.base ? (T - sr.base) / sr.base * 100 : null, items = G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }).filter(function (i) { return i.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var h = '<div class="a5 a5m a5l"><div class="a5hero a5tc"><div class="a5top"><small>' + L('Total liabilitas', 'Total liabilities') + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
+    var h = '<div class="a5 a5m a5l"><div class="a5hero a5tc a5inv' + (T > 0 ? '' : ' lns') + '"><div class="a5top"><small>' + L('Total liabilitas', 'Total liabilities') + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
       (y != null && isFinite(y) ? '<span class="a5chg' + (y > 0 ? ' dn' : '') + '"><b>' + (y > 0 ? '▲ +' : '▼ ') + y.toFixed(1).replace('.', ',') + '%</b> ' + (y > 0 ? '+' : '−') + jt(T - sr.base) + ' ' + L('sejak 1 Jan', 'since 1 Jan') + '</span>' : '') +
       (items.length ? '<div class="a5tcl"><small>' + L('Alokasi', 'Allocation') + '</small></div><div class="a5bar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div>' +
         items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') : '') + '</div>';
@@ -356,7 +357,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
       : [['out', L('Keluar', 'Out'), 'out'], ['in', L('Masuk', 'In'), 'in'], ['trf', 'Transfer', 'trf'], ['scale', L('Cocokkan', 'Check'), 'eb']];
     var ac6 = !g.people && isAcc(g, a) && X.lgCol ? X.lgCol(a.n, '') : '', lg6 = ac6 || (X.accLogo && isAcc(g, a) && X.accLogo(a.n)) ? X.accLogo(a.n) : '';
     return '<div class="a5 a5a"' + (ac6 ? ' style="--ac:' + ac6 + '"' : '') + '><div class="a5hero a5ah">' + acard(g, a, 1) + '</div><div class="a5acts" id="a5acts">' + acts.map(function (x) { return '<button data-a5="act" data-v="' + x[2] + '"><i>' + IC[x[0]] + '</i>' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="a5sheet' + (A5.exp ? ' exp' : '') + '" id="a5sheet"><div class="pp"><div class="grab" id="a5grab"><div class="gp"></div><div class="rh">' + (lg6 ? '<img class="a5lgt" src="' + esc(lg6) + '" alt="">' : '') + L('NOTA AKUN', 'ACCOUNT RECEIPT') + '<b>' + esc(a.n) + '</b>' + esc((a.o ? a.o + ' · ' : '') + g.n) + '</div><button class="shs" data-a5="shacc" aria-label="' + L('Bagikan PNG', 'Share PNG') + '">' + IC.share + '</button></div>' +
+      '<div class="a5sheet' + (A5.exp ? ' exp' : '') + '" id="a5sheet"><div class="pp"><div class="grab" id="a5grab"><div class="gp"></div><div class="rh">' + (lg6 ? '<img class="a5lgt" src="' + esc(lg6) + '" alt="">' : '') + '<span class="rl">' + L('NOTA AKUN', 'ACCOUNT RECEIPT') + '</span><b>' + esc(a.n) + '</b><span class="rs">' + esc((a.o ? a.o + ' · ' : '') + g.n) + '</span></div><button class="shs" data-a5="shacc" aria-label="' + L('Bagikan PNG', 'Share PNG') + '">' + IC.share + '</button></div>' +
       '<div class="fl" id="a5fl">' + flHTML(g) + '</div><div class="ls" id="a5ls">' + listHTML(g, a) + '</div></div></div></div>';
   }
   function cur() { var p = S.page; if (!p || p.name !== 'x42' || p.arg !== 'a5a') return null; var q = String(p.extra || '').split('|'); return findAcc(q[0], q.slice(1).join('|')); }
@@ -364,16 +365,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   /* tarik lembar */
   var TC = 0, TE = 0, DG = null, GM = false;
   function lay() {
-    var sh = $('#a5sheet'), ac = $('#a5acts'), cd = $('.a5a .a5card') || $('.a5a .a5fw'); if (!sh || !ac || !cd) return;
-    TC = Math.round(ac.getBoundingClientRect().bottom + 14); TE = Math.round(cd.getBoundingClientRect().bottom + 10);
+    var sh = $('#a5sheet'), ac = $('#a5acts'), cd = $('.a5a .a5card') || $('.a5a .a5fw'); if (!sh || !ac || !cd) return; A5.exp = false;
+    var cr = ($('.a5a') || ac).getBoundingClientRect(), sp = function (k, v) { sh.style.setProperty(k, v, 'important'); }; sp('left', Math.round(cr.left + 20) + 'px'); sp('right', 'auto'); sp('width', Math.round(cr.width - 40) + 'px'); sp('transform', 'none'); TC = Math.round(ac.getBoundingClientRect().bottom + 14); TE = Math.round(cd.getBoundingClientRect().bottom + 10);
     if (!DG) sh.style.top = (A5.exp ? TE : TC) + 'px'; sh.classList.toggle('exp', A5.exp); bind(sh);
   }
+  window.addEventListener('resize', function () { if ($('#a5sheet')) lay(); });
   function setExp(v) { A5.exp = !!v; DG = null; var sh = $('#a5sheet'); if (sh) { sh.classList.remove('drg'); sh.style.top = (A5.exp ? TE : TC) + 'px'; } }
   function dS(y) { var sh = $('#a5sheet'); DG = {y0: y, t0: parseFloat(sh.style.top) || TC, last: y, v: 0, tm: Date.now(), mv: false}; sh.classList.add('drg'); }
   function dM(y) { var sh = $('#a5sheet'); if (!DG || !sh) return; var dy = y - DG.y0, now = Date.now(); if (Math.abs(dy) > 3) DG.mv = true; DG.v = (y - DG.last) / Math.max(1, now - DG.tm); DG.last = y; DG.tm = now; sh.style.top = Math.min(TC + 30, Math.max(TE, DG.t0 + dy)) + 'px'; }
   function dE() { var sh = $('#a5sheet'); if (!DG || !sh) return; var t = parseFloat(sh.style.top); GM = DG.mv; setExp(DG.v < -0.3 ? true : DG.v > 0.3 ? false : t < (TE + TC) / 2); }
   function bind(sh) {
-    if (sh._b) return; sh._b = 1; var g = sh.querySelector('#a5grab'), l = sh.querySelector('#a5ls'); if (!g || !l) return;
+    return; if (sh._b) return; sh._b = 1; var g = sh.querySelector('#a5grab'), l = sh.querySelector('#a5ls'); if (!g || !l) return;
     g.addEventListener('pointerdown', function (e) { if (e.target.closest('.shs')) return; try { g.setPointerCapture(e.pointerId); } catch (x) {} dS(e.clientY); });
     g.addEventListener('pointermove', function (e) { if (DG) dM(e.clientY); }); g.addEventListener('pointerup', dE); g.addEventListener('pointercancel', dE);
     g.addEventListener('click', function (e) { if (e.target.closest('.shs')) return; if (GM) { GM = false; return; } setExp(!A5.exp); });
@@ -484,6 +486,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     else if (a === 'acc') openAcc(b.getAttribute('data-g'), v);
     else if (a === 'own') ddOpen(b);
     else if (a === 'ownset') { ddClose(); S.owner = v; X.render(); }
+    else if (a === 'vopen') { VOPEN = !VOPEN; X.render(); }
+    else if (a === 'tg') { var tg0 = +prefs().tg || 0; Z.sheet('a5s', '<h3>' + L('Target isi brankas', 'Vault target') + '</h3><div class="m-sub">' + L('Total aset yang ingin kamu capai. Brankas akan menampilkan persen terisinya.', 'The total assets you want to reach.') + '</div><div class="x-fld"><label>' + L('Target (Rp)', 'Target (Rp)') + '</label><input id="a5tgv" class="x-in" inputmode="numeric" value="' + (tg0 || '') + '" placeholder="500000000"></div><button class="x-b1" data-a5="tgok" style="width:100%">' + L('Simpan', 'Save') + '</button>' + (tg0 ? '<button class="x-b2" data-a5="tgx" style="width:100%;margin-top:8px">' + L('Hapus target', 'Remove target') + '</button>' : '')); }
+    else if (a === 'tgok' || a === 'tgx') { var pt = prefs(), tv = a === 'tgx' ? 0 : parseInt(String(($('#a5tgv') || {}).value || '').replace(/\D/g, ''), 10) || 0; pt.tg = tv; savePrefs(pt); Z.close(); X.render(); }
     else if (a === 'set') Z.sheet('a5s', setHTML());
     else if (a === 'setv') Z.resheet(setHTML(v));
     else if (a === 'setback') Z.resheet(setHTML());
