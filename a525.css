@@ -1213,3 +1213,16 @@ html .vdial i{transition:transform .5s cubic-bezier(.3,.8,.3,1)!important}
 .a5sheet .r div small{font-size:10.5px!important;line-height:1.2}
 .a5sheet .r b{font-size:12.5px!important}
 .a5sheet .gp{display:none!important}.a5sheet .grab{cursor:default;touch-action:auto}
+/* v5.5.47 */
+.a5sheet .flb{position:absolute;right:50px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--pchip);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.a5sheet .flb svg{width:15px;height:15px}.a5sheet .flb.on{background:var(--wal1);color:var(--tgi,#fff)}
+.a5sheet .flb i{position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:#c0392b;color:#fff;font:700 9px/15px system-ui;text-align:center;font-style:normal}
+.a5sheet .grab{padding-right:92px!important}
+.a5dd{max-width:calc(100vw - 20px)}
+/* v5.5.48: header nota = flex (ikon tidak menumpuk) */
+html .a5sheet .grab{display:flex!important;align-items:center;gap:6px;padding:8px 14px 2px!important}
+html .a5sheet .grab .rh{flex:1 1 auto;min-width:0;padding:0 0 0 66px!important}
+html .a5sheet .grab .flb,html .a5sheet .grab .shs{position:relative!important;right:auto!important;top:auto!important;flex:none;width:30px!important;height:30px!important;margin:0}
+html .a5sheet .grab .flb i{top:-4px;right:-4px}
+html .a5sheet .grab .rh{padding:0 0 0 6px!important;justify-content:flex-start!important}
+html .a5sheet .grab .rh b{max-width:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:40%}

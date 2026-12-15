@@ -384,3 +384,6 @@ body.m4 #overlay .btn.primary,body.m4 #overlay2 .btn.primary{border-radius:24px}
 
 .x-cap .x-bell .m-bd{background:#c62f33}
 .m-ib.has.rd .m-bd{background:#c62f33}
+/* v5.5.47: sheet naik di atas papan ketik + baris operator */
+html.calcon #m-ovl .m-ov{box-sizing:border-box;padding-bottom:calc(var(--kbh,0px) + 54px)}
+html.calcon #m-ovl .m-sheet{max-height:calc(var(--vvh,100vh) - 54px - 20px)!important;overflow:auto!important}

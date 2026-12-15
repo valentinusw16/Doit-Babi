@@ -46,9 +46,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['calc'] = '3.4.0';
   if (!coarse) return;
   var KEYS = ['(', ')', '+', '−', '×', '÷', '='];
   function place() {
-    if (!bar) return; var vv = window.visualViewport; bar.style.bottom = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + 'px' : '0px';
+    if (!bar) return; var vv = window.visualViewport; var kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0; bar.style.bottom = kb + 'px'; var de = document.documentElement; de.style.setProperty('--kbh', kb + 'px'); de.style.setProperty('--vvh', (vv ? vv.height : window.innerHeight) + 'px'); if (cur && kb > 0) setTimeout(function () { try { cur.scrollIntoView({block: 'center'}); } catch (x) {} }, 60);
   }
-  function hideBar() { if (bar) { bar.remove(); bar = null; } cur = null; document.documentElement.classList.remove('calcon'); }
+  function hideBar() { if (bar) { bar.remove(); bar = null; } cur = null; document.documentElement.classList.remove('calcon'); document.documentElement.style.removeProperty('--kbh'); document.documentElement.style.removeProperty('--vvh'); }
   function showBar(el) {
     cur = el; if (!bar) {
       bar = document.createElement('div'); bar.id = 'calcbar'; bar.setAttribute('aria-label', 'Kalkulator');
