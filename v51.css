@@ -33,12 +33,12 @@ body.v51t .m-top .m-tr .t5ib i{background:var(--out);color:#fff}
 .t5.v51 .t5r .t5ti{position:absolute;left:62px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:11px;background:color-mix(in srgb,var(--wal1) 16%,var(--card))!important;color:var(--wal1)}
 .t5.v51 .t5r .t5ti svg,.t5.v51 .t5r .t5ti .ico{color:var(--wal1)!important;width:16px;height:16px}
 .t5.v51 .t5r .t5tc{margin:3px 0 3px 4px;padding:9px 12px 9px 50px;border:0;border-radius:16px;background:var(--card)}
-html[data-dark="1"] .t5.v51 .t5r .t5ti,html[data-dark="1"] .t5.v51 .t5r .t5ti svg{color:#fff!important}
+
 .t5.v51 .t5r.pmode .t5ti{left:100px}
 .t5.v51 .t5dh{margin-top:4px}
 /* ===== v5.2.9 Transaksi: sorotan Selisih, toggle ikon, sheet berwarna tema, baris tanpa timeline, ringkasan ringkas saat ditarik ===== */
 html{--shbg:color-mix(in srgb,var(--wal1) 13%,#fff)}
-html[data-dark="1"]{--shbg:var(--bg)}
+
 body.v51t{background:var(--shbg)!important}
 .t5.v51 .t5sm{display:block;margin:0 16px 12px;padding:0!important;text-align:center;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 .t5.v51 .t5sm>small{display:block;font-size:11px;color:rgba(255,255,255,.78)}
@@ -59,8 +59,8 @@ body.v51t{background:var(--shbg)!important}
 .t5.v51 .t5r .tm{display:none}
 .t5.v51 .t5r .t5ti{position:absolute;left:28px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:13px;background:var(--wal1)!important;color:#fff!important;box-shadow:0 3px 8px rgba(0,0,0,.18);z-index:2;display:grid;place-items:center}
 .t5.v51 .t5r .t5ti svg,.t5.v51 .t5r .t5ti .ico{color:#fff!important;width:18px;height:18px}
-html[data-dark="1"] .t5.v51 .t5r .t5ti{background:var(--q-c,var(--wal1))!important;color:var(--wal2)!important}
-html[data-dark="1"] .t5.v51 .t5r .t5ti svg{color:var(--wal2)!important}
+
+
 .t5.v51 .t5r .t5tc{margin:3px 0;padding:11px 12px 11px 62px;border-radius:18px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .t5.v51 .t5r.pmode .t5ti{left:62px}
 /* bar ringkas tetap saat sheet ditarik penuh */
@@ -79,7 +79,7 @@ body>.t5cb{display:none}body.v51c>.t5cb{display:block;z-index:40}
 
 /* ===== v5.2.9 Transaksi: lengkung lebar, toggle 5 jenis, lembar nota (hanya daftar yang menggulir) ===== */
 html{--rc-out:#a83b27;--rc-in:#276a4b;--rc-trf:#2a62b0;--rc-piu:#8a6a2f;--rc-ut:#7c4d96;--rc-other:#6b7380;--paper:#fffdf9;--pline:#e2dbcf;--pmut:#59616d;--tgi:#fff;--pchip:rgba(31,43,58,.07)}
-html[data-dark="1"]{--rc-out:#f3a48f;--rc-in:#86d9ad;--rc-trf:#9cc0f3;--rc-piu:#e6c784;--rc-ut:#d3b0e8;--rc-other:#aab2bd;--paper:var(--card);--pline:color-mix(in srgb,var(--ink) 22%,transparent);--pmut:color-mix(in srgb,var(--ink) 62%,transparent);--tgi:#12161c;--pchip:rgba(255,255,255,.08)}
+
 .k-out{--c:var(--rc-out)}.k-in{--c:var(--rc-in)}.k-trf{--c:var(--rc-trf)}.k-piu{--c:var(--rc-piu)}.k-ut{--c:var(--rc-ut)}.k-other{--c:var(--rc-other)}
 html.v52lock,html.v52lock body{overflow:hidden;overscroll-behavior:none}
 body.v52t .m-scr{min-height:0!important;padding-bottom:0!important}
@@ -109,7 +109,7 @@ body.v52t .m-top .m-tr .t5ib i{position:absolute;top:-3px;right:-3px;min-width:1
 .t5.v52 .t5c svg{width:17px;height:17px}
 .t5.v52 .t5c.on{background:var(--c);color:var(--tgi)}
 .t5.v52 .t5c.on i{background:rgba(255,255,255,.24);color:var(--tgi)}
-html[data-dark="1"] .t5.v52 .t5c.on i{background:rgba(0,0,0,.12)}
+
 .t5.v52 .t5sheet{position:fixed;left:8px;right:8px;bottom:0;top:60%;z-index:5;display:flex;flex-direction:column;margin:0;padding:0;background:none;border-radius:0;box-shadow:none;transition:top .32s cubic-bezier(.22,.8,.24,1);filter:drop-shadow(0 -4px 14px rgba(0,0,0,.16))}
 .t5.v52 .t5sheet.drg{transition:none}
 @media (min-width:540px){.t5.v52 .t5sheet{left:50%;right:auto;width:min(504px,calc(100% - 16px));transform:translateX(-50%)}}
@@ -124,7 +124,7 @@ html[data-dark="1"] .t5.v52 .t5c.on i{background:rgba(0,0,0,.12)}
 .t5.v52 .t5dsh{border-top:1.6px dashed var(--pline);margin:10px 0 0}
 .t5.v52 .t5afc{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px 0}.t5.v52 .t5afc:empty{display:none}
 .t5.v52 .t5fc{border:0;font:inherit;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--wal1) 16%,transparent);color:var(--ink);border-radius:99px;padding:4px 10px;cursor:pointer}
-html[data-dark="1"] .t5.v52 .t5fc{background:rgba(255,255,255,.1)}
+
 .t5.v52 .t5lst{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px calc(120px + env(safe-area-inset-bottom))}
 .t5.v52 .t5dh{display:flex;justify-content:space-between;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--pmut);letter-spacing:.6px;padding:12px 2px 5px;border-bottom:1.6px dashed var(--pline);background:none!important;margin:0;position:static;border-radius:0;transition:background .3s}
 .t5.v52 .t5dh>span:first-child{border:0;padding:0;font-size:11px;font-weight:600;color:var(--pmut)}

@@ -1,10 +1,10 @@
 /* Do it v4.0.4 - tampilan HP (mobile saja). Semua kelas berawalan m-; hanya aktif di lebar < 820px. */
 html{--ai:var(--accent-ink);--soft:var(--accent-soft);--rad:18px;--wal1:#7a1f40;--wal2:#47111f;--pan:var(--card);--bd:var(--line);--blur:0px;--sh:none}
-html[data-theme="rose"][data-dark="1"]{--wal1:#96405f;--wal2:#5f2339}
+
 html[data-theme="navy"]{--wal1:#34495f;--wal2:#1c2937}
-html[data-theme="navy"][data-dark="1"]{--wal1:#3b546c;--wal2:#223446}
+
 html[data-theme="mono"]{--wal1:#2b2b2b;--wal2:#0e0e0e}
-html[data-theme="mono"][data-dark="1"]{--wal1:#3a3a3a;--wal2:#1b1b1b}
+
 html[data-gaya="kaca"]{--pan:var(--glass);--bd:var(--glass-b);--blur:16px;--sh:0 6px 22px rgba(0,0,0,.07)}
 @media all{
 
@@ -275,7 +275,7 @@ html[data-gaya="kaca"]{--pan:var(--glass);--bd:var(--glass-b);--blur:16px;--sh:0
 
 @media all{
 /* Maroon malam dibuat lebih terang */
-html[data-theme="rose"][data-dark="1"]{--bg:#2c141c;--card:#3c1e29;--ink:#fdeef2;--muted:#e8cdd4;--line:#5b2e3b;--accent:#f79ab4;--accent-ink:#3a0716;--accent-soft:#5e2837}
+
 body.m4{font-family:'Poppins','Plus Jakarta Sans',system-ui,sans-serif;font-size:13px}
 body.m4on .app>header.top,body.m4on nav.bottom,body.m4on .fab{display:none!important}
 body.m4on .app>header.m-top{display:flex}

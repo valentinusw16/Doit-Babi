@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['k566'] = '5.6.11';
-/* Do it v5.6.11 - Cocokkan saldo: halaman semua akun (hero progres, ikon filter, daftar status), sheet per akun
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['k566'] = '5.8.12';
+/* Do it v5.8.12 - Cocokkan saldo: halaman semua akun (hero progres, ikon filter, daftar status), sheet per akun
    (saldo sebenarnya -> selisih langsung -> Buat penyesuaian / Cari transaksinya), riwayat, dan ikon di Aset. */
 (function () {
   'use strict';

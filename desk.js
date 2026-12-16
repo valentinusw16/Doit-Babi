@@ -413,7 +413,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['desk'] = '3.3.0';
   var BG = {url: null};
   function applyBg() {
     var d = document.documentElement;
-    if (BG.url) { d.style.setProperty('--bgimg', 'url("' + BG.url + '")'); d.setAttribute('data-bgimg', '1'); d.setAttribute('data-bgdim', String(S.pref.bgdim == null ? 1 : S.pref.bgdim)); }
+    if (false && BG.url) { d.style.setProperty('--bgimg', 'url("' + BG.url + '")'); d.setAttribute('data-bgimg', '1'); d.setAttribute('data-bgdim', String(S.pref.bgdim == null ? 1 : S.pref.bgdim)); }
     else { d.style.removeProperty('--bgimg'); d.removeAttribute('data-bgimg'); d.removeAttribute('data-bgdim'); }
   }
   function loadBg() {
@@ -441,12 +441,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['desk'] = '3.3.0';
   }
   var prevSet = X.hooks.settingsTop;
   X.hooks.settingsTop = function () {
-    var h = (prevSet ? prevSet() : '') + '<h2>' + t('dk.set.t') + '</h2><div class="card"><div class="lbl3">' + t('dk.set.t') + '</div>' + seg('dk-gaya', S.pref.gaya === 'bersih' ? 'bersih' : 'kaca', ['kaca', 'bersih'], 'dk.gaya.') +
-      '<div class="muted sm" style="margin-top:8px">' + t('dk.gaya.s') + '</div>' + (S.pref.gayaSrv ? '<div class="muted sm out" style="margin-top:6px">' + t('dk.gaya.srv') + '</div>' : '') +
-      '<div class="lbl3">' + t('dk.sb.t') + '</div>' + seg('dk-sb', S.pref.sb || 'auto', ['auto', 'open', 'rail'], 'dk.sb.') + '<div class="muted sm" style="margin-top:8px">' + t('dk.sb.s') + '</div></div>';
-    h += '<div class="card"><div class="t" style="font-weight:600">' + t('dk.bg.t') + '</div><div class="muted sm">' + t('dk.bg.s') + '</div>';
-    if (BG.url) h += '<div class="bgprev" style="background-image:url(\'' + BG.url + '\')"></div><div class="lbl3">' + t('dk.bg.dim') + '</div>' + seg('dk-bgdim', S.pref.bgdim == null ? 1 : S.pref.bgdim, [0, 1, 2], 'dk.dim.');
-    h += '<div class="btnrow2" style="margin-top:12px"><button class="btn sm" data-act="dk-bg-pick">' + t(BG.url ? 'dk.bg.change' : 'dk.bg.pick') + '</button>' + (BG.url ? '<button class="btn sm danger" data-act="dk-bg-del">' + t('dk.bg.del') + '</button>' : '') + '</div><input type="file" id="file-bg" accept="image/*" hidden data-bgfile="1"></div>';
+    var h = (prevSet ? prevSet() : '') + '<h2>' + t('dk.set.t') + '</h2><div class="card"><div class="lbl3">' + t('dk.sb.t') + '</div>' + seg('dk-sb', S.pref.sb || 'auto', ['auto', 'open', 'rail'], 'dk.sb.') + '<div class="muted sm" style="margin-top:8px">' + t('dk.sb.s') + '</div></div>';
     return h;
   };
 

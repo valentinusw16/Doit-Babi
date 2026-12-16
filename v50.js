@@ -160,11 +160,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   /* ---------- interaksi ---------- */
   function openPort(id) { M.wk = id === 'liab' ? 'liab' : 'aset'; M.wl2 = null; M.wal = null; M.q = ''; S.anim = 'fwd'; X.setTab('dompet'); }
   var TMP = null, CUR = 'nw', DIRTY = {};
+  var CK = ['nw', 'aset', 'liab', 'bud', 'inc', 'exp'];
   function photoHTML() {
-    var id = CUR, o = TMP[id] || {}, names = {nw: 'Net Worth', aset: L('Aset', 'Assets'), liab: L('Liabilitas', 'Liabilities')};
-    var tabs = ['nw', 'aset', 'liab'].map(function (k) { return '<button class="v5pt' + (k === id ? ' on' : '') + '" data-v50x="ptab" data-id="' + k + '">' + names[k] + '</button>'; }).join('');
+    var id = CUR, o = TMP[id] || {}, names = {nw: 'Net Worth', aset: L('Aset', 'Assets'), liab: L('Liabilitas', 'Liabilities'), bud: 'Budget', inc: L('Pemasukan', 'Income'), exp: L('Pengeluaran', 'Spending')};
+    var tabs = CK.map(function (k) { return '<button class="v5pt' + (k === id ? ' on' : '') + '" data-v50x="ptab" data-id="' + k + '">' + names[k] + '</button>'; }).join('');
     var pos = ['top', 'center', 'bottom'].map(function (p) { return '<button class="v5pt' + ((o.pos || 'center') === p ? ' on' : '') + '" data-v50x="ppos" data-id="' + p + '">' + ({top: L('Atas', 'Top'), center: L('Tengah', 'Center'), bottom: L('Bawah', 'Bottom')})[p] + '</button>'; }).join('');
-    var prev = '<div class="v50-cd v5pv k-' + id + '" style="' + bgCss(o.img ? o : null) + '"><div class="v5t"><span class="v5g">' + (id === 'nw' ? 'NW' : (id === 'aset' ? '▲' : '▼')) + '</span><span class="v5n"><b>' + names[id] + '</b></span></div><div class="v5a"><div class="v5m">Rp 123.456.789</div></div><div class="v5w"></div><div class="v5f"><div></div><div class="r"><small>Valid from</small><b>01/01/2026</b></div></div></div>';
+    var prev = '<div class="v50-cd v5pv k-' + id + '" style="' + bgCss(o.img ? o : null) + '"><div class="v5t"><span class="v5g">' + ({nw: 'NW', aset: '▲', liab: '▼', bud: '◔', inc: '▲', exp: '▼'}[id] || '•') + '</span><span class="v5n"><b>' + names[id] + '</b></span></div><div class="v5a"><div class="v5m">Rp 123.456.789</div></div><div class="v5w"></div><div class="v5f"><div></div><div class="r"><small>Valid from</small><b>01/01/2026</b></div></div></div>';
     return '<h3>' + L('Foto kartu', 'Card photo') + '</h3><div class="m-sub">' + L('Foto hanya tersimpan di HP ini. Teks tetap terbaca karena latar digelapkan.', 'Saved on this phone only. Text stays readable because the photo is darkened.') + '</div>' +
       '<div class="v5ptabs">' + tabs + '</div>' + prev +
       '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih dari galeri', 'Choose from gallery') + '<input type="file" accept="image/*" hidden data-v50f="1"></label>' + (o.img ? '<button class="v5pb dn" data-v50x="pdel">' + L('Hapus', 'Remove') + '</button>' : '') + '</div>' +
@@ -172,7 +173,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
       Z.foot('<button class="x-b2" data-v50x="pcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="psave">' + L('Simpan', 'Save') + '</button>');
   }
   function openPhoto(id) {
-    TMP = {}; ['nw', 'aset', 'liab'].forEach(function (k) { var o = bgGet(k); TMP[k] = o ? {img: o.img, dim: o.dim, pos: o.pos} : {}; }); CUR = id || 'nw'; DIRTY = {};
+    TMP = {}; CK.forEach(function (k) { var o = bgGet(k); TMP[k] = o ? {img: o.img, dim: o.dim, pos: o.pos} : {}; }); CUR = id || 'nw'; DIRTY = {};
     Z.sheet('v50p', photoHTML());
   }
   document.addEventListener('click', function (e) {
@@ -187,7 +188,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
       else if (a === 'pdel') { TMP[CUR] = {}; DIRTY[CUR] = 1; Z.resheet(photoHTML()); }
       else if (a === 'pcancel') { TMP = null; Z.close(); }
       else if (a === 'psave') {
-        var ok = true; ['nw', 'aset', 'liab'].forEach(function (k) { if (DIRTY[k]) ok = bgSet(k, TMP[k] && TMP[k].img ? TMP[k] : null) && ok; });
+        var ok = true; CK.forEach(function (k) { if (DIRTY[k]) ok = bgSet(k, TMP[k] && TMP[k].img ? TMP[k] : null) && ok; });
         TMP = null; if (!ok) X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save'));
         Z.close(function () { X.render(); });
       }

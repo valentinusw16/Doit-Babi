@@ -118,11 +118,11 @@
     var x = $('#toast'); x.textContent = msg; x.className = 'show';
     clearTimeout(toast._t); toast._t = setTimeout(function () { x.className = ''; }, 2400);
   }
-  function isDark() { var m = S.pref.mode; return m === 'dark' || (m !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function isDark() { return false; }
   function applyTheme() {
     var d = document.documentElement;
     d.setAttribute('data-theme', X.autoTheme ? X.autoTheme(S.pref.theme || 'rose') : (S.pref.theme || 'rose')); d.setAttribute('data-dark', isDark() ? '1' : '0'); d.setAttribute('lang', S.pref.lang);
-    d.setAttribute('data-gaya', S.pref.gaya === 'bersih' ? 'bersih' : 'kaca'); d.setAttribute('data-sb', S.pref.sb || 'auto');
+    d.setAttribute('data-gaya', 'bersih'); d.setAttribute('data-sb', S.pref.sb || 'auto');
     L.set(S.pref.lang); C.setLang(S.pref.lang);
     var bg = getComputedStyle(d).getPropertyValue('--bg').trim(), m = document.querySelector('meta[name=theme-color]');
     if (m && bg) m.setAttribute('content', bg);
@@ -584,9 +584,7 @@
   }
   var THEMES = [['auto', ['#2f4156', '#c0275f', '#f4f4f4']], ['rose', ['#fbf3f4', '#c0275f', '#fbe1e8']], ['navy', ['#f5efeb', '#2f4156', '#c8d9e6']], ['mono', ['#f4f4f4', '#111111', '#ebebeb']]];
   function vSettings() {
-    var h = (X.hooks.settingsTop ? X.hooks.settingsTop() : '') + '<h2>' + t('set.look') + '</h2><div class="card"><div class="lbl3">' + t('set.mode') + '</div><div class="seg">' +
-      ['auto', 'light', 'dark'].map(function (m) { return '<button class="' + (S.pref.mode === m ? 'on' : '') + '" data-act="pref-mode" data-v="' + m + '">' + t('set.mode.' + m) + '</button>'; }).join('') + '</div>' +
-      '<div class="lbl3">' + t('set.palette') + '</div><div class="themes">' + THEMES.map(function (x) {
+    var h = (X.hooks.settingsTop ? X.hooks.settingsTop() : '') + '<h2>' + t('set.look') + '</h2><div class="card"><div class="lbl3">' + t('set.palette') + '</div><div class="themes">' + THEMES.map(function (x) {
         return '<button class="theme' + (S.pref.theme === x[0] ? ' on' : '') + '" data-act="pref-theme" data-v="' + x[0] + '"><div class="sw">' + x[1].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><b>' + t('set.pal.' + x[0]) + '</b></button>';
       }).join('') + '</div><div class="lbl3">' + t('set.lang') + '</div><div class="seg">' +
       [['id', 'Bahasa Indonesia'], ['en', 'English']].map(function (x) { return '<button class="' + (S.pref.lang === x[0] ? 'on' : '') + '" data-act="pref-lang" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
@@ -831,7 +829,6 @@
       (p ? '<button class="hb back" data-act="back" aria-label="' + t('back') + '">' + ICON.back + '</button>' : (X.hooks.avatar ? X.hooks.avatar() : '')) +
       '<div class="title"><span class="tt">' + esc(title) + '</span><button id="sync" class="sync" data-act="sync"><i></i></button>' + (S._ownTop ? '<span class="ownd">' + dd(S.owner === 'Semua' ? t('all') : S.owner, 'owner', 'owner', S.owner) + '</span>' : '') + '</div>' +
       (X.hooks.topExtra ? X.hooks.topExtra() : '') + '<button class="hb bell" data-act="page" data-v="notif" aria-label="' + t('pg.notif') + '" title="' + t('pg.notif') + '">' + ICON.bell + (unread ? '<b class="bdg">' + (unread > 9 ? '9+' : unread) + '</b>' : '') + '</button>' +
-      '<button class="hb" data-act="theme-cycle" aria-label="' + t('theme.' + mode) + '" title="' + t('theme.' + mode) + '">' + mIco + '</button>' +
       '<button class="hb lang" data-act="lang-toggle" aria-label="' + t('lang.switch') + '">' + (S.pref.lang === 'en' ? 'EN' : 'ID') + '</button>' +
       '<button class="hb gear" data-act="page" data-v="settings" aria-label="' + t('pg.settings') + '" title="' + t('pg.settings') + '">' + ICON.gear + '</button></header>' +
       '<main class="' + (anim ? 'anim-' + anim : '') + '">' + view + '</main></div>' +
