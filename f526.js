@@ -36,6 +36,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
   function bovOpen() { try { return localStorage.getItem('doit_bov') === '1'; } catch (e) { return false; } }
 
   /* ---------- halaman utama ---------- */
+  var INF0 = 0;
   function main(kind) {
     var s = st(kind), k = mk(s.y, s.m), L0 = txs(kind, k), T = sum(L0), now = isNow(kind), days = new Date(s.y, s.m + 1, 0).getDate(), last = now ? +A.today().substr(8, 2) : days;
     var pk = mk(s.y, s.m - 1), P = txs(kind, pk), Pto = sum(P.filter(function (x) { return +x.Waktu.substr(8, 2) <= last; })), PT = sum(P), ch = Pto ? (T - Pto) / Pto * 100 : null, isE = kind === 'exp';
@@ -43,10 +44,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
     var BD = budgets(kind, k); Object.keys(BD.by).forEach(function (c) { if (!cats[c]) cats[c] = {n: c, v: 0, k: 0, x: null}; });
     var CL = Object.keys(cats).map(function (c) { var o = cats[c]; o.b = BD.by[c] || 0; o.c = colOf(c); return o; }).sort(function (a, b) { return b.v - a.v; });
     var per = [], d; for (d = 1; d <= days; d++) per.push(0); L0.forEach(function (x) { per[+x.Waktu.substr(8, 2) - 1] += +x.Jumlah || 0; }); var mx = Math.max.apply(null, per.concat([1]));
-    var h = '<div class="a5 f5"><div class="a5hero"><div class="a5top"><span class="f5nav"><button data-f5="mv" data-k="' + kind + '" data-v="-1" aria-label="' + L('Bulan sebelumnya', 'Previous month') + '">' + IC.up.replace('M6 15l6-6 6 6', 'M15 6l-6 6 6 6') + '</button><b>' + MON[s.m] + ' ' + s.y + '</b><button data-f5="mv" data-k="' + kind + '" data-v="1"' + (now ? ' disabled' : '') + ' aria-label="' + L('Bulan berikutnya', 'Next month') + '">' + IC.ch + '</button></span><small></small>' + A.ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
-      (ch != null ? '<span class="a5chg' + ((isE ? ch > 0 : ch < 0) ? ' dn' : '') + '"><b>' + (ch >= 0 ? '▲ +' : '▼ ') + ch.toFixed(1).replace('.', ',') + '%</b> ' + L('vs ', 'vs ') + MS[(s.m + 11) % 12] + (now ? L(' (tgl sama)', ' (same day)') : '') + '</span>' : '') +
-      '<div class="f5bars">' + per.map(function (v, i) { return '<i class="' + (now && i + 1 === last ? 'on' : '') + '" style="height:' + Math.max(2, v / mx * 100) + '%;' + (now && i + 1 > last ? 'opacity:.25' : '') + '"></i>'; }).join('') + '</div><div class="f5bxl"><span>1</span><span>' + Math.round(days / 2) + '</span><span>' + days + '</span></div></div>';
-    h += bov(kind, CL, T, last, days, BD.tot);
+    var nav = '<div class="f5nv"><span class="f5nav"><button data-f5="mv" data-k="' + kind + '" data-v="-1" aria-label="' + L('Bulan sebelumnya', 'Previous month') + '">' + IC.up.replace('M6 15l6-6 6 6', 'M15 6l-6 6 6 6') + '</button><b>' + MON[s.m] + ' ' + s.y + '</b><button data-f5="mv" data-k="' + kind + '" data-v="1"' + (now ? ' disabled' : '') + ' aria-label="' + L('Bulan berikutnya', 'Next month') + '">' + IC.ch + '</button></span>' + (X.info ? X.info.btn(isE ? 'f5e' : 'f5i', 'ii') : '') + '</div>';
+    var h = '<div class="a5 f5">' + nav + (X.v50 ? X.v50.hero(kind, {ym: k}) : '') + '<div class="f5bp"><div class="f5bars">' + per.map(function (v, i) { return '<i class="' + (now && i + 1 === last ? 'on' : '') + '" style="height:' + Math.max(2, v / mx * 100) + '%;' + (now && i + 1 > last ? 'opacity:.25' : '') + '"></i>'; }).join('') + '</div><div class="f5bxl"><span>1</span><span>' + Math.round(days / 2) + '</span><span>' + days + '</span></div></div>' + (isE && BD.tot ? '<button class="f5bc ' + (T > BD.tot ? 'ov' : '') + '" data-f5="bud"><span>Budget ' + jt(BD.tot) + '</span><b>' + Math.round(T / BD.tot * 100) + L('% terpakai', '% used') + '</b><i>' + IC.ch + '</i></button>' : '') +
+      '<div class="a5acts b5acts h5qa k5qa f5qa"><button data-f5="q" data-v="catat" data-k="' + kind + '"><i>' + IC.plus + '</i>' + L('Catat', 'Record') + '</button><button data-f5="q" data-v="bud"><i>' + IC.shield + '</i>' + (isE ? 'Budget' : L('Target', 'Target')) + '</button><button data-f5="q" data-v="kat" data-k="' + kind + '"><i>' + IC.inv + '</i>' + L('Kategori', 'Categories') + '</button><button data-f5="q" data-v="trx" data-k="' + kind + '"><i>' + IC.clock + '</i>' + L('Transaksi', 'Entries') + '</button></div>';
+    if (X.info && !INF0) { INF0 = 1; X.info.add('f5e', L('Cara membaca Pengeluaran', 'Reading Expenses'), [L('Angka besar = total pengeluaran bulan ini. Batang = pengeluaran per hari, panah di atas untuk pindah bulan.', 'Total for the month; bars are per day.'), L('Baris Budget menunjukkan berapa persen anggaran terpakai. Ketuk untuk membuka Budget.', 'The budget line shows usage; tap to open Budget.'), L('Kertas kuning merangkum rata-rata, proyeksi, dan transaksi terbesar.', 'The yellow note summarizes the month.'), L('Ketuk kategori untuk melihat subkategori dan nota transaksinya.', 'Tap a category to drill down.')]); X.info.add('f5i', L('Cara membaca Pemasukan', 'Reading Income'), [L('Angka besar = total pemasukan bulan ini. Batang = pemasukan per hari.', 'Total income for the month.'), L('Kertas kuning menunjukkan sumber utama dan rasio tabungan.', 'The note shows main source and savings rate.'), L('Ketuk kategori untuk melihat rinciannya.', 'Tap a category for details.')]); }
     /* wawasan */
     var cards = [];
     if (isE) {
@@ -61,14 +62,13 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
       if (T) cards.push(icard('#2a62b0', IC.shield, L('Rasio tabungan', 'Savings rate'), Math.round(sv) + '%', L('(pemasukan − pengeluaran) ÷ pemasukan · target 20%', '(income − expenses) ÷ income · target 20%')));
       cards.push(icard('#9a7426', IC.clock, L('Bulan lalu', 'Last month'), rp(PT), MON[(s.m + 11) % 12]));
     }
-    if (cards.length) h += '<div class="a5ins a5sw" data-a5d="f5ind">' + cards.join('') + '</div><div id="f5ind">' + A.dots(cards.length) + '</div>';
-    h += A.comp(CL.map(function (c) { return {n: dn(c.n), c: c.c, v: c.v}; }), T);
-    h += '<div class="a5c a5sec"><h3>' + (isE ? L('Kategori pengeluaran', 'Expense categories') : L('Kategori pemasukan', 'Income categories')) + '<b>' + CL.filter(function (c) { return c.v; }).length + '</b></h3>' + (CL.length ? CL.map(function (c) {
-      return '<button class="a5row" data-f5="cat" data-k="' + kind + '" data-v="' + esc(c.n) + '" style="--c:' + c.c + '"><span class="ic">' + (c.x ? icOf(c.x) : IC.out) + '</span><span class="tx"><b>' + esc(dn(c.n)) + '</b><small>' + c.k + L(' transaksi', ' entries') + (c.b ? ' · ' + (isE ? 'budget ' : 'target ') + jt(c.b) : '') + '</small>' + (c.b ? '<span class="f5bd"><i class="' + (isE && c.v > c.b ? 'ov' : '') + '" style="width:' + Math.min(100, c.v / c.b * 100) + '%"></i></span>' : '') + '</span><span class="am">' + rp(c.v) + (c.b ? '<small>' + pct(c.v, c.b) + '</small>' : '') + '</span><span class="cv">' + IC.ch + '</span></button>';
+    if (cards.length) h += '<div class="f5note"><i class="tp"></i>' + cards.slice(0, 3).map(function (c) { return '<div class="r" style="--k:' + c.k + '"><span class="l">' + c.h + '</span><b>' + c.v + '</b><small>' + c.c + '</small></div>'; }).join('') + '</div>';
+    h += '<div class="a5c a5sec"><h3>' + (isE ? L('Kategori pengeluaran', 'Expense categories') : L('Kategori pemasukan', 'Income categories')) + '<b>' + CL.filter(function (c) { return c.v; }).length + '</b></h3>' + (T ? '<div class="f5stk">' + CL.filter(function (c) { return c.v; }).map(function (c) { return '<i style="flex:' + c.v + ';background:' + c.c + '"></i>'; }).join('') + '</div>' : '') + (CL.length ? CL.map(function (c) {
+      return '<button class="a5row" data-f5="cat" data-k="' + kind + '" data-v="' + esc(c.n) + '" style="--c:' + c.c + '"><span class="ic">' + (c.x ? icOf(c.x) : IC.out) + '</span><span class="tx"><b>' + esc(dn(c.n)) + '</b><small>' + c.k + L(' transaksi', ' entries') + (T && c.v ? ' · ' + pct(c.v, T) : '') + (c.b ? ' · ' + (isE ? 'budget ' : 'target ') + jt(c.b) : '') + '</small>' + (c.b ? '<span class="f5bd"><i class="' + (isE && c.v > c.b ? 'ov' : '') + '" style="width:' + Math.min(100, c.v / c.b * 100) + '%"></i></span>' : '') + '</span><span class="am">' + rp(c.v) + (c.b ? '<small>' + pct(c.v, c.b) + '</small>' : '') + '</span><span class="cv">' + IC.ch + '</span></button>';
     }).join('') : '<div class="m-empty">' + L('Belum ada transaksi bulan ini.', 'Nothing this month.') + '</div>') + '</div>';
     return h + '</div>';
   }
-  function icard(k, ic, h, v, c, extra) { return '<div class="a5ic" style="--k:' + k + '"><div class="h"><span class="bg">' + ic + '</span>' + h + '</div><div class="v">' + v + '</div><div class="c">' + c + '</div>' + (extra || '') + '</div>'; }
+  function icard(k, ic, h, v, c) { return {k: k, h: h, v: v, c: c}; }
   /* Budget Overview / Target Overview */
   function bov(kind, CL, T, last, days, B) {
     var isE = kind === 'exp', pace = last / days * 100, used = B ? T / B * 100 : 0, left = B - T, dl = days - last + 1, open = bovOpen();
@@ -171,6 +171,12 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
     else if (a === 'sub') Z.go('f5s', kind + '|' + b.getAttribute('data-c') + '|' + v);
     else if (a === 'bov') { var o = !bovOpen(); try { localStorage.setItem('doit_bov', o ? '1' : '0'); } catch (er) {} var c = b.nextElementSibling; if (c) c.classList.toggle('on', o); var sp = b.querySelector('span'); if (sp) sp.classList.toggle('up', o); b.firstChild.textContent = o ? L('Tutup detail kategori', 'Hide categories') : L('Lihat detail per kategori (', 'Show categories (') + (c ? c.children.length : 0) + ')'; }
     else if (a === 'bud') Z.go('bud');
+    else if (a === 'q') {
+      if (v === 'catat') { var ini0 = {jenis: J(kind)}; if (X.m5c) X.m5c.open(ini0); else X.openForm(ini0); }
+      else if (v === 'bud') Z.go('bud');
+      else if (v === 'kat') { S.katJenis = J(kind); X.openPage('categories'); }
+      else if (v === 'trx') { var T6 = X.m5t && X.m5t.state; if (T6) { T6.types = [kind === 'exp' ? 'out' : 'in']; } X.setTab('transaksi'); }
+    }
     else if (a === 'ft') { var i = SS.ft.indexOf(v); if (i >= 0) SS.ft.splice(i, 1); else SS.ft.push(v); upd(); }
     else if (a === 'dq') Z.sheet('f5q', dqHTML());
     else if (a === 'dqs') { SS.dr.m = v; Z.resheet(dqHTML()); }

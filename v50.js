@@ -68,7 +68,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   /* ---------- kartu ---------- */
   function card(c, d) {
     if (!SYN) setTimeout(syncUp, 2500);
-    var id = c.id, hide = !!M.hide, v = c.tot, subj, label, l, ph = bgGet(id), ic, title = c.n;
+    var id = c.id, hide = !!M.hide, v = c.tot, subj, label, l, r2 = [L('Valid from', 'Valid from'), '01/11/2025'], ph = bgGet(id), ic, title = c.n;
     if (id === 'nw') {
       var y = ytd(d), up = y && y.d >= 0;
       subj = esc(S.owner && S.owner !== 'Semua' ? S.owner : ((S.M && S.M.users) || [S.cfg.user]).slice(0, 2).reverse().join(' & '));
@@ -76,6 +76,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
       l = [L('Kenaikan', 'Growth'), y ? (hide ? '••••' : (up ? '+' : '−') + 'Rp ' + short(Math.abs(y.d)) + (y.p == null ? '' : ' · ' + Math.abs(y.p).toFixed(1).replace('.', L(',', '.')) + '%')) : '–'];
     } else if (id === 'aset') {
       subj = nSub('aset') + L(' kelompok', ' groups'); label = L('Total aset', 'Total assets'); ic = IC.trend || '▲'; l = [L('Jumlah akun', 'Accounts'), nAkun('aset') + L(' akun', '')];
+    } else if (id === 'inc' || id === 'exp') {
+      subj = esc(c.s); label = id === 'inc' ? L('Total pemasukan', 'Total income') : L('Total pengeluaran', 'Total expenses'); ic = c.ic;
+      var up2 = c.ch != null && c.ch >= 0, good = id === 'inc' ? up2 : !up2;
+      l = [L('vs ', 'vs ') + c.prevName + (c.now ? L(' (tgl sama)', ' (same day)') : ''), c.ch == null ? '–' : (hide ? '••••' : (up2 ? '▲ +' : '▼ ') + Math.abs(c.ch).toFixed(1).replace('.', L(',', '.')) + '%')]; r2 = [L('Periode', 'Period'), c.s];
     } else {
       subj = L('Utang & cicilan', 'Debts & loans'); label = L('Total liabilitas', 'Total liabilities'); ic = IC.loan || '▼'; l = [L('Jumlah akun', 'Accounts'), nAkun('liab') + L(' akun', '')];
     }
@@ -83,7 +87,26 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
     return '<div class="v50-cd k-' + id + (ph ? ' hasph' : '') + '" data-v50="' + id + '"' + (id === 'nw' ? '' : ' role="button" tabindex="0"') + ' style="' + bgCss(ph) + '">' +
       '<div class="v5t"><span class="v5g">' + ic + '</span><span class="v5n"><b>' + esc(title) + '</b><small>' + subj + '</small></span><button class="v5b" data-v50x="photo" data-id="' + id + '" aria-label="' + L('Foto kartu', 'Card photo') + '">' + ICON.img + '</button>' + eye + '</div>' +
       '<div class="v5a"><small>' + label + '</small><div class="v5m">' + v + '</div></div>' +
-      '<div class="v5w"></div><div class="v5f"><div><small>' + esc(l[0]) + '</small><b>' + esc(l[1]) + '</b></div><div class="r"><small>Valid from</small><b>01/11/2025</b></div></div></div>';
+      '<div class="v5w"></div><div class="v5f"><div><small>' + esc(l[0]) + '</small><b>' + esc(l[1]) + '</b></div><div class="r"><small>' + esc(r2[0]) + '</small><b>' + esc(r2[1]) + '</b></div></div></div>';
+  }
+
+
+  /* ---------- v5.5.70: kartu Pemasukan & Pengeluaran + hero modul ---------- */
+  var MONN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function ymNow() { return C.todayLocal().substr(0, 7); }
+  function ymOf(y, m) { var D = new Date(y, m, 1); return D.getFullYear() + '-' + (D.getMonth() < 9 ? '0' : '') + (D.getMonth() + 1); }
+  function mtot(j, ym, maxDay) {
+    var t = 0; Object.keys(S.tx).forEach(function (id) { var x = S.tx[id]; if (x.Status !== 'Aktif' || x.Jenis !== j || x.Waktu.substr(0, 7) !== ym) return; if (X.a5 && X.a5.owned && !X.a5.owned(x)) return; if (maxDay && +x.Waktu.substr(8, 2) > maxDay) return; t += +x.Jumlah || 0; });
+    return t;
+  }
+  function flowItem(id, o) {
+    o = o || {}; var j = id === 'inc' ? 'Income' : 'Expense', ym = o.ym || ymNow(), now = ym === ymNow(), y = +ym.substr(0, 4), m = +ym.substr(5, 2) - 1;
+    var last = now ? +C.todayLocal().substr(8, 2) : new Date(y, m + 1, 0).getDate(), T = mtot(j, ym), pym = ymOf(y, m - 1), P = mtot(j, pym, last), ch = P ? (T - P) / P * 100 : null;
+    return {id: id, kind: id, w: ['var(--wal1)', 'var(--wal2)'], ic: id === 'inc' ? (IC['in'] || '▲') : (IC.out || '▼'), n: id === 'inc' ? L('Pemasukan', 'Income') : L('Pengeluaran', 'Expenses'), s: MONN[m] + ' ' + y, tot: I.rp(T), ch: ch, now: now, prevName: MONN[(m + 11) % 12], T: T};
+  }
+  function heroHTML(id, o) {
+    var d = I.data(), c = id === 'inc' || id === 'exp' ? flowItem(id, o) : W.itemsHome().filter(function (x) { return x.id === id; })[0];
+    return c ? '<div class="v50-hero" data-hero="' + id + '">' + card(c, d) + '</div>' : '';
   }
 
   /* ---------- Transaksi terbaru ---------- */
@@ -126,7 +149,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
       var g = h.match(/<div class="m-gr">[\s\S]*?<\/div>/), a = h.indexOf('<div class="w4home"'), q = h.indexOf('<div class="m-panel x-qk');
       if (!g || a < 0 || q < a) return h;
       var rr = h.search(/<div class="m-sh"><h2>(Pengingat|Reminders)</), last = h.lastIndexOf('<div class="m-sh">');
-      var quick = h.slice(q, rr >= 0 ? rr : last), rem = rr >= 0 ? h.slice(rr, last) : '', items = W.itemsHome(), d = I.data();
+      var quick = h.slice(q, rr >= 0 ? rr : last), rem = rr >= 0 ? h.slice(rr, last) : '', items = W.itemsHome().concat([flowItem('inc'), flowItem('exp')]), d = I.data();
       var top = '<section class="v50-top">' + g[0] + '<div class="v50-car" id="v50car">' + items.map(function (c) { return card(c, d); }).join('') + '</div><div class="v50-dots" id="v50dots">' + items.map(function (c, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div></section>';
       return h.slice(0, h.indexOf(g[0])) + top + quick + remCard(rem) + recentCard();
     } catch (e) { return h; }
@@ -180,6 +203,23 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   });
   
 
+
+
+  /* v5.5.70: ketuk kartu Beranda = masuk modulnya; Net Worth = kartu melayang dengan latar buram */
+  function flClose() { var o = document.getElementById('v50fl'); if (!o) return; o.classList.remove('on'); var c = o.firstChild; if (c) c.style.transform = 'none'; setTimeout(function () { o.remove(); }, 320); }
+  function flOpen(el) {
+    flClose(); var r = el.getBoundingClientRect(), o = document.createElement('div'); o.id = 'v50fl'; o.className = 'v50-fl';
+    var c = el.cloneNode(true); c.classList.add('fl'); c.removeAttribute('role'); c.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:2;';
+    o.appendChild(c); document.body.appendChild(o);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('on'); var sc = Math.min(1.1, (window.innerWidth - 16) / r.width), dy = window.innerHeight * .42 - (r.top + r.height / 2); c.style.transform = 'translateY(' + dy + 'px) scale(' + sc + ')'; }); });
+    o.addEventListener('click', function (e) { if (e.target.closest('[data-m],[data-v50x]')) return; flClose(); });
+  }
+  document.addEventListener('click', function (e) {
+    var cd = e.target.closest && e.target.closest('.v50-car .v50-cd[data-v50]'); if (!cd || e.target.closest('[data-m],[data-v50x]')) return;
+    var id = cd.getAttribute('data-v50'); e.stopPropagation();
+    if (id === 'nw') flOpen(cd); else if (id === 'aset') openPort('aset'); else if (id === 'liab') Z.go('l5'); else if (id === 'inc') Z.go('f5inc'); else if (id === 'exp') Z.go('f5exp');
+  }, true);
+  var HERO = {card: card, hero: heroHTML, flow: flowItem, ym: ymOf};
 
   /* ---------- v5.2.9 wallpaper latar lengkung (per perangkat) ---------- */
   var WPS = ['cahaya', 'garis', 'gelombang', 'foto'];
@@ -295,5 +335,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   X.hooks.settingsTop = function () {
     return (prevSet ? prevSet() : '') + '<div class="card"><button class="v5hap v5wrow" data-v50x="wp"><div class="grow"><b>' + L('Latar & wallpaper', 'Background & wallpaper') + '</b><small>' + L('Ganti isi lengkung di Beranda dan Transaksi', 'Change the curve fill on Home and Transactions') + '</small></div><span class="v5ch">›</span></button></div>' + '<div class="card"><div class="v5hap"><div class="grow"><b>' + L('Getar tombol', 'Key vibration') + '</b><small>' + L('Getar saat mengetik di keypad Catat (Android)', 'Vibrate on Record keypad (Android)') + '</small></div><button class="v5sw' + (hapOn() ? ' on' : '') + '" data-v50x="hap" role="switch" aria-checked="' + hapOn() + '"><i></i></button></div></div>';
   };
-  X.v50 = {wp: {get: wpGet, apply: wpApply}, sync: sync, bg: {get: bgGet, set: bgSet}, short: short};
+  X.v50 = {wp: {get: wpGet, apply: wpApply}, sync: sync, bg: {get: bgGet, set: bgSet}, short: short, card: card, hero: heroHTML, flow: flowItem, ym: ymOf};
 })();

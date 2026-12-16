@@ -242,15 +242,17 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   }
   var SID = 0, VOPEN = false;
   var SVG_ = {lancar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r="1"/></svg>', tl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', tetap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg>'};
+  var ALO = false;
+  function aloCard(items, T) {
+    if (!items.length) return '';
+    return '<div class="a5alo' + (ALO ? ' op' : '') + '"><button class="a5alh" data-a5="aloT"><span><b>' + L('Alokasi', 'Allocation') + '</b><small>' + items.length + L(' kelompok', ' groups') + '</small></span><i>' + IC.dn + '</i></button><div class="a5bar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div>' +
+      (ALO ? '<div class="a5alb">' + items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') + '</div>' : '') + '</div>';
+  }
   function main() {
     I.setData(I.build()); MODE = 'aset';
     var G = groups('aset'), T = G.reduce(function (a, g) { return a + g.total; }, 0), sr = series('aset');
     var tgv = +prefs().tg || 0, y = sr.base ? (T - sr.base) / sr.base * 100 : null, items = G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }).filter(function (i) { return i.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var h = '<div class="a5 a5m"><div class="a5hero a5tc a5vault' + (hid() ? ' lk' : '') + '"><div class="vpan"><div class="vhd"><div class="vt"><small class="vl">' + L('Total aset', 'Total assets') + '</small><button class="a5mi vown" data-a5="own">' + esc((!S.owner || S.owner === 'Semua') ? L('Semua', 'All') : S.owner) + IC.dn + '</button></div><div class="vdw"><button class="vdial" data-m="eye" aria-label="' + L('Kunci / buka saldo', 'Lock / unlock balance') + '"><i></i></button><span class="vled"><i></i>' + (hid() ? L('TERKUNCI', 'LOCKED') : L('TERBUKA', 'OPEN')) + '</span></div></div><div class="a5big">' + rp(T) + '</div>' +
-      (y != null ? '<span class="a5chg' + (y < 0 ? ' dn' : '') + '"><b>' + (y >= 0 ? '▲ +' : '▼ ') + y.toFixed(1).replace('.', ',') + '%</b> ' + (y >= 0 ? '+' : '−') + jt(T - sr.base) + ' ' + L('sejak 1 Jan', 'since 1 Jan') + '</span>' : '') +
-      (tgv ? '<button class="vtg" data-a5="tg"><span class="vtgh"><small>' + L('ISI BRANKAS', 'VAULT FILL') + '</small><span class="vtb"><i style="width:' + Math.min(100, T / tgv * 100).toFixed(1) + '%"></i></span><b>' + Math.round(Math.min(100, T / tgv * 100)) + '%</b></span><small>' + (T < tgv ? L('Sisa ', 'Left ') + rp(tgv - T) + L(' dari target ', ' of target ') + rp(tgv) : L('Target tercapai! ', 'Target reached! ') + rp(tgv)) + '</small></button>' : '<button class="vtg0" data-a5="tg">+ ' + L('Atur target isi brankas', 'Set a vault target') + '</button>') +
-      (items.length ? '<div class="a5bar vbar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div><button class="vlg" data-a5="vopen">' + items.slice(0, VOPEN ? 0 : 5).map(function (i) { return '<span><i style="background:' + i.c + '"></i>' + esc(i.n) + ' ' + pct(i.v, T) + '</span>'; }).join('') + '<em>' + (VOPEN ? L('Tutup rincian ▴', 'Hide details ▴') : L('Rincian ▾', 'Details ▾')) + '</em></button>' +
-        (VOPEN ? items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') : '') : '') + '</div></div>';
+    var h = '<div class="a5 a5m">' + (X.v50 ? X.v50.hero('aset') : '') + aloCard(items, T) + (X.k5 ? X.k5.qa() : '');
     G.forEach(function (g) {
       var cs = [], id = 'a5s' + (++SID);
       if (g.people) cs.push(gcard(g)); else g.cards.forEach(function (a) { var c = acard(g, a, false); if (c) cs.push(c); });
@@ -267,10 +269,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     I.setData(I.build()); MODE = 'liab';
     var G = groups('liab'), T = G.reduce(function (a, g) { return a + g.total; }, 0), sr = series('liabilitas');
     var y = sr.base ? (T - sr.base) / sr.base * 100 : null, items = G.map(function (g) { return {n: g.n, c: g.col, v: g.total}; }).filter(function (i) { return i.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-    var h = '<div class="a5 a5m a5l"><div class="a5hero a5tc a5inv' + (T > 0 ? '' : ' lns') + '"><div class="a5top"><small>' + L('Total liabilitas', 'Total liabilities') + '</small>' + ctl() + '</div><div class="a5big">' + rp(T) + '</div>' +
-      (y != null && isFinite(y) ? '<span class="a5chg' + (y > 0 ? ' dn' : '') + '"><b>' + (y > 0 ? '▲ +' : '▼ ') + y.toFixed(1).replace('.', ',') + '%</b> ' + (y > 0 ? '+' : '−') + jt(T - sr.base) + ' ' + L('sejak 1 Jan', 'since 1 Jan') + '</span>' : '') +
-      (items.length ? '<div class="a5tcl"><small>' + L('Alokasi', 'Allocation') + '</small></div><div class="a5bar">' + items.map(function (i) { return '<i style="flex:' + i.v + ';background:' + i.c + '"></i>'; }).join('') + '</div>' +
-        items.map(function (i) { return '<div class="a5cr"><i style="background:' + i.c + '"></i><span>' + esc(i.n) + '</span><em>' + pct(i.v, T) + '</em><b>' + rp(i.v) + '</b></div>'; }).join('') : '') + '</div>';
+    var h = '<div class="a5 a5m a5l">' + (X.v50 ? X.v50.hero('liab') : '') + aloCard(items, T);
     G.forEach(function (g) {
       var cs = [], id = 'a5s' + (++SID);
       if (g.people) cs.push(gcard(g)); else g.cards.forEach(function (a) { var c = acard(g, a, false); if (c) cs.push(c); });
@@ -488,6 +487,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
     else if (a === 'own') ddOpen(b);
     else if (a === 'ownset') { ddClose(); S.owner = v; X.render(); }
     else if (a === 'vopen') { VOPEN = !VOPEN; X.render(); }
+    else if (a === 'aloT') { ALO = !ALO; X.render(); }
     else if (a === 'tg') { var tg0 = +prefs().tg || 0; Z.sheet('a5s', '<h3>' + L('Target isi brankas', 'Vault target') + '</h3><div class="m-sub">' + L('Total aset yang ingin kamu capai. Brankas akan menampilkan persen terisinya.', 'The total assets you want to reach.') + '</div><div class="x-fld"><label>' + L('Target (Rp)', 'Target (Rp)') + '</label><input id="a5tgv" class="x-in" inputmode="numeric" value="' + (tg0 || '') + '" placeholder="500000000"></div><button class="x-b1" data-a5="tgok" style="width:100%">' + L('Simpan', 'Save') + '</button>' + (tg0 ? '<button class="x-b2" data-a5="tgx" style="width:100%;margin-top:8px">' + L('Hapus target', 'Remove target') + '</button>' : '')); }
     else if (a === 'tgok' || a === 'tgx') { var pt = prefs(), tv = a === 'tgx' ? 0 : parseInt(String(($('#a5tgv') || {}).value || '').replace(/\D/g, ''), 10) || 0; pt.tg = tv; savePrefs(pt); Z.close(); X.render(); }
     else if (a === 'set') Z.sheet('a5s', setHTML());

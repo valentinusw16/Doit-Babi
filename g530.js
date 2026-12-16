@@ -291,6 +291,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['g530'] = '5.3.0';
     o.innerHTML = '<div class="bx"><i class="tp"></i><h3>' + d[0] + '</h3><ol>' + d[1].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol><button type="button" data-g5="infx">' + L('Mengerti', 'Got it') + '</button></div>';
     document.body.appendChild(o); requestAnimationFrame(function () { o.classList.add('on'); });
   }
+  X.info = {btn: function (k, c) { return inf(k, c); }, add: function (k, t, st) { INFO[k] = [t, st]; }};
   function infHide() { var o = document.getElementById('g5inf'); if (o) { o.classList.remove('on'); setTimeout(function () { o.remove(); }, 250); } }
   function list() {
     var G = all().filter(function (g) { return involved(g) || g.status === 'aktif'; }), A0 = G.filter(act), run = A0.filter(function (g) { return !isDone(g); }), dn = A0.filter(isDone).concat(G.filter(function (g) { return g.status === 'aktif' && g.arsip; })), T = sum(A0, cur), TT = sum(A0, function (g) { return +g.target; }), k = ym(today());

@@ -127,25 +127,27 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
       {k: 'bud', t: 'Budget', a: 'go', v: 'bud', c: '#5b4a86', b: '#e7e1f2', i: IX.bud},
       {k: 'evt', t: 'Event', a: 'go', v: 'e5', c: '#c0533b', b: '#f6e1da', i: fsv('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14l2 2 4-4"/>')},
       {k: 'tuj', t: id ? 'Dana Tujuan' : 'Goals', a: 'go', v: 'g5', c: '#2f7a58', b: '#dcefe5', i: fsv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>')},
-      {k: 'eb', t: id ? 'Cocokkan saldo' : 'Edit balance', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
+      {k: 'eb', t: 'Cocokkan saldo', a: 'go', v: 'eb', c: '#7a6a5a', b: '#ece6df', i: IX.scale},
       {k: 'kat', t: id ? 'Kategori' : 'Categories', a: 'mgo', v: 'kat', c: '#a08545', b: '#f1ead7', i: IX.tag},
       {k: 'trx', t: id ? 'Transaksi' : 'Transactions', a: 'qtab', v: 'transaksi', c: '#4f5f78', b: '#e1e5ec', i: IC.rec},
       {k: 'lap', t: id ? 'Laporan' : 'Reports', a: 'qtab', v: 'laporan', c: '#4f5f78', b: '#e1e5ec', i: IX.chart},
       {k: 'set', t: id ? 'Pengaturan' : 'Settings', a: 'mgo', v: 'set', c: '#1f2b3a', b: '#e6e8ec', i: IX.gear}
     ];
   }
-  var FAVDEF = ['liab', 'inc', 'exp', 'bud', 'evt', 'tuj'];
+  var FAVDEF = ['bud', 'evt', 'tuj', 'eb', 'kat', 'dp'];
   function favKey() { return FAVLS + ((S.cfg && S.cfg.user) || ''); }
   function favGet() {
     var cat = favCat(), ok = {}; cat.forEach(function (c) { ok[c.k] = 1; });
     var a = null; try { a = JSON.parse(localStorage.getItem(favKey()) || 'null'); } catch (e) {}
-    if (!Array.isArray(a)) a = FAVDEF;
+    if (!Array.isArray(a)) { a = FAVDEF; try { localStorage.setItem('doit_fav526_' + ((S.cfg && S.cfg.user) || ''), '1'); } catch (e) {} }
     /* v5.2.6: sekali saja, modul baru ditaruh di depan Menu Cepat yang sudah diatur */
     else { var mg = 'doit_fav526_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg)) { var nw = ['aset', 'liab', 'inc', 'exp']; a = nw.concat(a.filter(function (k) { return nw.indexOf(k) < 0; })).slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); localStorage.setItem(mg, '1'); } } catch (e) {} }
     /* v5.2.9: sekali saja, Event ditaruh setelah Budget */
     var mg9 = 'doit_fav529_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg9)) { if (a.indexOf('evt') < 0) { a = a.slice(); var bi = a.indexOf('bud'); a.splice(bi >= 0 ? bi + 1 : a.length, 0, 'evt'); a = a.slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); } localStorage.setItem(mg9, '1'); } } catch (e) {}
     /* v5.3.0: sekali saja, Dana Tujuan setelah Event; Utang Piutang pindah ke More */
     var mg0 = 'doit_fav530_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg0)) { if (a.indexOf('tuj') < 0) { a = a.filter(function (k) { return k !== 'dp'; }); var ei = a.indexOf('evt'); a.splice(ei >= 0 ? ei + 1 : a.length, 0, 'tuj'); a = a.slice(0, FAVMAX); localStorage.setItem(favKey(), JSON.stringify(a)); } localStorage.setItem(mg0, '1'); } } catch (e) {}
+    /* v5.5.70: sekali saja, Liabilitas/Pemasukan/Pengeluaran cukup di More (kartu Beranda jadi jalurnya) */
+    var mg7 = 'doit_fav570_' + ((S.cfg && S.cfg.user) || ''); try { if (!localStorage.getItem(mg7)) { a = a.filter(function (k) { return k !== 'liab' && k !== 'inc' && k !== 'exp'; }); localStorage.setItem(favKey(), JSON.stringify(a)); localStorage.setItem(mg7, '1'); } } catch (e) {}
     return a.filter(function (k, i) { return ok[k] && a.indexOf(k) === i; }).slice(0, FAVMAX);
   }
   function favSet(a) { try { localStorage.setItem(favKey(), JSON.stringify(a)); } catch (e) {} }
@@ -252,9 +254,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   /* ---------- Edit balance: satu akun (sheet) ---------- */
   function myWallets() { var bal = {}; C.walletBalances(X.getLines(), S.M, null).forEach(function (w) { bal[w.nama] = w.saldo; }); return S.M.dompetAktif.filter(function (d) { return d.Pemilik === S.cfg.user; }).map(function (d) { return {nama: d.Nama, kode: d.KodeAkun, saldo: bal[d.Nama] || 0, kel: (S.M.akun[d.KodeAkun] || {}).Kelompok || ''}; }); }
   function adjKat(up) { var j = up ? 'Income' : 'Expense', sub = up ? 'Adjust Gain' : 'Adjust Loss'; return S.M.kategori.filter(function (k) { return k.Jenis === j && k.SubKategori === sub; })[0] || S.M.kategori.filter(function (k) { return k.Jenis === j && k.Kategori === X.NONOP_G; })[0]; }
-  function postAdjust(w, real) {
+  function postAdjust(w, real, note) {
     var diff = real - w.saldo; if (!diff) return 0; var k = adjKat(diff > 0); if (!k) throw new Error(L('Kategori Selisih Saldo belum ada', 'Balance adjustment category is missing'));
-    var F = X.newForm({waktu: C.nowLocal(), jenis: diff > 0 ? 'Income' : 'Expense', dompet: w.nama, kodeAkun: k.KodeAkun, jumlah: Math.abs(diff), catatan: X.t('sd.memo', 'Rp ' + C.fmtNum(w.saldo), 'Rp ' + C.fmtNum(real))});
+    var F = X.newForm({waktu: C.nowLocal(), jenis: diff > 0 ? 'Income' : 'Expense', dompet: w.nama, kodeAkun: k.KodeAkun, jumlah: Math.abs(diff), catatan: note || X.t('sd.memo', 'Rp ' + C.fmtNum(w.saldo), 'Rp ' + C.fmtNum(real))});
     var x = C.makeTx(F, S.cfg.user, S.M, S.tx, {}); x._pending = true; S.tx[x.ID] = x; X.enqueue({action: 'tambah', body: {tx: C.toPayload(F)}}); return 1;
   }
   function diffTag(w, v) { if (v == null || isNaN(v)) return ''; var d = v - w.saldo; return d === 0 ? '<span class="x-df z">' + L('Sudah cocok', 'Matches') + '</span>' : '<span class="x-df ' + (d > 0 ? 'p' : 'm') + '">' + (d > 0 ? '+' : '−') + C.fmtNum(Math.abs(d)) + ' · ' + (d > 0 ? L('Selisih lebih', 'Surplus') : L('Selisih kurang', 'Shortfall')) + '</span>'; }
@@ -340,7 +342,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
     else if (a === 'nbopen') { stop(); nbOpen(); }
     else if (a === 'nbset') { stop(); NBT.bg = v || null; resheet(nbHTML(NBT)); }
     else if (a === 'nbsave') { stop(); NB.bg = NBT.bg; NB.dim = NBT.dim; try { if (NB.bg) localStorage.setItem('doit_nwbg', NB.bg); else localStorage.removeItem('doit_nwbg'); localStorage.setItem('doit_nwdim', NB.dim); } catch (er) { X.toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save')); } close(function () { nbApply(); }); }
-    else if (a === 'eb1') { stop(); eb1(v); }
+    else if (a === 'eb1') { stop(); if (X.k5) X.k5.sheet(v); else eb1(v); }
     else if (a === 'eb1save') { stop(); var w = myWallets().filter(function (x) { return x.nama === v; })[0], n = numVal($('#x-eb1')); if (!w || isNaN(n)) { close(); return; } if (n === w.saldo) { close(function () { if (X.rem) X.rem.cek(w.nama); }); return; } try { var k = postAdjust(w, n); close(function () { X.touch(); X.render(); X.toast(k ? X.t('sd.done', 1) : X.t('sd.none')); X.syncNow(); }); } catch (er) { X.toast(er.message); } }
     else if (a === 'ebsave') { stop(); var ws = myWallets(), cnt = 0; try { ws.forEach(function (w) { if (EBV[w.nama] != null) { if (EBV[w.nama] === w.saldo) { if (X.rem) X.rem.cek(w.nama); } else cnt += postAdjust(w, EBV[w.nama]); } }); EBV = {}; X.touch(); X.render(); X.toast(cnt ? X.t('sd.done', cnt) : X.t('sd.none')); if (cnt) X.syncNow(); } catch (er) { X.toast(er.message); } }
     else if (a === 'rutok') { stop(); try { X.plan.logAll(v); } catch (er) { X.toast(String(er.message || er)); } }
@@ -364,5 +366,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   var nv0 = X.m4.nav;
   X.m4.nav = function (cur) { var p = curPg(); if (p && PG[p.arg] && PG[p.arg].tab) cur = PG[p.arg].tab; return nv0.call(this, cur); };
 
-  X.x42 = {L: L, en: en, IX: IX, PAL: PAL, sr: sr, rp: rp, dn: dn, sheet: sheet, resheet: resheet, close: close, foot: foot, page: page, go: go, PG: PG, shrinkImg: shrinkImg, squareImg: squareImg, myWallets: myWallets, curPg: curPg, hide: hide, lastAdjust: lastAdjust, SH: SH};
+  X.x42 = {L: L, en: en, IX: IX, PAL: PAL, sr: sr, rp: rp, dn: dn, sheet: sheet, resheet: resheet, close: close, foot: foot, page: page, go: go, PG: PG, shrinkImg: shrinkImg, squareImg: squareImg, myWallets: myWallets, curPg: curPg, hide: hide, lastAdjust: lastAdjust, postAdjust: postAdjust, SH: SH};
 })();
