@@ -1637,3 +1637,19 @@ html .b5e3 .b6cap em,html .b5e3.sh .b6cap em,html .b5e3.ov .b6cap em{display:blo
 .b7gl{margin:0 16px 10px;padding:14px;border-radius:18px}.b7gl .hd{display:flex;justify-content:space-between;align-items:center}.b7gl .hd b{font-size:14px}.b7gl .hd em{font-style:normal;font-weight:800;font-size:13px}
 .b7gl p{margin:4px 0 8px;font-size:12px;line-height:1.45;opacity:.65}
 .b7nx>.b7bk{flex:none!important;width:46px!important;padding:0!important}
+/* v5.6.9 akordion + cari */
+.b7ac{border-radius:14px;margin:6px 0;background:rgba(52,73,94,.04);overflow:hidden}
+.b7ac .hd{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.b7ac .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.b7ac .nm{flex:1;min-width:0}.b7ac .nm b{display:block;font-size:13.5px}.b7ac .nm small{display:block;font-size:11px;opacity:.6;margin-top:1px}
+.b7ac .rt{font-size:12px;text-align:right;white-space:nowrap}.b7ac .rt b{font-weight:700}.b7ac .rt b.bad{color:#c0392b}
+.b7ac .ch{font-style:normal;font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;white-space:nowrap}.b7ac .ch.ov{background:#c0392b;color:#fff}.b7ac .ch.wn{background:#f3d27a;color:#6b4a00}
+.b7ac .cv{display:grid;place-items:center;width:20px;height:20px;flex:none;transition:transform .2s;opacity:.5}.b7ac .cv svg{width:16px;height:16px}
+.b7ac.open .cv{transform:rotate(180deg)}
+.b7ac .bd{display:none;padding:0 6px 6px}.b7ac.open .bd{display:block}
+html .b7ac .cv{transition:transform .2s!important}
+.b7sr{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 6px 4px 12px;border-radius:99px;background:rgba(52,73,94,.07)}
+.b7sr i{display:grid;place-items:center;flex:none;opacity:.55}.b7sr i svg{width:16px;height:16px}
+.b7sr input{flex:1;min-width:0;border:0!important;background:none!important;font:inherit;font-size:13px;padding:6px 0;outline:none;box-shadow:none!important}
+.b7sr button{flex:none;border:0;background:#fff;border-radius:99px;padding:5px 10px;font:inherit;font-size:11px;font-weight:600;color:#5b6b7b;cursor:pointer}
+.b7ac .b5lr,.b7ac .b5cal,.b7ac .b6rw{background:transparent}
