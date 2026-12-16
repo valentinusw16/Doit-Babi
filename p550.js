@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.5.70';
-/* Do it v5.5.70 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.6.8';
+/* Do it v5.6.8 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
    Bulanan = A4 portrait (per kelompok + banding bulan lalu). Tahunan = A4 landscape (tabel 12 bulan + total).
    Kertas putih (ramah cetak), aksen mengikuti tema aplikasi; catatan otomatis, nomor dokumen, TTD dua user. Maksimal 1 halaman.
    Digambar di canvas, dibagikan sebagai PNG atau PDF (tanpa pustaka luar). */

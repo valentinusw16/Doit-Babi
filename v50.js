@@ -76,6 +76,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
       l = [L('Kenaikan', 'Growth'), y ? (hide ? '••••' : (up ? '+' : '−') + 'Rp ' + short(Math.abs(y.d)) + (y.p == null ? '' : ' · ' + Math.abs(y.p).toFixed(1).replace('.', L(',', '.')) + '%')) : '–'];
     } else if (id === 'aset') {
       subj = nSub('aset') + L(' kelompok', ' groups'); label = L('Total aset', 'Total assets'); ic = IC.trend || '▲'; l = [L('Jumlah akun', 'Accounts'), nAkun('aset') + L(' akun', '')];
+    } else if (id === 'bud') {
+      subj = esc(c.s); label = c.lbl; ic = c.ic; l = c.l; r2 = c.r; if (hide) v = 'Rp ••••';
     } else if (id === 'inc' || id === 'exp') {
       subj = esc(c.s); label = id === 'inc' ? L('Total pemasukan', 'Total income') : L('Total pengeluaran', 'Total expenses'); ic = c.ic;
       var up2 = c.ch != null && c.ch >= 0, good = id === 'inc' ? up2 : !up2;

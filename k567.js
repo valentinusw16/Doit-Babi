@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['k567'] = '5.5.70';
-/* Do it v5.5.70 - Kategori: halaman baru (hero, pilih Pengeluaran/Pendapatan, kisi notes per kategori, ikon cepat),
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['k567'] = '5.6.8';
+/* Do it v5.6.8 - Kategori: halaman baru (hero, pilih Pengeluaran/Pendapatan, kisi notes per kategori, ikon cepat),
    sheet kategori bergaya notes. Ubah nama, ubah subkategori, dan tambah subkategori memakai sheet lama (logika tidak berubah). */
 (function () {
   'use strict';
