@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.8.12';
-/* Do it v5.8.12 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.9.5';
+/* Do it v5.9.5 - Template laporan keuangan resmi: Laba Rugi, Arus Kas, Neraca.
    Bulanan = A4 portrait (per kelompok + banding bulan lalu). Tahunan = A4 landscape (tabel 12 bulan + total).
    Kertas putih (ramah cetak), aksen mengikuti tema aplikasi; catatan otomatis, nomor dokumen, TTD dua user. Maksimal 1 halaman.
    Digambar di canvas, dibagikan sebagai PNG atau PDF (tanpa pustaka luar). */
@@ -93,7 +93,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.8.12';
     bank: ['M3 22h18', 'M6 18v-7', 'M10 18v-7', 'M14 18v-7', 'M18 18v-7', 'M12 2 20 7H4z'], card: ['M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M2 10h20'],
     gem: ['M6 3h12l4 6-10 12L2 9z', 'M11 3 8 9l4 12 4-12-3-6', 'M2 9h20'], note: ['M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z', 'M15 3v6h6', 'M16 13H8', 'M16 17H8', 'M10 9H8'],
     pen: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'], check: ['M20 6 9 17l-5-5'], pie: ['M21.21 15.89A10 10 0 1 1 8 2.83', 'M22 12A10 10 0 0 0 12 2v10z'],
-    act: ['M22 12h-4l-3 9L9 3l-3 9H2'], flow: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3'], bulb: ['M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.8.12 1.3 1.5 1.5 2.5', 'M9 18h6', 'M10 22h4'],
+    act: ['M22 12h-4l-3 9L9 3l-3 9H2'], flow: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3'], bulb: ['M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.9.5 1.3 1.5 1.5 2.5', 'M9 18h6', 'M10 22h4'],
     scale: ['M12 3v18', 'M7 21h10', 'M5 7h14', 'm5 7-3 8a4 4 0 0 0 6 0z', 'm19 7-3 8a4 4 0 0 0 6 0z'], user: ['M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'], alert: ['M12 9v4', 'M12 17h.01', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z']
   };
   var KICON = {rl: 'trend', ak: 'flow', nr: 'scale', bd: 'pie'};

@@ -35,6 +35,21 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
   }
   function bovOpen() { try { return localStorage.getItem('doit_bov') === '1'; } catch (e) { return false; } }
 
+
+  /* v5.8.13: proyeksi akhir bulan = tagihan tetap (sudah dibayar + yang belum) + pengeluaran tidak tetap per hari x jumlah hari.
+     Tagihan tetap = baris Terjadwal di Budget bulan ini, ditambah subkategori yang muncul tiap bulan (maks 2x/bulan) di >=2 dari 3 bulan terakhir. */
+  function projE(s, k, L0, T, last, days) {
+    var key = function (x) { return String(x.KodeAkun || ((x.Kategori || '') + '|' + (x.SubKategori || ''))); }, fix = {}, paid = {};
+    var hist = [1, 2, 3].map(function (i) { var g = {}; txs('exp', mk(s.y, s.m - i)).forEach(function (x) { var kk = key(x); g[kk] = g[kk] || {n: 0, v: 0}; g[kk].n++; g[kk].v += +x.Jumlah || 0; }); return g; });
+    var keys = {}; hist.forEach(function (g) { Object.keys(g).forEach(function (kk) { keys[kk] = 1; }); });
+    Object.keys(keys).forEach(function (kk) { var all = hist.filter(function (g) { return g[kk]; }), ok = all.filter(function (g) { return g[kk].n <= 2; }); if (ok.length >= 2 && ok.length === all.length) fix[kk] = ok.reduce(function (a, g) { return a + g[kk].v; }, 0) / ok.length; });
+    try { var us = S.owner && S.owner !== 'Semua' ? [S.owner] : ((S.M && S.M.users) || []);
+      if (X.b5) us.forEach(function (u) { var r = X.b5.eff(u, k); ((r && r.d && r.d.lines) || []).forEach(function (l) { if (l.k === 'out' && l.m === 't' && l.kode) { var a = 0; try { a = X.b5.pagu(l, k); } catch (e) { a = +l.a || 0; } fix[String(l.kode)] = (fix['b:' + l.kode] ? fix[String(l.kode)] : 0) + a; fix['b:' + l.kode] = 1; } }); }); } catch (e) {}
+    L0.forEach(function (x) { var kk = key(x); if (fix[kk] != null && kk.indexOf('b:') !== 0) paid[kk] = (paid[kk] || 0) + (+x.Jumlah || 0); });
+    var fp = 0, fd = 0; Object.keys(fix).forEach(function (kk) { if (kk.indexOf('b:') === 0) return; fp += paid[kk] || 0; fd += Math.max(0, fix[kk] - (paid[kk] || 0)); });
+    var vp = Math.max(0, T - fp), vd = last ? vp / last : 0;
+    return {p: fp + fd + vd * days, f: fp + fd, v: vd, fp: fp, fd: fd};
+  }
   /* ---------- halaman utama ---------- */
   var INF0 = 0;
   function main(kind) {
@@ -52,9 +67,10 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['f526'] = '5.2.6';
     /* wawasan */
     var cards = [];
     if (isE) {
-      var avg = last ? T / last : 0, proj = now ? avg * days : T, top = L0.slice().sort(function (a, b) { return (+b.Jumlah) - (+a.Jumlah); })[0], hot = CL.filter(function (c) { return c.b && c.v / c.b >= 0.8; });
+      var PJ = now ? projE(s, k, L0, T, last, days) : null;
+      var avg = last ? T / last : 0, proj = PJ ? PJ.p : T, top = L0.slice().sort(function (a, b) { return (+b.Jumlah) - (+a.Jumlah); })[0], hot = CL.filter(function (c) { return c.b && c.v / c.b >= 0.8; });
       cards.push(icard('#c0533b', IC.clock, L('Rata-rata per hari', 'Daily average'), rp(avg), last + L(' hari bulan ini', ' days this month')));
-      if (now) cards.push(icard('#9a7426', IC.inv, L('Proyeksi akhir bulan', 'Month-end projection'), rp(proj), BD.tot ? L('budget ', 'budget ') + jt(BD.tot) + (proj > BD.tot ? L(' · berisiko lewat', ' · may exceed') : L(' · masih aman', ' · on track')) : L('belum ada budget', 'no budget')));
+      if (now) cards.push(icard('#9a7426', IC.inv, L('Proyeksi akhir bulan', 'Month-end projection'), rp(proj), (PJ ? L('tetap ', 'fixed ') + jt(PJ.f) + L(' + harian ', ' + daily ') + jt(PJ.v) : '') + (BD.tot ? L(' · budget ', ' · budget ') + jt(BD.tot) + (proj > BD.tot ? L(' · berisiko lewat', ' · may exceed') : L(' · masih aman', ' · on track')) : '')));
       if (top) cards.push(icard('#7c4d96', IC.out, L('Transaksi terbesar', 'Largest'), rp(+top.Jumlah), esc(top.Barang || top.Catatan || dn(top.SubKategori) || '') + ' · ' + +top.Waktu.substr(8, 2) + ' ' + MS[+top.Waktu.substr(5, 2) - 1]));
       if (BD.tot) cards.push(icard('#2a62b0', IC.shield, L('Budget hampir habis', 'Budgets nearly used'), hot.length + L(' kategori', ' categories'), esc(hot.map(function (c) { return dn(c.n); }).join(', ') || L('belum ada', 'none'))));
     } else {

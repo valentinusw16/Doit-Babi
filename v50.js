@@ -65,17 +65,20 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
     return 'background-image:linear-gradient(rgba(0,0,0,' + (dm * .7).toFixed(2) + '),rgba(0,0,0,' + dm.toFixed(2) + ')),url(\'' + o.img + '\');background-size:cover;background-position:50% ' + pos + ';';
   }
 
+  /* v5.8.13: posisi data = waktu sinkron terakhir (atau sekarang) */
+  function posData() { try { var t = S.lastSync ? new Date(S.lastSync) : new Date(), b = L(['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+    return ' · ' + L('posisi ', 'as of ') + t.getDate() + ' ' + b[t.getMonth()] + ' ' + t.getFullYear() + ', ' + ('0' + t.getHours()).slice(-2) + '.' + ('0' + t.getMinutes()).slice(-2); } catch (e) { return ''; } }
   /* ---------- kartu ---------- */
   function card(c, d) {
     if (!SYN) setTimeout(syncUp, 2500);
-    var id = c.id, hide = !!M.hide, v = c.tot, subj, label, l, r2 = [L('Valid from', 'Valid from'), '01/11/2025'], ph = bgGet(id), ic, title = c.n;
+    var id = c.id, hide = !!M.hide, v = c.tot, subj, label, l, r2 = [L('Valid from', 'Valid from'), '01/11/2025'], pos = posData(), ph = bgGet(id), ic, title = c.n;
     if (id === 'nw') {
       var y = ytd(d), up = y && y.d >= 0;
       subj = esc(S.owner && S.owner !== 'Semua' ? S.owner : ((S.M && S.M.users) || [S.cfg.user]).slice(0, 2).reverse().join(' & '));
-      label = L('Total kekayaan bersih', 'Total net worth'); ic = 'NW';
-      l = [L('Kenaikan', 'Growth'), y ? (hide ? '••••' : (up ? '+' : '−') + 'Rp ' + short(Math.abs(y.d)) + (y.p == null ? '' : ' · ' + Math.abs(y.p).toFixed(1).replace('.', L(',', '.')) + '%')) : '–'];
+      label = L('Total kekayaan bersih', 'Total net worth') + pos; ic = 'NW';
+      l = [L('Kenaikan sejak 1 Jan', 'Growth since 1 Jan'), y ? (hide ? '••••' : (up ? '+' : '−') + 'Rp ' + short(Math.abs(y.d)) + (y.p == null ? '' : ' · ' + Math.abs(y.p).toFixed(1).replace('.', L(',', '.')) + '%')) : '–'];
     } else if (id === 'aset') {
-      subj = nSub('aset') + L(' kelompok', ' groups'); label = L('Total aset', 'Total assets'); ic = IC.trend || '▲'; l = [L('Jumlah akun', 'Accounts'), nAkun('aset') + L(' akun', '')];
+      subj = nSub('aset') + L(' kelompok', ' groups'); label = L('Total aset', 'Total assets') + pos; ic = IC.trend || '▲'; l = [L('Jumlah akun', 'Accounts'), nAkun('aset') + L(' akun', '')];
     } else if (id === 'bud') {
       subj = esc(c.s); label = c.lbl; ic = c.ic; l = c.l; r2 = c.r; if (hide) v = 'Rp ••••';
     } else if (id === 'inc' || id === 'exp') {
@@ -83,7 +86,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
       var up2 = c.ch != null && c.ch >= 0, good = id === 'inc' ? up2 : !up2;
       l = [L('vs ', 'vs ') + c.prevName + (c.now ? L(' (tgl sama)', ' (same day)') : ''), c.ch == null ? '–' : (hide ? '••••' : (up2 ? '▲ +' : '▼ ') + Math.abs(c.ch).toFixed(1).replace('.', L(',', '.')) + '%')]; r2 = [L('Periode', 'Period'), c.s];
     } else {
-      subj = L('Utang & cicilan', 'Debts & loans'); label = L('Total liabilitas', 'Total liabilities'); ic = IC.loan || '▼'; l = [L('Jumlah akun', 'Accounts'), nAkun('liab') + L(' akun', '')];
+      subj = L('Utang & cicilan', 'Debts & loans'); label = L('Total liabilitas', 'Total liabilities') + pos; ic = IC.loan || '▼'; l = [L('Jumlah akun', 'Accounts'), nAkun('liab') + L(' akun', '')];
     }
     var eye = '<button class="v5b v50-eye" data-m="eye" aria-label="' + L('Sembunyikan saldo', 'Hide balance') + '">' + (hide ? IC.eyeoff : IC.eye) + '</button>';
     return '<div class="v50-cd k-' + id + (ph ? ' hasph' : '') + '" data-v50="' + id + '"' + (id === 'nw' ? '' : ' role="button" tabindex="0"') + ' style="' + bgCss(ph) + '">' +
@@ -255,7 +258,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v50'] = '5.3.1';
   function wpHTML() {
     var names = {cahaya: L('Cahaya', 'Glow'), garis: L('Garis', 'Lines'), gelombang: L('Gelombang', 'Waves'), foto: L('Foto', 'Photo')};
     var tiles = WPS.map(function (k) { return '<button class="v5wt' + (WT.t === k ? ' on' : '') + '" data-v50x="wpsel" data-id="' + k + '"><span style="background:' + wpLayers(k === 'foto' ? WT : {t: k}) + ',linear-gradient(160deg,var(--wal1),var(--wal2))"></span>' + names[k] + '</button>'; }).join('');
-    return '<h3 class="x-sh-t">' + L('Latar & wallpaper', 'Background & wallpaper') + '</h3><div class="x-sh-s">' + L('Lengkung tetap; isinya bisa diganti. Berlaku di Beranda dan Transaksi, tersimpan di perangkat ini.', 'The curve stays; its fill can change. Applies to Home and Transactions, saved on this device.') + '</div><div class="v5wg">' + tiles + '</div>' +
+    return '<h3 class="x-sh-t">' + L('Latar & wallpaper', 'Background & wallpaper') + '</h3><div class="x-sh-s">' + (X.gl && X.gl.on() ? L('Dengan gaya kaca, foto menjadi latar seluruh aplikasi (HP & desktop) dengan blur dan gelap yang bisa diatur. Pilihan lain = campuran navy-maroon. Tersimpan di perangkat ini.', 'With the glass style the photo becomes the whole-app background, with adjustable blur and darkness. Other options = navy-maroon mix. Saved on this device.') : L('Lengkung tetap; isinya bisa diganti. Berlaku di Beranda dan Transaksi, tersimpan di perangkat ini.', 'The curve stays; its fill can change. Applies to Home and Transactions, saved on this device.')) + '</div><div class="v5wg">' + tiles + '</div>' +
       '<div class="v5prow"><label class="v5pb">' + ICON.img + ' ' + L('Pilih foto sendiri', 'Choose own photo') + '<input type="file" accept="image/*" hidden data-v50w="1"></label></div>' +
       (WT.t === 'foto' && WT.img ? '<div class="x-fld"><label>' + L('Kegelapan', 'Darkness') + ' · <span id="v5wd">' + (WT.dim == null ? 38 : WT.dim) + '</span>%</label><input type="range" min="0" max="80" value="' + (WT.dim == null ? 38 : WT.dim) + '" data-v50y="dim" class="x-rng"></div><div class="x-fld"><label>Blur · <span id="v5wb">' + (+WT.blur || 0) + '</span>px</label><input type="range" min="0" max="20" value="' + (+WT.blur || 0) + '" data-v50y="blur" class="x-rng"></div>' : '') +
       Z.foot('<button class="x-b2" data-v50x="wpcancel">' + L('Batal', 'Cancel') + '</button>', '<button class="x-b1" data-v50x="wpsave">' + L('Terapkan', 'Apply') + '</button>');
