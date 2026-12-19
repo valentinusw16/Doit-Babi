@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['q590'] = '5.9.5';
-/* Do it v5.9.5 - gaya Kaca (ala iOS), lapisan tampilan saja.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['q590'] = '5.9.6';
+/* Do it v5.9.6 - gaya Kaca (ala iOS), lapisan tampilan saja.
    Pengaturan per perangkat (localStorage): doit_gl ('0' = mati), doit_glf (huruf: jakarta bawaan | figtree | inter | poppins), doit_glic (ikon: kaca | aksen).
    Penguji perangkat boleh menimpa lewat window.__GL / __GLF / __GLIC.
    Isi: huruf, kartu kaca (.glc), ikon Menu Cepat, bilah atas kaca saat digulir, bilah bawah menyusut jadi tombol Catat,

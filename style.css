@@ -3,16 +3,16 @@
 
 /* Tema 1: Merah muda (bawaan) */
 :root, :root[data-theme="rose"] {
-  --bg: #fbf3f4; --card: #ffffff; --ink: #2a1218; --muted: #5f444c; --line: #f0dfe2;
-  --accent: #c0275f; --accent-ink: #ffffff; --accent-soft: #fbe1e8; --toast: #2a1218;
-  --in: #0b7a43; --out: #b9381f; --warn: #9a5b00; --warn-soft: #fff1d6; --err-soft: #fde4e1;
+  --bg: #F7F3F6; --card: #ffffff; --ink: #2A1A2C; --muted: #66506A; --line: #E8DEE5;
+  --accent: #6F1D4A; --accent-ink: #ffffff; --accent-soft: #EBDDE6; --toast: #2A1A2C;
+  --in: #2F8F3E; --out: #D64545; --warn: #9a5b00; --warn-soft: #fff1d6; --err-soft: #fde4e1;
 }
 
 /* Tema 2: Navy */
 :root[data-theme="navy"] {
-  --bg: #f5efeb; --card: #ffffff; --ink: #1f2c3a; --muted: #46596a; --line: #dfe5ea;
-  --accent: #2f4156; --accent-ink: #ffffff; --accent-soft: #c8d9e6; --toast: #1f2c3a;
-  --in: #1f7a55; --out: #b4452f; --warn: #9a5b00; --warn-soft: #fff1d6; --err-soft: #fde4e1;
+  --bg: #F6F3EC; --card: #ffffff; --ink: #14202E; --muted: #46556A; --line: #E2DDD0;
+  --accent: #1B2A4A; --accent-ink: #ffffff; --accent-soft: #DCE2EE; --toast: #14202E;
+  --in: #2F8F3E; --out: #D64545; --warn: #9a5b00; --warn-soft: #fff1d6; --err-soft: #fde4e1;
 }
 
 /* Tema 3: Monokrom */

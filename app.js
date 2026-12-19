@@ -1598,7 +1598,7 @@
     btn.disabled = true; btn.textContent = t('setup.checking');
     S.cfg = {url: url, key: key, user: ''};
     api('ping').then(function (r) {
-      S.cfg.user = r.user; lsSet('kk.cfg', S.cfg);
+      S.cfg.user = r.user; S.owner = r.user; lsSet('kk.cfg', S.cfg);
       S.tx = {}; S.master = null; S.queue = []; S.rev = 0; S.mrev = 0; S.prev = 0; S.rencana = []; S.act = []; S.epoch = r.epoch != null ? r.epoch : null;
       pushSentinelOnce(); render(); return syncNow({full: true, master: true});
     }).catch(function (e) {
@@ -1609,6 +1609,7 @@
     applyTheme();
     S.cfg = lsGet('kk.cfg');
     if (!S.cfg) { render(); return; }
+    if (S.cfg.user) S.owner = S.cfg.user;   // v5.9.6: Beranda mulai dari data pribadi akun yang masuk
     pushSentinelOnce();
     DB.get('state').then(function (st) {
       if (st && st.user === S.cfg.user) {

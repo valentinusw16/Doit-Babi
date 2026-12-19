@@ -72,8 +72,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42'] = '4.2.0';
   X.m4.header = function (title) {
     if (S.tab !== 'beranda' || S.page) return hd0.apply(this, arguments);
     var h = hd0.apply(this, arguments), us = (S.M && S.M.users) || [S.cfg.user], all = (!S.owner || S.owner === 'Semua') && us.length > 1, who = all ? us.slice(0, 2).reverse() : [I.curUser()], un = X.unreadCount() + (X.rem ? X.rem.count() : 0);
-    return '<div class="m-top x-top"><div class="m-tl"><button class="m-avs" data-m="user" aria-label="' + esc(T('usr')) + '">' + who.map(function (u) { return I.avp(u); }).join('') + '</button><button id="sync" class="m-sync" data-act="sync"><i></i></button></div>' +
-      '<div class="m-tr"><div class="x-cap m-panel"><div class="x-clk">' + clk() + '</div><i class="x-vd"></i><button class="x-bell' + (un ? ' has' : '') + '" id="m-bell" data-x="ling" aria-label="' + esc(X.t('pg.notif')) + '">' + IC.bell + (un ? '<b class="m-bd">' + (un > 99 ? '99+' : un) + '</b>' : '') + '</button></div></div></div>';
+    var me = (S.cfg && S.cfg.user) || '', hid = false, sh = !S.owner || S.owner === 'Semua', img = X.foto && X.foto.avImg ? X.foto.avImg(me) : '';
+    try { hid = localStorage.getItem('doit_hide') === '1'; } catch (e) {}
+    var ICU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14c2.6.1 4.5 1.8 4.5 4.5"/></svg>',
+      ICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (hid ? '<path d="M4 4l16 16"/>' : '') + '</svg>';
+    return '<div class="m-top x-top"><div class="m-tl"><button class="m-avs" data-x="ganti" aria-label="Ganti akun. Masuk sebagai ' + esc(me) + '"><span class="m-avp">' + (img ? '<img src="' + esc(img) + '" alt="">' : esc(String(me).slice(0, 2))) + '</span></button><button id="sync" class="m-sync" data-act="sync"><i></i></button></div>' +
+      '<div class="m-tr"><div class="x-cap mk-cap m-panel">' +
+      '<button type="button" class="mk-ib" data-x="bers" aria-pressed="' + sh + '" aria-label="' + (sh ? 'Data bersama. Ketuk untuk data pribadi' : 'Data pribadi. Ketuk untuk data bersama') + '" title="' + (sh ? 'Data bersama' : 'Data pribadi') + '">' + ICU + '</button>' +
+      '<button type="button" class="mk-ib" data-m="eye" aria-pressed="' + hid + '" aria-label="' + (hid ? 'Nominal disembunyikan. Ketuk untuk menampilkan' : 'Nominal tampil. Ketuk untuk menyembunyikan') + '" title="' + (hid ? 'Tampilkan nominal' : 'Sembunyikan nominal') + '">' + ICE + '</button>' +
+      '<button class="x-bell' + (un ? ' has' : '') + '" id="m-bell" data-x="ling" aria-label="' + esc(X.t('pg.notif')) + (un ? ', ' + un + ' belum dibaca' : '') + '">' + IC.bell + (un ? '<b class="m-bd">' + (un > 99 ? '99+' : un) + '</b>' : '') + '</button></div></div></div>';
   };
 
   var hdW = X.m4.header;

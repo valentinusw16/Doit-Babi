@@ -1,4 +1,4 @@
-/* Do it v5.9.5 - gaya Kaca (ala iOS). Hanya lapisan tampilan: aktif bila <html class="gl">.
+/* Do it v5.9.6 - gaya Kaca (ala iOS). Hanya lapisan tampilan: aktif bila <html class="gl">.
    - Wallpaper: campuran navy + maroon di atas putih lembut, atau foto sendiri (blur + gelap) dari Pengaturan.
    - Kartu di halaman = kaca buram tanpa blur sungguhan (hemat GPU); blur sungguhan hanya bilah bawah, bilah atas saat digulir, dan sheet.
    - Ikon Menu Cepat: 2 pilihan (data-glic = kaca | aksen). Huruf: pilihan di q590.js (data-glf).
@@ -8,8 +8,8 @@ html.gl{--gl-u:#2f4156;--gl-u2:#5a7fb0;--gl-nv:#2f4f86;--gl-mr:#8a2443;--gl-base
   --gl-card:rgba(255,255,255,.68);--gl-card2:rgba(255,255,255,.82);--gl-edge:rgba(255,255,255,.78);
   --gl-sh:0 1px 1px rgba(20,22,30,.04),0 10px 28px -10px rgba(20,22,30,.16);
   --gl-ink:#15181d;--gl-mut:#5d636d;--gl-spring:cubic-bezier(.34,1.45,.64,1);--gl-ease:cubic-bezier(.2,.8,.2,1)}
-html.gl[data-theme="rose"]{--gl-u:#7d1f3a;--gl-u2:#b34a63}
-html.gl[data-theme="navy"]{--gl-u:#2f4156;--gl-u2:#5a7fb0}
+html.gl[data-theme="rose"]{--gl-u:#6F1D4A;--gl-u2:#8F3066;--gl-nv:#8F3066;--gl-mr:#6F1D4A;--gl-base:#F4F0F3}
+html.gl[data-theme="navy"]{--gl-u:#1B2A4A;--gl-u2:#2A4170;--gl-nv:#2A4170;--gl-mr:#3A4F7A;--gl-base:#F3F1EC}
 html.gl[data-theme="mono"]{--gl-u:#2b2b2b;--gl-u2:#7a7a7a}
 
 /* ---------- wallpaper ---------- */

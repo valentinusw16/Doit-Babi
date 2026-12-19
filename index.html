@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Do it</title>
-<meta name="theme-color" content="#fbf3f4">
+<meta name="theme-color" content="#F6F3EC">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,125 +15,91 @@
 <link rel="icon" href="icon-192.png">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('kk.pref')||'{}'),d=document.documentElement,m=p.mode||'auto';
 d.setAttribute('data-theme',(p.theme&&p.theme!=='auto')?p.theme:'rose');d.setAttribute('data-gaya',p.gaya==='bersih'?'bersih':'kaca');d.setAttribute('data-sb',p.sb||'auto');d.setAttribute('lang',p.lang||'id');d.setAttribute('data-dark',(m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))?'1':'0');}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement,L=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+localStorage.setItem('doit_hide','1');
+var c=L('kk.cfg'),a=L('kk.accts'),sk=sessionStorage.getItem('lg.skip')==='1';
+if(((c&&c.user)||(a&&a.length))&&!sk){var u=((c&&c.user)||(a&&a[0]&&a[0].user)||''),mj=/manjiro/i.test(u),p=L('kk.pref')||{},m=p.mode||'auto',
+dk=window.innerWidth>=1100||m==='dark'||(m!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+d.classList.add('lg-on');d.style.setProperty('--lg-boot',dk?(mj?'#1A1118':'#0D1320'):(mj?'#F7F3F6':'#F6F3EC'));}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=5.9.5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&display=swap">
+<link rel="stylesheet" href="style.css?v=5.9.6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="v400.css?v=5.9.5">
-<link rel="stylesheet" href="v405.css?v=5.9.5">
-<link rel="stylesheet" href="v405t.css?v=5.9.5">
-<link rel="stylesheet" href="v405w.css?v=5.9.5">
-<link rel="stylesheet" href="v42.css?v=5.9.5">
-<link rel="stylesheet" href="v453.css?v=5.9.5">
-<link rel="stylesheet" href="v50.css?v=5.9.5">
-<link rel="stylesheet" href="v51.css?v=5.9.5">
-<link rel="stylesheet" href="a525.css?v=5.9.5">
-<link rel="stylesheet" href="q590.css?v=5.9.5">
-<link rel="stylesheet" href="dk591.css?v=5.9.5">
-<style id="sp6css">#sp6{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;touch-action:manipulation}#sp6 text{stroke:none!important;paint-order:normal!important}#sp6 svg{width:min(100vw,440px);height:auto;display:block;stroke:none;stroke-width:0;flex:none}</style>
+<link rel="stylesheet" href="v400.css?v=5.9.6">
+<link rel="stylesheet" href="v405.css?v=5.9.6">
+<link rel="stylesheet" href="v405t.css?v=5.9.6">
+<link rel="stylesheet" href="v405w.css?v=5.9.6">
+<link rel="stylesheet" href="v42.css?v=5.9.6">
+<link rel="stylesheet" href="v453.css?v=5.9.6">
+<link rel="stylesheet" href="v50.css?v=5.9.6">
+<link rel="stylesheet" href="v51.css?v=5.9.6">
+<link rel="stylesheet" href="a525.css?v=5.9.6">
+<link rel="stylesheet" href="q590.css?v=5.9.6">
+<link rel="stylesheet" href="dk591.css?v=5.9.6">
+<link rel="stylesheet" href="r596.css?v=5.9.6">
+
 </head>
 <body>
-<div id="sp6" aria-hidden="true"><svg viewBox="170 10 340 300"><g id="s6D"><path fill="#fff" fill-rule="evenodd" d="M42 20 H68 A40 40 0 0 1 68 100 H42 Q32 100 32 90 V30 Q32 20 42 20 Z M56 35 H68 A25 25 0 0 1 68 85 H56 Q50 85 50 79 V41 Q50 35 56 35 Z"/><g id="s6gap" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"><path d="M32.0 79.0 L35.0 79.1 L37.9 79.2 L40.7 79.2 L43.5 79.0 L46.2 78.8 L48.7 78.4 L51.2 78.0 L53.6 77.4 L56.0 76.8 L58.2 76.0 L60.3 75.1 L62.4 74.0 L64.3 72.9 L66.2 71.6 L68.0 70.2 L69.6 68.7 L71.2 67.1 L72.6 65.3 L64.4 59.7 L63.5 61.0 L62.6 62.2 L61.6 63.4 L60.5 64.6 L59.2 65.6 L57.9 66.6 L56.5 67.6 L54.9 68.4 L53.2 69.2 L51.3 70.0 L49.4 70.7 L47.3 71.2 L45.1 71.7 L42.7 72.2 L40.3 72.5 L37.7 72.8 L34.9 72.9 L32.0 73.0 Z"/><path d="M75.9 67.6 L75.8 51.8 L61.1 57.4 Z"/></g><g id="s6arr" fill="#F59E0B" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"><path d="M32.0 79.0 L35.0 79.1 L37.9 79.2 L40.7 79.2 L43.5 79.0 L46.2 78.8 L48.7 78.4 L51.2 78.0 L53.6 77.4 L56.0 76.8 L58.2 76.0 L60.3 75.1 L62.4 74.0 L64.3 72.9 L66.2 71.6 L68.0 70.2 L69.6 68.7 L71.2 67.1 L72.6 65.3 L64.4 59.7 L63.5 61.0 L62.6 62.2 L61.6 63.4 L60.5 64.6 L59.2 65.6 L57.9 66.6 L56.5 67.6 L54.9 68.4 L53.2 69.2 L51.3 70.0 L49.4 70.7 L47.3 71.2 L45.1 71.7 L42.7 72.2 L40.3 72.5 L37.7 72.8 L34.9 72.9 L32.0 73.0 Z"/><path d="M75.9 67.6 L75.8 51.8 L61.1 57.4 Z"/></g></g><defs><clipPath id="s6wc"><rect id="s6wcr" x="0" y="0" width="0" height="300"/></clipPath></defs><g clip-path="url(#s6wc)"><text id="s6t" stroke="none" style="stroke:none" font-family="Poppins,'Plus Jakarta Sans',system-ui,sans-serif" font-weight="700" font-size="66" fill="#fff" letter-spacing="-1">o &#305;t</text></g><path id="s6trk" fill="none" stroke="none"/><path id="s6gtr" fill="none" stroke="#000" stroke-linecap="butt"/><g id="s6hbg" opacity="0"><path d="M-1 -9 L11 0 L-1 9 Z" fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="round"/></g><path id="s6tr1" fill="none" stroke="#F59E0B" stroke-linecap="round" opacity=".3"/><path id="s6tr2" fill="none" stroke="#F59E0B" stroke-linecap="butt"/><g id="s6hd" opacity="0"><path d="M-1 -9 L11 0 L-1 9 Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/></g><circle id="s6ring" r="7" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0"/><ellipse id="s6dot" rx="7" ry="7" fill="#F59E0B" opacity="0"/><text id="s6f" stroke="none" style="stroke:none" text-anchor="middle" font-family="Poppins,'Plus Jakarta Sans',system-ui,sans-serif" font-weight="600" font-size="17" fill="#d5dbe5" opacity="0">Financial</text></svg></div>
-<script>(function(){var $=function(i){return document.getElementById(i)},sp=$('sp6');if(!sp)return;
-var Dg=$('s6D'),gap=$('s6gap'),arr=$('s6arr'),oit=$('s6t'),wcr=$('s6wcr'),trk=$('s6trk'),gtr=$('s6gtr'),hbg=$('s6hbg'),tr1=$('s6tr1'),tr2=$('s6tr2'),hd=$('s6hd'),dot=$('s6dot'),ring=$('s6ring'),fin=$('s6f');
-function cl(x,a,b){return Math.max(a,Math.min(b,x))}function lerp(a,b,u){return a+(b-a)*u}
-function eio(u){u=cl(u,0,1);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2}function eo(u){u=cl(u,0,1);return 1-Math.pow(1-u,3)}
-function bk(u){u=cl(u,0,1);var c=1.7;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}function ein(u){u=cl(u,0,1);return u*u}
-var G,raf=0,T0=0,exitAt=-1,done=false,skip=false,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function layout(){var cap=48,sF=cap/80,base=160;oit.setAttribute('x',0);oit.setAttribute('y',base);var tw=oit.getComputedTextLength(),dw=76*sF,W=dw+1+tw,x0=340-W/2;
- var tx=x0+dw+1;oit.setAttribute('x',tx);var dotX;try{var e2=oit.getExtentOfChar(2),cv=document.createElement('canvas').getContext('2d');cv.font='700 66px Poppins';var mm=cv.measureText('ı');dotX=e2.x+((mm.actualBoundingBoxRight||17)-(mm.actualBoundingBoxLeft||-4))/2}catch(e){dotX=tx+oit.getSubStringLength(0,2)+10}
- return{fD:{x:x0-32*sF,y:base-100*sF,s:sF},tx:tx,tw:tw,dotX:dotX,dotY:base-47,base:base}}
-function frame(t){var g=G,pop=cl(t/.45,0,1),ps=lerp(.82,1,bk(pop)),mv=eio((t-.75)/.6),cs=1.25*ps;
- var s=lerp(cs,g.fD.s,mv),x=lerp(340-70*cs,g.fD.x,mv),y=lerp(150-60*cs,g.fD.y,mv);
- Dg.setAttribute('transform','translate('+x+' '+y+') scale('+s+')');
- var rv=eo((t-1.12)/.5);wcr.setAttribute('x',g.tx-4);wcr.setAttribute('width',(g.tw+12)*rv);oit.setAttribute('transform','translate('+(-14*(1-rv))+' 0)');
- var T=function(a,b){return{x:x+a*s,y:y+b*s}},B0=T(32,76),B1=T(50,76.5),B2=T(62,72),B3=T(68.5,62.5),E=T(71.3,58.4),P3={x:g.dotX,y:g.dotY};
- var dx=E.x-B3.x,dy=E.y-B3.y,dn=Math.hypot(dx,dy);dx/=dn;dy/=dn;var C1={x:E.x+dx*70,y:E.y+dy*70},C2={x:P3.x-10,y:P3.y-110};
- var bd='M'+B0.x+' '+B0.y+' C'+B1.x+' '+B1.y+' '+B2.x+' '+B2.y+' '+B3.x+' '+B3.y+' L'+E.x+' '+E.y,d=bd+' C'+C1.x+' '+C1.y+' '+C2.x+' '+C2.y+' '+P3.x+' '+P3.y;
- var L0=1.45,L1=2.3,fl=cl((t-L0)/(L1-L0),0,1),ft=fl<.5?4*fl*fl*fl:1-Math.pow(-2*fl+2,2.2)/2,go=t>=L0;
- arr.style.opacity=go?0:1;gap.style.opacity=go?0:1;
- if(!go||fl>=1){tr1.setAttribute('d','');tr2.setAttribute('d','');gtr.setAttribute('d','');hd.style.opacity=0;hbg.style.opacity=0}
- else{trk.setAttribute('d',bd);var Lb=trk.getTotalLength();trk.setAttribute('d',d);var LEN=trk.getTotalLength(),hh=lerp(Lb,LEN,ft),tl=lerp(Lb,12,Math.pow(fl,.7)),t2=Math.max(0,hh-tl),t1=Math.max(0,hh-tl*1.7);
-  tr2.setAttribute('stroke-width',(7*s).toFixed(2));tr1.setAttribute('stroke-width',(3*s).toFixed(2));
-  [[tr1,t1],[tr2,t2]].forEach(function(p){p[0].setAttribute('d',d);p[0].style.strokeDasharray=(hh-p[1])+' '+(LEN+50);p[0].style.strokeDashoffset=-p[1]});
-  var ge=Math.min(hh,Lb+4);if(t2<ge){gtr.setAttribute('d',d);gtr.setAttribute('stroke-width',(17*s).toFixed(2));gtr.style.strokeDasharray=(ge-t2)+' '+(LEN+50);gtr.style.strokeDashoffset=-t2}else gtr.setAttribute('d','');
-  var pt=trk.getPointAtLength(hh),pb=trk.getPointAtLength(Math.max(0,hh-2)),ang=Math.atan2(pt.y-pb.y,pt.x-pb.x)*180/Math.PI,hs=s*1.05*lerp(1,.6,ein(cl((fl-.75)/.25,0,1)));
-  var tf='translate('+pt.x+' '+pt.y+') rotate('+ang+') scale('+hs+')';hd.setAttribute('transform',tf);hd.style.opacity=1;hbg.setAttribute('transform',tf);hbg.style.opacity=hh<Lb+22?1:0}
- if(t>=L1){var lp=cl((t-L1)/.45,0,1),sx,sy;if(lp<.25){var q=lp/.25;sx=lerp(.7,1.45,q);sy=lerp(.7,.6,q)}else{var q2=eo((lp-.25)/.75),w=Math.sin(q2*Math.PI*2)*(1-q2)*.18;sx=lerp(1.45,1,q2)-w;sy=lerp(.6,1,q2)+w}
-  dot.style.opacity=1;dot.setAttribute('cx',g.dotX);dot.setAttribute('cy',g.dotY+7*(1-sy));dot.setAttribute('rx',7*sx);dot.setAttribute('ry',7*sy);
-  var rp=eo(cl((t-L1)/.5,0,1));ring.setAttribute('cx',g.dotX);ring.setAttribute('cy',g.dotY);ring.setAttribute('r',7+16*rp);ring.style.opacity=(1-rp)*.6}else{dot.style.opacity=0;ring.style.opacity=0}
- var fp=eo((t-2.45)/.6);fin.setAttribute('x',340);fin.setAttribute('y',g.base+27+(1-fp)*5);fin.style.opacity=fp;fin.setAttribute('letter-spacing',lerp(8,4,fp))}
-function ready(){return !document.querySelector('#app .splash')}
-function dotPx(){var r=sp.querySelector('svg').getBoundingClientRect(),k=r.width/340;return{x:r.left+(G.dotX-170)*k,y:r.top+(G.dotY-10)*k}}
-function loop(now){if(done)return;var t=(now-T0)/1000;
- if(exitAt<0){frame(Math.min(t,3.2));if((t>=3.05&&ready())||t>7||skip)exitAt=t}
- else{if(skip&&exitAt<3)frame(3.2);var ex=t-exitAt,p=dotPx(),R=Math.hypot(innerWidth,innerHeight)*1.1,r=lerp(0,R,eio(ex/.6));
-  var m='radial-gradient(circle at '+p.x+'px '+p.y+'px, transparent '+r+'px, #000 '+(r+1)+'px)';sp.style.webkitMaskImage=m;sp.style.maskImage=m;
-  if(ex>.62){done=true;if(sp.parentNode)sp.parentNode.removeChild(sp);return}}
- raf=requestAnimationFrame(loop)}
-sp.addEventListener('click',function(){if((performance.now()-T0)>500)skip=true});
-function start(){if(G)return;G=layout();if(reduce){frame(3.2);T0=performance.now()-3000}else T0=performance.now();raf=requestAnimationFrame(loop)}
-try{G=null;var f=document.fonts&&document.fonts.load?document.fonts.load('700 66px Poppins','o ıt'):null;if(f)f.then(start,start);setTimeout(start,700);if(!f)start()}catch(e){if(sp.parentNode)sp.parentNode.removeChild(sp)}
-})();</script>
 <div id="app"><div class="splash">Memuat…<div id="rescue" style="display:none;margin-top:18px;font-size:14px;line-height:1.5;padding:0 24px">Aplikasi belum tampil. Biasanya karena file lama masih tersimpan di HP.<br><button onclick="doitRescue()" style="margin-top:12px;padding:11px 18px;border-radius:12px;border:0;background:#c0275f;color:#fff;font:inherit;font-weight:700">Muat ulang bersih</button></div></div></div>
 <div id="overlay"></div>
 <div id="overlay2"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="core.js?v=5.9.5"></script>
-<script src="core2.js?v=5.9.5"></script>
-<script src="i18n.js?v=5.9.5"></script>
-<script src="i18n2.js?v=5.9.5"></script>
-<script src="i18n3.js?v=5.9.5"></script>
-<script src="jpg.js?v=5.9.5"></script>
-<script src="app.js?v=5.9.5"></script>
-<script src="plan.js?v=5.9.5"></script>
-<script src="port.js?v=5.9.5"></script>
-<script src="chart.js?v=5.9.5"></script>
-<script src="analisis.js?v=5.9.5"></script>
-<script src="lap.js?v=5.9.5"></script>
-<script src="foto.js?v=5.9.5"></script>
-<script src="ikon.js?v=5.9.5"></script>
-<script src="logo.js?v=5.9.5"></script>
-<script src="viz.js?v=5.9.5"></script>
-<script src="desk.js?v=5.9.5"></script>
-<script src="calc.js?v=5.9.5"></script>
-<script src="saldo.js?v=5.9.5"></script>
-<script src="v35.js?v=5.9.5"></script>
-<script src="ubah.js?v=5.9.5"></script>
-<script src="v36.js?v=5.9.5"></script>
-<script src="v361.js?v=5.9.5"></script>
-<script src="v37.js?v=5.9.5"></script>
-<script src="v371.js?v=5.9.5"></script>
-<script src="v400.js?v=5.9.5"></script>
-<script src="v405ce.js?v=5.9.5"></script>
-<script src="v422c.js?v=5.9.5"></script>
-<script src="v405t.js?v=5.9.5"></script>
-<script src="v405o.js?v=5.9.5"></script>
-<script src="v405w.js?v=5.9.5"></script>
-<script src="v42.js?v=5.9.5"></script>
-<script src="v42p.js?v=5.9.5"></script>
-<script src="v42r.js?v=5.9.5"></script>
-<script src="v42k.js?v=5.9.5"></script>
-<script src="v453.js?v=5.9.5"></script>
-<script src="v480.js?v=5.9.5"></script>
-<script src="v490.js?v=5.9.5"></script>
-<script src="v50.js?v=5.9.5"></script>
-<script src="v520.js?v=5.9.5"></script>
-<script src="a525.js?v=5.9.5"></script>
-<script src="f526.js?v=5.9.5"></script>
-<script src="u527.js?v=5.9.5"></script>
-<script src="b528.js?v=5.9.5"></script>
-<script src="e529.js?v=5.9.5"></script>
-<script src="g530.js?v=5.9.5"></script>
-<script src="k566.js?v=5.9.5"></script>
-<script src="k567.js?v=5.9.5"></script>
-<script src="s530.js?v=5.9.5"></script>
-<script src="n532.js?v=5.9.5"></script>
-<script src="n534.js?v=5.9.5"></script>
-<script src="p550.js?v=5.9.5"></script>
-<script src="q590.js?v=5.9.5"></script>
-<script src="dk591.js?v=5.9.5"></script>
+<script src="core.js?v=5.9.6"></script>
+<script src="core2.js?v=5.9.6"></script>
+<script src="i18n.js?v=5.9.6"></script>
+<script src="i18n2.js?v=5.9.6"></script>
+<script src="i18n3.js?v=5.9.6"></script>
+<script src="jpg.js?v=5.9.6"></script>
+<script src="app.js?v=5.9.6"></script>
+<script src="plan.js?v=5.9.6"></script>
+<script src="port.js?v=5.9.6"></script>
+<script src="chart.js?v=5.9.6"></script>
+<script src="analisis.js?v=5.9.6"></script>
+<script src="lap.js?v=5.9.6"></script>
+<script src="foto.js?v=5.9.6"></script>
+<script src="ikon.js?v=5.9.6"></script>
+<script src="logo.js?v=5.9.6"></script>
+<script src="viz.js?v=5.9.6"></script>
+<script src="desk.js?v=5.9.6"></script>
+<script src="calc.js?v=5.9.6"></script>
+<script src="saldo.js?v=5.9.6"></script>
+<script src="v35.js?v=5.9.6"></script>
+<script src="ubah.js?v=5.9.6"></script>
+<script src="v36.js?v=5.9.6"></script>
+<script src="v361.js?v=5.9.6"></script>
+<script src="v37.js?v=5.9.6"></script>
+<script src="v371.js?v=5.9.6"></script>
+<script src="v400.js?v=5.9.6"></script>
+<script src="v405ce.js?v=5.9.6"></script>
+<script src="v422c.js?v=5.9.6"></script>
+<script src="v405t.js?v=5.9.6"></script>
+<script src="v405o.js?v=5.9.6"></script>
+<script src="v405w.js?v=5.9.6"></script>
+<script src="v42.js?v=5.9.6"></script>
+<script src="v42p.js?v=5.9.6"></script>
+<script src="v42r.js?v=5.9.6"></script>
+<script src="v42k.js?v=5.9.6"></script>
+<script src="v453.js?v=5.9.6"></script>
+<script src="v480.js?v=5.9.6"></script>
+<script src="v490.js?v=5.9.6"></script>
+<script src="v50.js?v=5.9.6"></script>
+<script src="v520.js?v=5.9.6"></script>
+<script src="a525.js?v=5.9.6"></script>
+<script src="f526.js?v=5.9.6"></script>
+<script src="u527.js?v=5.9.6"></script>
+<script src="b528.js?v=5.9.6"></script>
+<script src="e529.js?v=5.9.6"></script>
+<script src="g530.js?v=5.9.6"></script>
+<script src="k566.js?v=5.9.6"></script>
+<script src="k567.js?v=5.9.6"></script>
+<script src="s530.js?v=5.9.6"></script>
+<script src="n532.js?v=5.9.6"></script>
+<script src="n534.js?v=5.9.6"></script>
+<script src="p550.js?v=5.9.6"></script>
+<script src="q590.js?v=5.9.6"></script>
+<script src="dk591.js?v=5.9.6"></script>
+<script src="r596.js?v=5.9.6"></script>
 <script>
 (function () {
   window.doitRescue = function () {

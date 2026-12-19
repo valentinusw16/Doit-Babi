@@ -1,5 +1,5 @@
-if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['dk591'] = '5.9.5';
-/* Do it v5.9.5 - Desktop baru (mockup). Layar >= 1100 px: kerangka web-dashboard sendiri (#dk) di atas data yang sama.
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['dk591'] = '5.9.6';
+/* Do it v5.9.6 - Desktop baru (mockup). Layar >= 1100 px: kerangka web-dashboard sendiri (#dk) di atas data yang sama.
    - Sidebar hitam-kaca berisi semua modul; bilah atas: judul, cari (Ctrl K), jam, panel samping, lonceng, Catat (N).
    - Beranda: KPI analis (Net Worth, arus kas, tingkat tabungan, ketahanan dana darurat), tren 12 bulan, komposisi aset,
      pengeluaran per kategori vs rata-rata 3 bulan, kalender pengeluaran, transaksi terbaru, pengingat, rencana.
@@ -291,21 +291,24 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['dk591'] = '5.9.5';
     var side = '<aside class="dk-side"><div class="dk-brand"><img src="icon-192.png" alt=""><div><b>Do it</b><small>Financial</small></div></div>' +
       NAV.map(function (s) { return '<div class="dk-sec">' + s[0] + '</div>' + s[1].map(function (i) { return '<button class="dk-nav' + (D.page === i[0] ? ' on' : '') + '" data-dk="go" data-v="' + i[0] + '" title="' + esc(i[1]) + '">' + i[2] + '<span>' + esc(i[1]) + '</span>' + (i[0] === 'home' && rc ? '<i class="bd">' + rc + '</i>' : '') + '</button>'; }).join(''); }).join('') +
       '<div class="grow"></div><button class="dk-colb" data-dk="col">' + I.col + '<span>' + L('Ciutkan menu', 'Collapse') + '</span></button></aside>';
-    var sub = D.page === 'home' ? L('Ringkasan keuangan ', 'Overview · ') + (o === 'Semua' ? 'Manjiro & Mukijo' : o) : D.page === 'tx' ? L('Semua transaksi, bisa dicari & difilter', 'All entries') : D.page === 'set' ? L('Tampilan & wallpaper', 'Appearance & wallpaper') : L('Rancangan layar lebar', 'Wide layout');
-    var top = '<div class="dk-top">' + (hosting() ? '<div class="dk-crumb">' + esc(navName(D.page)) + '</div>' : '<div><h1>' + esc(navName(D.page)) + '</h1><div class="sub">' + esc(sub) + '</div></div>') + '<!--x--><div style="display:none"><h1>' + esc(navName(D.page)) + '</h1><div class="sub">' + esc(sub) + '</div></div><span class="sp"></span><label class="dk-search">' + I.srch + '<input id="dkq" placeholder="' + L('Cari transaksi, kategori, toko…', 'Search…') + '" value="' + esc(D.q) + '"><kbd>Ctrl K</kbd></label><div class="dk-clock" id="dkclk">' + clock() + '</div><button class="dk-ib' + (D.panel && D.panel !== 'tx' ? ' on' : '') + '" data-dk="panel" data-v="rem" title="' + L('Panel samping', 'Side panel') + '">' + I.side + '</button><button class="dk-ib" data-dk="panel" data-v="rem" title="' + L('Pengingat', 'Reminders') + '">' + I.bell + (rc ? '<i class="bd">' + rc + '</i>' : '') + '</button>' + prof() + '</div>';
+    var sub = D.page === 'home' ? L('Ringkasan keuangan ', 'Overview · ') + (o === 'Semua' ? ((X.S.M && X.S.M.users) || []).slice(0, 2).reverse().join(' & ') : o) : D.page === 'tx' ? L('Semua transaksi, bisa dicari & difilter', 'All entries') : D.page === 'set' ? L('Tampilan & wallpaper', 'Appearance & wallpaper') : L('Rancangan layar lebar', 'Wide layout');
+    var top = '<div class="dk-top">' + (hosting() ? '<div class="dk-crumb">' + esc(navName(D.page)) + '</div>' : '<div><h1>' + esc(navName(D.page)) + '</h1><div class="sub">' + esc(sub) + '</div></div>') + '<!--x--><div style="display:none"><h1>' + esc(navName(D.page)) + '</h1><div class="sub">' + esc(sub) + '</div></div><span class="sp"></span><label class="dk-search">' + I.srch + '<input id="dkq" placeholder="' + L('Cari transaksi, kategori, toko…', 'Search…') + '" value="' + esc(D.q) + '"><kbd>Ctrl K</kbd></label>' + bersBtn() + eyeBtn() + '<button class="dk-ib" data-dk="panel" data-v="rem" title="' + L('Pengingat', 'Reminders') + '">' + I.bell + (rc ? '<i class="bd">' + rc + '</i>' : '') + '</button>' + prof() + '</div>';
     var body = hosting() ? '' : D.page === 'home' ? home() : D.page === 'tx' ? txPage() : D.page === 'set' ? setPage() : planPage(D.page);
     return side + '<button class="dk-fab" data-dk="catat">' + I.plus + L('Catat', 'Log') + '<kbd>N</kbd></button><div class="dk-main"><div class="dk-scroll" id="dkscr">' + top + body + '</div><aside class="dk-panel">' + panel() + '</aside></div>';
   }
 
-  var UC = {Mukijo: '#2f4156', Manjiro: '#7d1f3a'};
-  function av(u) { return '<span class="dk-av" style="background:' + (UC[u] || '#5d636d') + '">' + esc(String(u).charAt(0)) + '</span>'; }
+  var UC = {Mukijo: '#1B2A4A', Manjiro: '#6F1D4A'};
+  function av(u) { return '<span class="dk-av" style="background:' + (UC[u] || '#3B4A5E') + '">' + esc(String(u).slice(0, 2)) + '</span>'; }
+  var SVU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14c2.6.1 4.5 1.8 4.5 4.5"/></svg>';
+  function hidOn() { try { return localStorage.getItem('doit_hide') === '1'; } catch (e) { return false; } }
+  function bersBtn() { var sh = owner() === 'Semua'; return '<button type="button" class="dk-ib mk-dk" data-dk="bers" aria-pressed="' + sh + '" aria-label="' + (sh ? 'Data bersama. Klik untuk data pribadi' : 'Data pribadi. Klik untuk data bersama') + '" title="' + (sh ? 'Data bersama' : 'Data pribadi') + '">' + SVU + '</button>'; }
+  function eyeBtn() { var h = hidOn(); return '<button type="button" class="dk-ib mk-dk" data-m="eye" aria-pressed="' + h + '" aria-label="' + (h ? 'Nominal disembunyikan. Klik untuk menampilkan' : 'Nominal tampil. Klik untuk menyembunyikan') + '" title="' + (h ? 'Tampilkan nominal' : 'Sembunyikan nominal') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (h ? '<path d="M4 4l16 16"/>' : '') + '</svg></button>'; }
   function prof() {
-    var users = (X.S.M && X.S.M.users) || [], o = owner(), me = (X.S.cfg && X.S.cfg.user) || '';
-    var avs = o === 'Semua' ? users.slice(0, 2).map(av).join('') : av(o);
-    var nm = o === 'Semua' ? users.slice(0, 2).reverse().join(' & ') : o;
-    var pop = D.pop ? '<div class="dk-pop"><div class="lbl">' + L('Tampilkan data', 'Show data for') + '</div>' + ['Semua'].concat(users).map(function (u) { return '<button class="it' + (o === u ? ' on' : '') + '" data-dk="who" data-v="' + esc(u) + '"><span class="dk-avs">' + (u === 'Semua' ? users.slice(0, 2).map(av).join('') : av(u)) + '</span>' + (u === 'Semua' ? L('Bersama', 'Both') : esc(u)) + (o === u ? '<span class="ck">✓</span>' : '') + '</button>'; }).join('') + '<hr><button class="it" data-dk="go" data-v="set">' + I.set + L('Pengaturan akun', 'Account settings') + '</button><div class="lbl">' + L('Masuk sebagai ', 'Signed in as ') + esc(me) + '</div></div>' : '';
-    return '<div class="dk-prof"><button class="dk-pb" data-dk="prof"><span class="dk-avs">' + avs + '</span><span class="nm"><b>' + esc(nm) + '</b><small>' + (o === 'Semua' ? L('Mode bersama', 'Shared view') : L('Mode pribadi', 'Personal view')) + ' ▾</small></span></button>' + pop + '</div>';
+    var o = owner(), me = (X.S.cfg && X.S.cfg.user) || '';
+    var pop = D.pop ? '<div class="dk-pop"><button class="it" data-dk="go" data-v="set">' + I.set + L('Pengaturan akun', 'Account settings') + '</button><button class="it" data-x="ganti">' + L('Ganti akun', 'Switch account') + '</button><hr><div class="lbl">' + L('Masuk sebagai ', 'Signed in as ') + esc(me) + '</div></div>' : '';
+    return '<div class="dk-prof"><button class="dk-pb" data-dk="prof"><span class="dk-avs">' + av(me) + '</span><span class="nm"><b>' + esc(me) + '</b><small>' + (o === 'Semua' ? L('Data bersama', 'Shared data') : L('Data pribadi', 'Personal data')) + ' ▾</small></span></button>' + pop + '</div>';
   }
+
   var root = null, last = '';
   function render() {
     if (!want() || !X.S || !X.S.cfg || !X.S.master) { if (root) { root.remove(); root = null; document.body.classList.remove('dk', 'dk-host'); } return; }
@@ -337,6 +340,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['dk591'] = '5.9.5';
     else if (a === 'close') { D.panel = null; D.sel = null; render(); }
     else if (a === 'col') { D.col = !D.col; syncW(); render(); }
     else if (a === 'tf') { D.tf = v; render(); }
+    else if (a === 'bers') { var me0 = X.S.cfg && X.S.cfg.user; X.S.owner = owner() === 'Semua' ? me0 : 'Semua'; if (X.render) X.render(); render(); }
     else if (a === 'who') { X.S.owner = v; D.pop = false; if (X.render) X.render(); render(); }
     else if (a === 'prof') { D.pop = !D.pop; render(); }
     else if (a === 'car') { var c = document.getElementById('dkcar'); if (c) c.scrollBy({left: +v * c.clientWidth * .7, behavior: 'smooth'}); }
