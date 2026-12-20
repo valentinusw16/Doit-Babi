@@ -974,8 +974,7 @@ details.adv { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 
   html[data-sbs]:not([data-view="beranda"]):not([data-view="transaksi"]) main > .insgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 14px; }
 }
 
-/* v3.4.2: tanpa animasi sama sekali */
-html *, html *::before, html *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+/* v5.9.7: aturan 'tanpa animasi sama sekali' (v3.4.2) dihapus; gerak diatur per komponen dan menghormati prefers-reduced-motion */
 
 .g2, .g3 { display: block; } .g2 > .card + .card, .g3 > div + div { margin-top: 10px; }
 @media not all { .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; } .g2 > .card, .g2 > .card + .card, .g3 > div, .g3 > div + div { margin-top: 0; } .g2 .stk-svg { max-height: 360px; } }
