@@ -56,7 +56,45 @@
       });
       arr.sort(function (a, b) { return b.n - a.n; }); return arr.slice(0, n);
     }
-    function barangSaran(q) { var l = hist(G.jenis === 'masuk' ? 'Income' : 'Expense', 40, function (t) { return t.Barang; }).map(function (x) { return {nama: x.t.Barang, kode: x.t.KodeAkun, dompet: x.t.Dompet, jml: Number(x.t.Jumlah)}; }); q = (q || '').toLowerCase(); if (q) l = l.filter(function (x) { return x.nama.toLowerCase().indexOf(q) >= 0; }); return l.slice(0, 8); }
+    /* 6.0.2 saran kebiasaan per langkah: tiap jawaban hanya mengisi langkahnya sendiri. Urutan saran memakai jawaban sebelumnya, jam, dan nominal. */
+    var HJ = {keluar: 'Expense', masuk: 'Income', transfer: 'Transfer'};
+    var HCH = {keluar: ['untuk', 'toko', 'lokasi', 'kat', 'sub', 'akun'], masuk: ['untuk', 'dari', 'kat', 'sub', 'akun'], transfer: ['akun', 'akun2', 'admin']};
+    var HGEN = {untuk: 1, kat: 1, sub: 1, akun: 1};
+    function jamB(h) { return h < 4 ? 'malam' : h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam'; }
+    function habVal(f, t) { switch (f) { case 'untuk': return t.Barang || ''; case 'toko': case 'dari': return t.Toko || ''; case 'lokasi': return t.Lokasi || ''; case 'kat': return grupOf(t.KodeAkun) || ''; case 'sub': return t.KodeAkun || ''; case 'akun': return t.Dompet || ''; case 'akun2': return t.DompetTujuan || ''; case 'admin': return String(Number(t.BiayaAdmin) || 0); } return ''; }
+    function habAns(f) { var d = G.d; if (f === 'kat') return d.grup || ''; if (f === 'sub') return d.kode || ''; if (f === 'admin') return String(d.admin || 0); return String(d[f] || ''); }
+    function habRank(field, min) {
+      var r0 = {list: [], lv: 0, nb: jamB(new Date().getHours())};
+      if (!G || !HJ[G.jenis]) return r0;
+      var ch0 = HCH[G.jenis], ix = ch0.indexOf(field); if (ix < 0) return r0;
+      var ctx = ch0.slice(0, ix).filter(function (f) { return G.done[f] && !G.skip[f] && habAns(f) !== ''; });
+      var lim = plus(-90), jj = HJ[G.jenis], jm = G.d.jml || 0, mn = min || 2;
+      var rows = C.recent(S.tx, function (t) { return t.Jenis === jj && mine(t) && String(t.Waktu).substr(0, 10) >= lim; }, 600);
+      for (var k = ctx.length; k >= 0; k--) {
+        if (k === 0 && !HGEN[field]) break;
+        var cs = ctx.slice(0, k), map = {}, arr = [];
+        rows.forEach(function (t) {
+          for (var i = 0; i < cs.length; i++) { if (habVal(cs[i], t).toLowerCase() !== habAns(cs[i]).toLowerCase()) return; }
+          var v = habVal(field, t); if (!v && field !== 'admin') return;
+          var key = v.toLowerCase(), o = map[key]; if (!o) { o = map[key] = {v: v, n: 0, s: 0, b: 0, t: t}; arr.push(o); }
+          var w = 1; if (jamB(parseInt(String(t.Waktu).substr(11, 2), 10) || 0) === r0.nb) { w += 1.5; o.b++; }
+          if (jm && field !== 'admin' && field !== 'akun2') { var rr = Math.abs(Number(t.Jumlah) - jm) / jm; if (rr <= 0.25) w += 1.5; else if (rr <= 0.5) w += 0.5; }
+          o.n++; o.s += w;
+        });
+        arr = arr.filter(function (o) { return o.n >= mn; }).sort(function (a, b) { return b.s - a.s || b.n - a.n; });
+        if (arr.length) return {list: arr, lv: k, nb: r0.nb};
+      }
+      return r0;
+    }
+    function habWhy(o, r) { return o.n + '\u00D7' + (o.b / o.n >= 0.5 ? ' \u00B7 ' + r.nb : ''); }
+    function habChips(step) {
+      var r = habRank(step); if (!r.list.length) return '';
+      return '<div class="g2-sc g2-hab"><p class="g2-lb">' + (r.lv ? 'Biasanya setelah jawabanmu tadi' : 'Biasanya saat ' + r.nb) + '</p><div class="g2-ch">' + r.list.slice(0, 3).map(function (o) { return ch('hab', o.v, o.v, habWhy(o, r), false, ' data-s="' + step + '"'); }).join('') + '</div></div>';
+    }
+    function barangSaran(q) {
+      q = (q || '').toLowerCase(); var r = habRank('untuk', q ? 1 : 2);
+      return r.list.map(function (o) { return {nama: o.v, jml: Number(o.t.Jumlah), why: habWhy(o, r)}; }).filter(function (x) { return !q || x.nama.toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
+    }
     function sinceM() { return today().substr(0, 7) + '-01'; }
 
     /* ---------- model alur ---------- */
@@ -257,7 +295,7 @@
     }
     function sugHTML(q) {
       var l = barangSaran(q).slice(0, 3); if (!l.length) return '<p class="g2-hl">Belum ada saran yang cocok</p>';
-      return l.map(function (x, i) { return '<button type="button" class="g2-sg" data-g2="sug" data-i="' + i + '"><b>' + esc(x.nama) + '</b><span>' + rp(x.jml) + '</span></button>'; }).join('');
+      return l.map(function (x, i) { return '<button type="button" class="g2-sg" data-g2="sug" data-i="' + i + '"><b>' + esc(x.nama) + '</b><span>' + rp(x.jml) + '</span><small>' + esc(x.why) + '</small></button>'; }).join('');
     }
     /* akun */
     function need() { var d = G.d, j = G.jenis, t = d.tipe; if (j === 'keluar') return d.mode === 'dibayarin' ? 0 : d.jml; if (j === 'transfer') return d.jml + d.admin; if (j === 'utang' && t !== 'baru') return d.jml; if (j === 'piutang' && t === 'baru') return d.jml; return 0; }
@@ -268,8 +306,9 @@
       function logo(w) { var k = kelompok(w), f = (w.Nama.split(' ')[0] || ''), t = (/^[A-Z]{2,4}$/.test(f) ? f : f.charAt(0).toUpperCase() + (w.Nama.split(' ')[1] || '').charAt(0).toUpperCase()).slice(0, 3); return '<i class="g2-lg k-' + esc(String(k).replace(/[^A-Za-z]/g, '')) + '" aria-hidden="true">' + esc(t) + '</i>'; }
       function row(w) { var kur = isSrc && (sm[w.Nama] || 0) < need(); return '<button type="button" class="g2-r g2-ar' + (w.Nama === cur ? ' on' : '') + '" data-g2="pick" data-v="' + esc(w.Nama) + '">' + logo(w) + '<span class="g2-an"><b>' + esc(w.Nama) + '</b>' + (w.Pemilik !== user() ? '<small>' + esc(w.Pemilik) + '</small>' : (kur ? '<small><em class="g2-lo">Saldo kurang</em></small>' : '')) + '</span><span class="g2-am">' + rp(sm[w.Nama] || 0) + (w.Pemilik !== user() && kur ? '<small><em class="g2-lo">Saldo kurang</em></small>' : '') + '</span></button>'; }
       var h = '';
-      if (!q) { var top = hist(G.jenis === 'transfer' ? 'Transfer' : (G.jenis === 'masuk' ? 'Income' : 'Expense'), 6, function (t) { return t.Dompet; }).map(function (x) { return ws.filter(function (w) { return w.Nama === x.k; })[0]; }).filter(Boolean).slice(0, 3);
-        if (top.length) h += '<p class="g2-lb">Paling sering dipakai</p><div class="g2-lst">' + top.map(row).join('') + '</div>'; }
+      if (!q) { var hr = habRank(step === 'akun2' ? 'akun2' : 'akun'), top = hr.list.map(function (o) { return ws.filter(function (w) { return w.Nama === o.v; })[0]; }).filter(Boolean).slice(0, 3), tl = hr.lv ? 'Biasanya setelah jawabanmu tadi' : 'Biasanya saat ' + hr.nb;
+        if (!top.length && step !== 'akun2') { top = hist(G.jenis === 'transfer' ? 'Transfer' : (G.jenis === 'masuk' ? 'Income' : 'Expense'), 6, function (t) { return t.Dompet; }).map(function (x) { return ws.filter(function (w) { return w.Nama === x.k; })[0]; }).filter(Boolean).slice(0, 3); tl = 'Paling sering dipakai'; }
+        if (top.length) h += '<p class="g2-lb">' + tl + '</p><div class="g2-lst">' + top.map(row).join('') + '</div>'; }
       KELO.forEach(function (k) { var l = ws.filter(function (w) { return kelompok(w) === k; }); if (l.length) h += '<p class="g2-lb">' + KEL[k] + '</p><div class="g2-lst">' + l.map(row).join('') + '</div>'; });
       var other = ws.filter(function (w) { return KELO.indexOf(kelompok(w)) < 0; }); if (other.length) h += '<p class="g2-lb">Lainnya</p><div class="g2-lst">' + other.map(row).join('') + '</div>';
       return h;
@@ -333,18 +372,19 @@
         case 'jml':
           var l = (j === 'utang' || j === 'piutang') && d.tipe === 'pelunasan' ? {sisa: loanTotal()} : null;
           return h + ER + (l ? head(true, 'Boleh dicicil, sisa ' + rp(l.sisa)) : '') + (l ? '<div class="g2-row">' + ch('semua', String(l.sisa), 'Lunasi semua', rp(l.sisa), false) + '</div>' : '') + calcHTML();
-        case 'untuk': return h + ER + barHTML(qText('untuk')) + (((j === 'keluar' || j === 'masuk') && barangSaran('').length) ? '<div class="g2-sc g2-sgw"><p class="g2-lb">Saran dari kebiasaan (contoh, bisa diubah)</p><div id="g2-sug" class="g2-cards">' + sugHTML('') + '</div></div>' : '');
-        case 'toko': case 'lokasi': case 'dari': case 'cat': return h + ER + barHTML(qText(step)) + ((step === 'toko' || step === 'lokasi' || step === 'dari') ? '' : skipBtn(step));
+        case 'untuk': return h + ER + barHTML(qText('untuk')) + (((j === 'keluar' || j === 'masuk') && barangSaran('').length) ? '<div class="g2-sc g2-sgw"><p class="g2-lb">Biasanya saat ' + habRank('untuk').nb + (G.d.jml ? ' dengan nominal sekitar ini' : '') + '</p><div id="g2-sug" class="g2-cards">' + sugHTML('') + '</div></div>' : '');
+        case 'toko': case 'lokasi': case 'dari': case 'cat': return h + ER + barHTML(qText(step)) + ((step === 'toko' || step === 'lokasi' || step === 'dari') ? habChips(step) : skipBtn(step));
         case 'kat':
           var gs = [], seen = {}, kk = kats(j === 'masuk' ? 'Income' : 'Expense'); kk.forEach(function (k) { if (!seen[k.Kategori]) { seen[k.Kategori] = 1; gs.push(k.Kategori); } });
-          var fr = hist(j === 'masuk' ? 'Income' : 'Expense', 40, function (t) { return grupOf(t.KodeAkun); }).map(function (x) { return x.k; }).slice(0, 4), hs = '';
-          if (d.sug && grupOf(d.sug)) hs += '<p class="g2-lb">Disarankan</p><div class="g2-ch">' + ch('kat', grupOf(d.sug), grupOf(d.sug), 'dari catatan sebelumnya', d.grup === grupOf(d.sug)) + '</div>';
-          if (fr.length) hs += '<p class="g2-lb">Paling sering</p><div class="g2-ch">' + fr.map(function (g) { return ch('kat', g, g, '', d.grup === g); }).join('') + '</div>';
+          var hk = habRank('kat'), hs = '';
+          if (hk.list.length) hs += '<p class="g2-lb">' + (hk.lv ? 'Biasanya setelah jawabanmu tadi' : 'Biasanya saat ' + hk.nb) + '</p><div class="g2-ch">' + hk.list.slice(0, 3).map(function (o) { return ch('kat', o.v, o.v, habWhy(o, hk), d.grup === o.v); }).join('') + '</div>';
+          else { var fr = hist(j === 'masuk' ? 'Income' : 'Expense', 40, function (t) { return grupOf(t.KodeAkun); }).map(function (x) { return x.k; }).slice(0, 4); if (fr.length) hs += '<p class="g2-lb">Paling sering</p><div class="g2-ch">' + fr.map(function (g) { return ch('kat', g, g, '', d.grup === g); }).join('') + '</div>'; }
           return h + ER + head(true, 'Pilih kelompoknya') + '<div class="g2-sc">' + hs + '<p class="g2-lb">Semua</p><div class="g2-ch">' + gs.map(function (g) { return ch('kat', g, g, '', d.grup === g); }).join('') + '</div></div>';
-        case 'sub': var so = subOpts(d.grup);
-          return h + ER + head(true, d.grup) + '<div class="g2-sc"><div class="g2-ch">' + so.map(function (k) { return ch('sub', k.KodeAkun, k.SubKategori || k.Kategori, d.sug === k.KodeAkun ? 'disarankan' : '', d.kode === k.KodeAkun); }).join('') + '</div></div>';
+        case 'sub': var so = subOpts(d.grup), hb = habRank('sub'), hm = {}; hb.list.forEach(function (o) { hm[o.v] = habWhy(o, hb); });
+          so = so.filter(function (k) { return hm[k.KodeAkun]; }).sort(function (a, b) { return hb.list.map(function (o) { return o.v; }).indexOf(a.KodeAkun) - hb.list.map(function (o) { return o.v; }).indexOf(b.KodeAkun); }).concat(so.filter(function (k) { return !hm[k.KodeAkun]; }));
+          return h + ER + head(true, d.grup) + '<div class="g2-sc"><div class="g2-ch">' + so.map(function (k) { return ch('sub', k.KodeAkun, k.SubKategori || k.Kategori, hm[k.KodeAkun] ? 'biasanya ' + hm[k.KodeAkun] : '', d.kode === k.KodeAkun); }).join('') + '</div></div>';
         case 'akun': case 'akun2': return h + ER + head(true, 'Saldo ditampilkan di tiap akun') + '<div id="g2-al" class="g2-sc">' + akunList(step, '') + '</div>' + pasBtn() + barHTML('Cari akun');
-        case 'admin': return h + ER + head(false, 'Pilih, atau ketik angka lain') + '<div class="g2-row">' + [[0, 'Tanpa biaya'], [2500, 'Rp 2.500'], [6500, 'Rp 6.500']].map(function (x) { return ch('admin', String(x[0]), x[1], '', d.admin === x[0] && G.done.admin); }).join('') + '</div>' + barHTML('Biaya admin lain', true);
+        case 'admin': return h + ER + head(false, 'Pilih, atau ketik angka lain') + '<div class="g2-row">' + (function () { var hr = habRank('admin'), seen = {}, out = []; hr.list.slice(0, 3).forEach(function (o) { var n = Number(o.v); seen[n] = 1; out.push([n, n ? rp(n) : 'Tanpa biaya', habWhy(o, hr)]); }); [[0, 'Tanpa biaya'], [2500, 'Rp 2.500'], [6500, 'Rp 6.500']].forEach(function (x) { if (!seen[x[0]] && out.length < 4) out.push([x[0], x[1], '']); }); return out; })().map(function (x) { return ch('admin', String(x[0]), x[1], x[2], d.admin === x[0] && G.done.admin); }).join('') + '</div>' + barHTML('Biaya admin lain', true);
         case 'dana': var gl = goals().filter(function (g) { return (g.dompet || []).indexOf(d.akun2) >= 0; });
           return h + ER + head(false, 'Akun ' + d.akun2 + ' terhubung ke') + '<div class="g2-row">' + gl.map(function (g) { return ch('dana', g.nama, g.nama, '', d.dana === g.nama); }).join('') + '</div>' + skipBtn('dana');
         case 'tgl': return h + ER + '<div class="g2-sc">' + calHTML('back', d.tgl || today()) + '</div>';
@@ -614,7 +654,8 @@
       else if (a === 'calcsend') calcSend();
       else if (a === 'calctoggle') { G.calc = !G.calc; try { localStorage.setItem('g2.calc', G.calc ? '1' : '0'); } catch (x) {} if (!G.calc && hasOp()) { var cv = evalE(G.expr); G.expr = (!isNaN(cv) && cv > 0) ? String(Math.round(cv)) : ''; G.exprKeep = ''; } setErr(''); var keepE = G.expr; renderDock('jml'); G.expr = keepE; calcDisp(); }
       else if (a === 'semua') { G.expr = v; G.exprKeep = ''; setErr(''); calcDisp(); }
-      else if (a === 'sug') { var bs = barangSaran((q1('#g2-in') || {}).value || '')[+ex.getAttribute('data-i')]; if (bs) { d.untuk = bs.nama; G.done.untuk = true; if (kObj(bs.kode)) { d.kode = bs.kode; d.grup = grupOf(bs.kode); G.done.kat = true; G.done.sub = true; } var w0 = S.M.dompet[bs.dompet]; if (w0 && (w0.Pemilik === user() || G.pasangan) && (kelompok(w0) !== 'Investasi' || G.jenis === 'masuk')) { d.akun = bs.dompet; G.done.akun = true; } replay(); proceed(); } }
+      else if (a === 'sug') { var bs = barangSaran((q1('#g2-in') || {}).value || '')[+ex.getAttribute('data-i')]; if (bs) { d.untuk = bs.nama; ans('untuk'); } }
+      else if (a === 'hab') { var hs = ex.getAttribute('data-s'); if (hs && v) { d[hs] = v; ans(hs); } }
       else if (a === 'kat') { d.grup = v; ans('kat'); }
       else if (a === 'sub') { d.kode = v; ans('sub'); }
       else if (a === 'pick') { if (G.dockStep === 'akun2') d.akun2 = v; else d.akun = v; ans(G.dockStep); }
@@ -660,7 +701,7 @@
     document.addEventListener('click', function (e) { if (!root || !G || !e.target.closest) return; var b = e.target.closest('#g2 .g2-send'); if (b && b.form && b.form.getAttribute('data-g2form')) { e.preventDefault(); doSubmit(); } }, true);
     function submitText() {
       var st = G.dockStep, d = G.d, inp = q1('#g2-in'), v = inp ? inp.value.trim() : '';
-      if (st === 'untuk') { if (!v) { setErr('Isi dulu. Ketik, atau pilih saran di atas.'); return; } d.untuk = v; var sg = barangSaran(v).filter(function (x) { return x.nama.toLowerCase() === v.toLowerCase(); })[0]; if (sg && !G.done.sub) d.sug = sg.kode; ans('untuk'); }
+      if (st === 'untuk') { if (!v) { setErr('Isi dulu. Ketik, atau pilih saran di atas.'); return; } d.untuk = v; ans('untuk'); }
       else if (st === 'toko' || st === 'lokasi' || st === 'dari' || st === 'cat') { if (!v) { if (st === 'toko' || st === 'lokasi' || st === 'dari') { setErr('Isi dulu, tidak boleh kosong.'); return; } skipOpt(); return; } d[st] = v; ans(st); }
       else if (st === 'akun' || st === 'akun2') { var l = S.M.dompetAktif.filter(function (w) { return w.Nama.toLowerCase().indexOf(v.toLowerCase()) >= 0 && (w.Pemilik === user() || G.pasangan); }); if (!v || !l.length) { setErr(v ? 'Tidak ada akun yang cocok.' : 'Ketik nama akun, atau pilih dari daftar.'); return; } var pick = l[0].Nama; if (st === 'akun2') d.akun2 = pick; else d.akun = pick; ans(st); }
       else if (st === 'pihak') { var p = pihakPool().filter(function (x) { return x.Nama.toLowerCase().indexOf(v.toLowerCase()) >= 0; }); if (!v || !p.length) { setErr('Nama tidak ditemukan. Nama baru ditambah dari Daftar.'); return; } d.pihak = p[0].Nama; ans('pihak'); }
