@@ -846,6 +846,29 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['b528'] = '5.3.0';
     return out;
   }
   function openRem(r) { if (r.appr) { Z.go('bud'); setTimeout(function () { reshow(apprHTML(r.appr)); }, 250); return; } if (r.own2) { U.own = r.own2; Z.go('bud'); return; } PS.step = -1; PS.k = ''; Z.go(r.go || 'b5'); }
+  /* v6.0.3: bantuan untuk Catat mode chat: pos budget yang akan menampung transaksi (otomatis atau pilihan), dan menautkannya setelah tersimpan */
+  function posFor(x, opt) {
+    opt = opt || {}; var o = x.PemilikDompet || me(), k = C2.monthKey(x.Waktu), E = eff(o, k), D = E && E.d;
+    if (!D || !D.lines || !D.lines.length) return {state: 'nodoc', lines: [], k: k, own: o};
+    var kk = x.Jenis === 'Income' ? 'in' : x.Jenis === 'Transfer' ? 'sav' : 'out';
+    var t = Object.assign({Status: 'Aktif', Catatan: '', Barang: '', Toko: '', Tag: ''}, x, {ID: '__g2tmp', PemilikDompet: o});
+    var ig = opt.ignoreId ? S.tx[opt.ignoreId] : null, ps = ig && ig.Status, D2 = D;
+    if (opt.link) { D2 = clone(D); D2.links = Object.assign({}, D2.links || {}); D2.links.__g2tmp = opt.link; }
+    var Q = null; S.tx.__g2tmp = t; if (ig) ig.Status = 'Dibatalkan'; MC = {};
+    try { Q = calc(D2, k); } catch (e) { Q = null; } finally { delete S.tx.__g2tmp; if (ig) ig.Status = ps; MC = {}; }
+    if (!Q) return {state: 'nodoc', lines: [], k: k, own: o};
+    var hit = null; D.lines.forEach(function (l) { var r = Q.R[l.id]; if (r && r.tx.indexOf(t) >= 0) hit = l; });
+    var amt = +t.Jumlah || 0, cand = D.lines.filter(function (l) { return l.k === kk; }).map(function (l) { var r = Q.R[l.id], mine = r.tx.indexOf(t) >= 0; return {id: l.id, n: l.n, k: l.k, m: l.m, pagu: pagu(l, k), used: r.used - (mine ? amt : 0)}; });
+    var ch = hit ? cand.filter(function (c) { return c.id === hit.id; })[0] : null;
+    return {state: opt.link === 'none' ? 'none' : (ch ? 'ok' : 'nopos'), line: ch || null, lines: cand, k: k, own: o, amt: amt, auto: !opt.link, tmp: E.st !== 'aktif'};
+  }
+  function linkTx(x, ch) {
+    if (!x || !ch) return; var k = C2.monthKey(x.Waktu), o = x.PemilikDompet || me(), d = doc(o, k), val = ch === 'none' ? 'none' : {l: ch.l, i: ch.i != null ? ch.i : null, q: +ch.q || 0};
+    if (d && d.status === 'aktif' && o === me()) { var d1 = clone(d); d1.links = d1.links || {}; d1.links[x.ID] = val; put(d1); }
+    else { var loc = lsGet(LK, {}); loc[x.ID] = val; lsSet(LK, loc); }
+    MC = {};
+  }
   X.b5 = {docs: docs, doc: doc, eff: eff, calc: calc, pagu: pagu, base: base, flow: flow, draft: draft, target: target, put: put, flush: flush, importOld: importOld, reminders: reminders, openRem: openRem,
     fOn: fOn, fAuto: fAuto, fVal: fVal, fPanel: fPanel, fPick: fPick, fSaved: fSaved, state: function () { return U; }, ps: function () { return PS; }, did: did, lst: lst, waText: waText, hasDocs: hasDocs, apprHTML: apprHTML};
+  X.b5.posFor = posFor; X.b5.linkTx = linkTx; X.b5.linkFor = function (x) { return linkOf(doc(x.PemilikDompet || me(), C2.monthKey(x.Waktu)), x.ID); };
 })();

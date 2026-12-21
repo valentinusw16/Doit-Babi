@@ -56,7 +56,7 @@
       });
       arr.sort(function (a, b) { return b.n - a.n; }); return arr.slice(0, n);
     }
-    /* 6.0.2 saran kebiasaan per langkah: tiap jawaban hanya mengisi langkahnya sendiri. Urutan saran memakai jawaban sebelumnya, jam, dan nominal. */
+    /* 6.0.3 saran kebiasaan per langkah: tiap jawaban hanya mengisi langkahnya sendiri. Urutan saran memakai jawaban sebelumnya, jam, dan nominal. */
     var HJ = {keluar: 'Expense', masuk: 'Income', transfer: 'Transfer'};
     var HCH = {keluar: ['untuk', 'toko', 'lokasi', 'kat', 'sub', 'akun'], masuk: ['untuk', 'dari', 'kat', 'sub', 'akun'], transfer: ['akun', 'akun2', 'admin']};
     var HGEN = {untuk: 1, kat: 1, sub: 1, akun: 1};
@@ -103,7 +103,7 @@
     var OPT = {toko: 'Tanpa toko', lokasi: 'Tanpa lokasi', dari: 'Tanpa nama', tgl: 'Hari ini', jam: 'Sekarang', tag: 'Tanpa event', cat: 'Tanpa catatan', dana: 'Tanpa dana tujuan', admin: 'Tanpa biaya'};
     var TXT = {untuk: 1, toko: 1, lokasi: 1, dari: 1, cat: 1};
     function newD() { return {tipe: '', mode: '', jml: 0, expr: '', untuk: '', toko: '', lokasi: '', dari: '', kode: '', grup: '', akun: '', akun2: '', admin: 0, dana: '', tgl: '', jam: '', tag: '', agenda: '', cat: '', pihak: '', pihaks: [], bagi: {}, loan: '', loans: [], tempo: '', sug: ''}; }
-    function newG() { var cm = false; try { cm = localStorage.getItem('g2.calc') === '1'; } catch (x) {} return {calc: cm, id: ++gseq, jenis: '', d: newD(), done: {}, skip: {}, asked: {}, cur: '', dockStep: '', edit: null, busy: false, full: 0, pasangan: false, cal: null, calFor: '', wh: null, saved: null, tj: false}; }
+    function newG() { var cm = false; try { cm = localStorage.getItem('g2.calc') === '1'; } catch (x) {} return {calc: cm, id: ++gseq, jenis: '', d: newD(), done: {}, skip: {}, asked: {}, cur: '', dockStep: '', edit: null, busy: false, full: 0, pasangan: false, cal: null, calFor: '', wh: null, saved: null, tj: false, pos: null, editId: null, init: null, g5: null}; }
     function seq() {
       var j = G.jenis, d = G.d, s = ['jenis']; if (!j) return s;
       if (j === 'keluar') { s.push('jml', 'mode', 'untuk', 'toko', 'lokasi', 'kat', 'sub'); if (tal()) s.push('pihak', 'bagi'); if (d.mode !== 'dibayarin') s.push('akun'); s.push('tgl', 'jam'); if (tal()) s.push('tempo'); if (evs().length) { s.push('tag'); if (d.tag) s.push('agenda'); } s.push('cat'); }
@@ -433,7 +433,7 @@
 
     /* ---------- alur percakapan ---------- */
     var PRE = null;
-    function ask(step) { if (PRE && step === 'akun' && G.d && !G.d.akun) { var pa = PRE.akun; PRE = null; G.d.akun = pa; G.cur = step; ans('akun'); return; } G.cur = step; topUpdate(); var gid = G.id; setTimeout(function () { if (!root || !G || G.id !== gid) return; say(step, function () { G.asked[step] = true; renderDock(step); }); }, rm() ? 0 : 240); }
+    function ask(step) { if (PRE && preApply(step)) return; G.cur = step; topUpdate(); var gid = G.id; setTimeout(function () { if (!root || !G || G.id !== gid) return; say(step, function () { G.asked[step] = true; renderDock(step); }); }, rm() ? 0 : 240); }
     function proceed() {
       G.edit = null; [].forEach.call(msgsEl().querySelectorAll('.editing'), function (b) { b.classList.remove('editing'); });
       reconcile(); var ns = nextStep();
@@ -486,7 +486,7 @@
       var sp = spent(d.grup), sisa = (+ln.jumlah || 0) - sp - myAmt();
       return hide() ? 'Terhitung di Budget ' + d.grup + ' bulan ini.' : 'Terhitung di Budget ' + d.grup + ' bulan ini. ' + (sisa >= 0 ? 'Sisa setelah ini ' + rp(sisa) + '.' : 'Melebihi budget ' + rp(-sisa) + '.');
     }
-    function budgetRow() {
+    function budgetRowOld() {
       var d = G.d, ln = rcl('anggaran').filter(function (l) { return l.aktif !== false && l.scope === 'grup' && l.key === d.grup && l.pemilik === user(); })[0];
       if (d.tag) return {v: 'Masuk event, di luar budget bulanan', c: '', m: true};
       if (!ln) return {v: 'Belum ada budget ' + d.grup, c: '', m: true};
@@ -516,16 +516,18 @@
         if (st === 'jml') v = (G.jenis === 'keluar' ? '\u2212' : '') + rp(d.jml);
         if (st === 'kat') { return; }
         if (st === 'sub') { st = 'kat'; v = katName(d.kode); }
+        if (!v && G.skip[st] && (st === 'untuk' || st === 'agenda')) v = 'Tidak diisi';
         o.push({s: st, l: st === 'kat' ? 'Kategori' : lbl(st), v: v, c: cls, m: !!G.skip[st]});
       });
-      if (G.jenis === 'keluar' && d.grup) { var bb = budgetRow(); var ix = -1; o.forEach(function (x, i) { if (x.s === 'kat') ix = i; }); o.splice(ix + 1, 0, {s: 'kat', l: 'Budget', v: bb.v, c: bb.c, m: bb.m}); }
+      var bkey = (G.jenis === 'keluar' || G.jenis === 'masuk') ? (d.grup ? 'kat' : '') : (G.jenis === 'transfer' && d.akun2 && G.done.akun2 ? 'akun2' : '');
+      if (bkey) { var bb = budgetRow(); if (bb) { var ix = -1; o.forEach(function (x, i) { if (x.s === bkey) ix = i; }); if (ix >= 0) o.splice(ix + 1, 0, {s: bb.s || 'pos', l: 'Budget', v: bb.v, c: bb.c || '', m: !!bb.m}); } }
       return {rows: o, bi: ''};
     }
     function showTinjau() {
       G.tj = true; G.cur = 'tinjau'; topUpdate(); var hk = isTxt(document.activeElement); hideDock(); if (hk) { try { document.activeElement.blur(); } catch (x) {} } kbNotify(false); setTimeout(fit, 60); var L = q1('.g2-tj'); if (!L) return; var r = rows(), w = warn();
-      L.innerHTML = '<div class="g2-top g2-tjt"><button type="button" class="g2-ib" data-g2="back" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Tinjau</h1><span class="g2-pg"></span></div><div class="g2-tjs"><h2 class="g2-h2">Periksa dulu sebelum disimpan</h2><div class="g2-card">' + r.rows.map(function (x) { return '<button type="button" class="g2-rw" data-g2="edit" data-v="' + x.s + '"><span>' + esc(x.l) + '</span><b class="' + x.c + (x.m ? ' mut' : '') + '">' + esc(x.v) + '</b><i class="g2-cv">' + CHEV + '</i></button>'; }).join('') + '</div>' +
+      L.innerHTML = '<div class="g2-top g2-tjt"><button type="button" class="g2-ib" data-g2="back" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Tinjau</h1><span class="g2-pg"></span></div><div class="g2-tjs"><h2 class="g2-h2">' + (G.editId ? 'Periksa perubahan' : 'Periksa dulu sebelum disimpan') + '</h2><div class="g2-card">' + r.rows.map(function (x) { return '<button type="button" class="g2-rw" data-g2="edit" data-v="' + x.s + '"><span>' + esc(x.l) + '</span><b class="' + x.c + (x.m ? ' mut' : '') + '">' + esc(x.v) + '</b><i class="g2-cv">' + CHEV + '</i></button>'; }).join('') + '</div>' +
         '<p class="g2-ef">' + esc(efek()) + '</p>' + (r.bi ? '<p class="g2-ef g2-bi2">' + esc(r.bi) + '</p>' : '') + (w ? '<p class="g2-wr" role="alert">' + esc(w) + '</p>' : '') + ((X.g4a && X.g4a.catat) ? X.g4a.catat(G.jenis, G.d) : '') + '<div id="g2-er" class="g2-er" role="alert" hidden></div></div>' +
-        '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="simpan">Simpan</button><button type="button" class="g2-pr2" data-g2="simpan2">Simpan dan catat lagi</button></div>';
+        '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="simpan">' + (G.editId ? 'Simpan perubahan' : 'Simpan') + '</button>' + '<button type="button" class="g2-skip" data-g2="tclose">' + (G.editId ? 'Batal, tidak jadi mengubah' : G.copy ? 'Batal, tidak jadi menyalin' : 'Batal') + '</button></div>';
       root.classList.add('tjon'); L.hidden = false; L.classList.remove('up'); void L.offsetWidth; L.classList.add('up'); sideUpdate();
     }
     function hideTinjau() { G.tj = false; var L = q1('.g2-tj'); if (L) L.hidden = true; root.classList.remove('tjon'); topUpdate(); }
@@ -540,7 +542,7 @@
       var j = G.jenis, d = G.d, out = [], tp = d.tempo, tag = d.tag ? '#' + d.tag : '';
       if (j === 'keluar' && !tal()) out.push(F({jenis: 'Expense', dompet: d.akun, kodeAkun: d.kode, jumlah: d.jml, barang: d.untuk.trim(), toko: d.toko, lokasi: d.lokasi, tag: tag, agenda: d.agenda, catatan: d.cat}));
       else if (j === 'masuk') out.push(F({jenis: 'Income', dompet: d.akun, kodeAkun: d.kode, jumlah: d.jml, barang: d.untuk.trim(), toko: d.dari, catatan: d.cat}));
-      else if (j === 'transfer') out.push(F({jenis: 'Transfer', dompet: d.akun, dompetTujuan: d.akun2, jumlah: d.jml, biayaAdmin: d.admin || '', catatan: catF()}));
+      else if (j === 'transfer') out.push(F({jenis: 'Transfer', dompet: d.akun, dompetTujuan: d.akun2, jumlah: d.jml, biayaAdmin: d.admin || '', barang: d.untuk || '', catatan: catF()}));
       else if (j === 'utang' || j === 'piutang') {
         if (d.tipe === 'baru') out.push(F({jenis: 'Utang/Piutang', subJenis: j === 'utang' ? 'Pinjam' : 'Beri pinjaman', dompet: d.akun, pihak: d.pihak, jumlah: d.jml, jatuhTempo: tp, barang: d.untuk.trim(), catatan: d.cat}));
         else { var rem = d.jml; loanSel().forEach(function (l) { if (rem <= 0) return; var pay = Math.min(rem, l.sisa); rem -= pay; out.push(F({jenis: 'Utang/Piutang', subJenis: j === 'utang' ? 'Bayar utang' : 'Terima pelunasan', dompet: d.akun, referensi: l.id, pihak: l.pihak, jumlah: pay, catatan: d.cat})); }); }
@@ -559,10 +561,17 @@
     function simpan(again) {
       var fs, xs = [], v = validate(); if (v) { setErr(v); return; }
       var ef0 = efek(), rows0 = rows().rows;
-      try { fs = build(); fs.forEach(function (f) { xs.push(C.makeTx(f, user(), S.M, S.tx, {})); }); } catch (e) { setErr(e.message || 'Belum bisa disimpan'); return; }
+      try { fs = build(); fs.forEach(function (f) { xs.push(C.makeTx(f, user(), S.M, S.tx, G.editId ? {ignoreId: G.editId} : {})); }); } catch (e) { setErr(e.message || 'Belum bisa disimpan'); return; }
       try { if (X.g4a) X.g4a.apply(G.jenis, G.d); } catch (e) {}
+      if (G.editId) {
+        var old = S.tx[G.editId]; if (!old || old.Status !== 'Aktif') { setErr('Transaksi yang dikoreksi sudah dibatalkan'); return; }
+        old.Status = 'Dibatalkan'; old._pendingBatal = true; var oldKid = S.tx[old.ID + '-F']; if (oldKid && oldKid.Status === 'Aktif') { oldKid.Status = 'Dibatalkan'; oldKid._pendingBatal = true; }
+        var x0 = xs[0]; x0._pending = true; S.tx[x0.ID] = x0; X.enqueue({action: 'koreksi', body: {id: G.editId, tx: C.toPayload(fs[0])}}); applyPos(x0);
+        var kid0 = C.feeTx(x0, S.M); if (kid0) { kid0._pending = true; S.tx[kid0.ID] = kid0; }
+        balCache = null; clearDraft(); try { X.touch && X.touch(); } catch (e) {} closeG(true); X.render(); toastMsg('Perubahan disimpan'); try { X.syncNow && X.syncNow(); } catch (e) {} return;
+      }
       window.__G2TX = window.__G2TX || {}; var ids = [];
-      fs.forEach(function (f, i) { var x = xs[i]; x._pending = true; S.tx[x.ID] = x; window.__G2TX[x.ID] = x; X.enqueue({action: 'tambah', body: {tx: C.toPayload(f)}}); ids.push(x.ID); });
+      fs.forEach(function (f, i) { var x = xs[i]; x._pending = true; S.tx[x.ID] = x; window.__G2TX[x.ID] = x; X.enqueue({action: 'tambah', body: {tx: C.toPayload(f)}}); ids.push(x.ID); if (i === 0) applyPos(x); });
       try { S.prefs.lastDompet = S.prefs.lastDompet || {}; fs.forEach(function (f) { if (f.dompet && f.jenis !== 'Utang/Piutang') S.prefs.lastDompet[f.jenis] = f.dompet; }); } catch (e) {}
       balCache = null; clearDraft(); var info = {ids: ids, n: fs.length, snap: {jenis: G.jenis, d: JSON.parse(JSON.stringify(G.d)), ef: ef0, rows: rows0}};
       clearTimeout(undoT); clearTimeout(syncT); lastSaved = info; X.render();
@@ -572,8 +581,8 @@
     }
     function showSaved(info) {
       G.tj = false; G.cur = 'saved'; var L = q1('.g2-tj'); var sn = info.snap; var main = sn.rows.filter(function (x) { return ['jml', 'untuk', 'akun', 'akun2', 'tgl', 'pihak'].indexOf(x.s) >= 0; });
-      L.innerHTML = '<div class="g2-tjs g2-ok"><div class="g2-chk">' + CHECK + '</div><h2 class="g2-h2">Tersimpan</h2>' + (info.n > 1 ? '<p class="g2-hl">Dicatat sebagai ' + info.n + ' baris yang saling terkait.</p>' : '') + '<div class="g2-card">' + main.map(function (x) { return '<div class="g2-rw2"><span>' + esc(x.l) + '</span><b class="' + x.c + '">' + esc(x.v) + '</b></div>'; }).join('') + '</div><p class="g2-ef">' + esc(sn.ef) + '</p><button type="button" class="g2-lk" data-g2="batal">Batalkan</button></div>' +
-        '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="lagi">Catat lagi</button><button type="button" class="g2-pr2" data-g2="dup">Duplikat transaksi ini</button><button type="button" class="g2-skip" data-g2="selesai">Selesai</button></div>';
+      L.innerHTML = '<div class="g2-tjs g2-ok"><div class="g2-chk">' + CHECK + '</div><h2 class="g2-h2">Tersimpan</h2>' + (info.n > 1 ? '<p class="g2-hl">Dicatat sebagai ' + info.n + ' baris yang saling terkait.</p>' : '') + '<div class="g2-card">' + main.map(function (x) { return '<div class="g2-rw2"><span>' + esc(x.l) + '</span><b class="' + x.c + '">' + esc(x.v) + '</b></div>'; }).join('') + '</div><p class="g2-ef">' + esc(sn.ef) + '</p><div class="g2-ln"><button type="button" class="g2-lk" data-g2="dup">Duplikat</button><button type="button" class="g2-lk" data-g2="batal">Batalkan</button></div></div>' +
+        '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="selesai">Selesai</button><button type="button" class="g2-pr2" data-g2="lagi">Catat lagi</button></div>';
       root.classList.add('tjon'); L.hidden = false; L.classList.remove('up'); void L.offsetWidth; L.classList.add('up'); hideDock(); var p = q1('.g2-pg'); if (p) p.textContent = 'Selesai'; var b = q1('.g2-pb i'); if (b) b.style.width = '100%'; G.saved = info; sideUpdate();
     }
     function toastUndo(info) {
@@ -615,7 +624,149 @@
     function isTxt(e) { return e && e.tagName === 'INPUT' && e.type !== 'date'; }
 
     /* ---------- buka, tutup ---------- */
-    X.g2pre = function (j, akun) { PRE = {akun: akun}; if (!root) openG(); setTimeout(function () { try { if (G && !G.done.jenis) pickJenis(j); } catch (e) {} }, 500); };
+    /* ---------- v6.0.3: pos budget di Tinjau ---------- */
+    function posSig() { var d = G.d; return [G.jenis, d.kode || d.grup || '', d.akun2 || '', (d.tgl || today()).substr(0, 7)].join('|'); }
+    function posSpec() {
+      var j = G.jenis, d = G.d, wk = (d.tgl || today()) + 'T' + (d.jam || nowHM());
+      if (j === 'keluar') return {Jenis: 'Expense', KodeAkun: d.kode, Kategori: d.grup, Jumlah: myAmt(), Barang: d.untuk, Toko: d.toko, Catatan: d.cat, Tag: d.tag ? '#' + d.tag : '', Waktu: wk, PemilikDompet: user()};
+      if (j === 'masuk') return {Jenis: 'Income', KodeAkun: d.kode, Kategori: d.grup, Jumlah: d.jml, Barang: d.untuk, Toko: d.dari, Catatan: d.cat, Waktu: wk, PemilikDompet: user()};
+      if (j === 'transfer') return {Jenis: 'Transfer', Dompet: d.akun, DompetTujuan: d.akun2, Jumlah: d.jml, Waktu: wk, PemilikDompet: user()};
+      return null;
+    }
+    function posOf(auto) {
+      var sp = posSpec(); if (!sp || !X.b5 || !X.b5.posFor) return null;
+      var link = !auto && G.pos && G.pos.sig === posSig() ? (G.pos.l === 'none' ? 'none' : {l: G.pos.l, i: null, q: 0}) : null;
+      try { return X.b5.posFor(sp, {ignoreId: G.editId, link: link}); } catch (e) { return null; }
+    }
+    function goalName() { try { var g = G.g5 && X.g5 && X.g5.get(G.g5); return g ? g.nama : ''; } catch (e) { return ''; } }
+    function budgetRow() {
+      var d = G.d, j = G.jenis;
+      if (j === 'keluar' && d.tag) return {v: 'Masuk event, di luar budget bulanan', m: true};
+      if (j === 'transfer' && (G.g5 || d.dana)) return {s: 'akun2', v: 'Dana tujuan ' + (goalName() || d.dana), m: false};
+      var inf = posOf();
+      if (!inf || inf.state === 'nodoc') { if (j === 'keluar' && !(X.b5 && X.b5.posFor)) return budgetRowOld(); return {v: 'Belum ada budget bulan ini', m: true}; }
+      if (inf.state === 'none') return {v: 'Tanpa pos, di luar budget', m: true};
+      if (inf.state === 'nopos') return {v: j === 'transfer' ? 'Bukan setoran ke pos tabungan' : 'Belum ada pos untuk ' + (katName(d.kode) || d.grup) + ', di luar budget', m: true};
+      var l = inf.line;
+      if (j === 'keluar') { var sisa = l.pagu - l.used - inf.amt, ok = sisa >= 0; return {v: hide() ? l.n + (ok ? ', masih aman' : ', terlampaui') : l.n + ' \u00B7 ' + (ok ? 'sisa ' + rp(sisa) : 'lebih ' + rp(-sisa)), c: ok ? '' : 'g2-neg'}; }
+      return {v: l.n + (j === 'transfer' ? ' \u00B7 setoran' : ''), m: false};
+    }
+    function posNote(h, t) {
+      var s0 = el('div', 'g2-sheet'); s0.setAttribute('role', 'dialog'); s0.setAttribute('aria-label', h);
+      s0.innerHTML = '<div class="g2-shb" data-g2="shx"></div><div class="g2-shc"><h2 class="g2-h2">' + esc(h) + '</h2><p class="g2-hl">' + esc(t) + '</p><button type="button" class="g2-skip" data-g2="shx">Mengerti</button></div>';
+      root.appendChild(s0); requestAnimationFrame(function () { s0.classList.add('on'); }); try { s0.querySelector('.g2-skip').focus(); } catch (e) {}
+    }
+    function posSheet() {
+      var inf = posOf(); if (!inf || q1('.g2-sheet')) return;
+      if (inf.state === 'nodoc') { posNote('Belum ada budget', 'Budget bulan ini belum dibuat. Buat dulu di tab Rencana, lalu pos bisa dipilih di sini.'); return; }
+      if (inf.tmp) { posNote('Pos dipilih otomatis', 'Budget bulan ini belum diaktifkan, jadi pos mengikuti kategori yang kamu pilih. Setelah budget aktif, pos bisa kamu ganti di sini.'); return; }
+      if (!inf.lines.length) { posNote('Belum ada pos', G.jenis === 'masuk' ? 'Budget bulan ini belum punya pos pemasukan. Tambahkan di tab Rencana kalau mau pemasukan ini dihitung.' : G.jenis === 'transfer' ? 'Budget bulan ini belum punya pos tabungan. Tambahkan di tab Rencana kalau mau setoran ini dihitung.' : 'Budget bulan ini belum punya pos pengeluaran.'); return; }
+      var au = posOf(true), aid = au && au.line ? au.line.id : '', cur = G.pos && G.pos.sig === posSig() ? G.pos.l : 'auto', j = G.jenis;
+      var li = inf.lines.map(function (c) {
+        var dt = j === 'keluar' ? (hide() ? '' : 'sisa sekarang ' + rp(Math.max(0, c.pagu - c.used))) : '', on = (cur === c.id) || (cur === 'auto' && aid === c.id);
+        return '<button type="button" class="g2-rw g2-pl' + (on ? ' on' : '') + '" data-g2="pospick" data-v="' + esc(c.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + esc(c.n) + (aid === c.id ? ' <em>(otomatis)</em>' : '') + '</span><b>' + esc(dt) + '</b></button>';
+      }).join('');
+      var sh = el('div', 'g2-sheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Pilih pos budget');
+      sh.innerHTML = '<div class="g2-shb" data-g2="shx"></div><div class="g2-shc"><h2 class="g2-h2">Masuk pos budget mana?</h2><div class="g2-plw">' + li + '<button type="button" class="g2-rw g2-pl' + (cur === 'none' ? ' on' : '') + '" data-g2="pospick" data-v="none" aria-pressed="' + (cur === 'none' ? 'true' : 'false') + '"><span>Tanpa pos, di luar budget</span><b></b></button></div><button type="button" class="g2-skip" data-g2="pospick" data-v="auto">Kembali ke otomatis</button><button type="button" class="g2-skip" data-g2="shx">Tutup</button></div>';
+      root.appendChild(sh); requestAnimationFrame(function () { sh.classList.add('on'); }); try { sh.querySelector('.g2-pl').focus(); } catch (e) {}
+    }
+    function applyPos(x) {
+      try {
+        if (G.g5 && G.jenis === 'transfer' && X.g5 && X.g5.fSaved) { X.g5.fSaved(x, {t: 'trf', g5: {g: G.g5}}); return; }
+        var p = G.pos; if (!p || p.sig !== posSig() || !X.b5 || !X.b5.linkTx) return;
+        X.b5.linkTx(x, p.l === 'none' ? 'none' : {l: p.l, i: null, q: 0});
+      } catch (e) {}
+    }
+    function toastMsg(m) {
+      var t = document.getElementById('g2t'); if (!t) { t = document.createElement('div'); t.id = 'g2t'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+      t.innerHTML = '<span>' + esc(m) + '</span>'; t.className = 'show'; clearTimeout(undoT); undoT = setTimeout(function () { t.className = ''; }, 2400);
+    }
+
+    /* ---------- v6.0.3: semua pintu masuk transaksi memakai mode chat ---------- */
+    function autoQ(step) { var q = el('div', 'g2-b q'); q.setAttribute('data-step', step); q.textContent = qText(step); msgsEl().appendChild(q); G.asked[step] = true; }
+    function preApply(step) {
+      if (!PRE || !G || G.done[step]) return false; var d = G.d, v = PRE;
+      function fire() { autoQ(step); G.cur = step; ans(step); return true; }
+      switch (step) {
+        case 'tipe': if (v.tipe) { d.tipe = v.tipe; return fire(); } break;
+        case 'jml': if (v.jml > 0) { d.jml = v.jml; d.expr = ''; return fire(); } break;
+        case 'untuk': if (v.untuk) { d.untuk = v.untuk; return fire(); } break;
+        case 'toko': if (v.toko) { d.toko = v.toko; return fire(); } break;
+        case 'lokasi': if (v.lokasi) { d.lokasi = v.lokasi; return fire(); } break;
+        case 'dari': if (v.dari) { d.dari = v.dari; return fire(); } break;
+        case 'kat': if (v.grup) { d.grup = v.grup; return fire(); } break;
+        case 'sub': if (v.kode && grupOf(v.kode) === d.grup) { d.kode = v.kode; return fire(); } break;
+        case 'akun': if (v.akun) { d.akun = v.akun; return fire(); } break;
+        case 'akun2': if (v.akun2 && v.akun2 !== d.akun) { d.akun2 = v.akun2; return fire(); } break;
+        case 'dana': if (G.g5) { d.dana = goalName() || d.dana; if (d.dana) return fire(); } break;
+        case 'pihak': if (v.pihak) { d.pihak = v.pihak; return fire(); } break;
+        case 'loan': if (v.loan && C.openLoans(S.tx).some(function (l) { return l.id === v.loan; })) { d.loans = [v.loan]; return fire(); } break;
+        case 'tgl': if (v.tgl) { d.tgl = v.tgl; return fire(); } break;
+        case 'jam': if (v.jam) { d.jam = v.jam; return fire(); } break;
+        case 'cat': if (v.cat) { d.cat = v.cat; return fire(); } break;
+      }
+      return false;
+    }
+    function parseInit(init) {
+      var jn = init.jenis, sj = init.subJenis, j = '', tipe = '';
+      if (jn === 'Expense') j = 'keluar'; else if (jn === 'Income') j = 'masuk'; else if (jn === 'Transfer') j = 'transfer';
+      else if (jn === 'Utang/Piutang') { if (sj === 'Pinjam') { j = 'utang'; tipe = 'baru'; } else if (sj === 'Beri pinjaman') { j = 'piutang'; tipe = 'baru'; } else if (sj === 'Bayar utang') { j = 'utang'; tipe = 'pelunasan'; } else if (sj === 'Terima pelunasan') { j = 'piutang'; tipe = 'pelunasan'; } }
+      var w = String(init.waktu || ''), v = {jml: Math.round(+init.jumlah) || 0, untuk: String(init.barang || ''), toko: String(init.toko || ''), lokasi: String(init.lokasi || ''), cat: String(init.catatan || ''), agenda: String(init.agenda || ''), tempo: String(init.jatuhTempo || '').substr(0, 10), pihak: String(init.pihak || ''), admin: Math.round(+init.biayaAdmin) || 0, tgl: w.substr(0, 10), jam: w.substr(11, 5), loan: String(init.referensi || ''), tipe: tipe, dari: '', kode: '', grup: '', akun: '', akun2: ''};
+      var kd = init.kodeAkun || init.kode || ''; if (kd && kObj(kd)) { v.kode = kd; v.grup = grupOf(kd); }
+      var dm = init.dompet; if (dm && S.M.dompet[dm] && S.M.dompet[dm].Pemilik === user()) v.akun = dm;
+      var d2 = init.dompetTujuan; if (d2 && S.M.dompet[d2] && d2 !== v.akun) v.akun2 = d2;
+      v.tag = (String(init.tag || '').split(/[\s,]+/).filter(Boolean)[0] || '').replace(/^#/, '');
+      if (j === 'masuk') { v.dari = v.toko; v.toko = ''; }
+      return {j: j, tipe: tipe, v: v};
+    }
+    function chatOk(init, ex) {
+      if (!init || typeof init !== 'object') return false;
+      if (ex && (ex.planCb || ex.rec || ex.pd || ex.replaceOp || ex.planTitle || ex.after || ex.planBack)) return false;
+      if (init.e5 || init.g5w || init.g5 === 'none' || init.jenis === 'Saldo awal') return false;
+      return true;
+    }
+    function openChat(init, ex) {
+      init = init || {}; ex = ex || {}; if (!chatOk(init, ex)) return false;
+      var P = parseInit(init), edit = ex.copy ? '' : (ex.edit || ''), copy = !!ex.copy;
+      if ((edit || copy) && !P.j) return false;
+      if (edit && P.tipe === 'pelunasan') return false;
+      if (root) closeG(true);
+      PRE = null; openG();
+      if (edit || copy) G.init = function () { fillFull(P, edit, copy); };
+      else G.init = function () {
+        if (typeof init.g5 === 'string' && init.g5 !== 'none') G.g5 = init.g5;
+        if (!P.j) { ask('jenis'); return; }
+        PRE = P.v; autoQ('jenis'); G.jenis = P.j; ans('jenis');
+      };
+      return true;
+    }
+    function fillFull(P, edit, copy) {
+      var v = P.v, d = G.d; G.jenis = P.j; d.tipe = P.tipe; if (P.j === 'keluar') d.mode = 'sendiri';
+      d.jml = v.jml; d.expr = ''; d.untuk = v.untuk; d.toko = v.toko; d.lokasi = v.lokasi; d.dari = v.dari; d.kode = v.kode; d.grup = v.grup; d.akun = v.akun; d.akun2 = v.akun2; d.admin = v.admin; d.cat = v.cat; d.tag = v.tag; d.agenda = v.agenda; d.pihak = v.pihak; d.tempo = v.tempo;
+      if (P.tipe === 'pelunasan' && v.loan && !copy) d.loans = [v.loan];
+      if (copy) { G.copy = true; d.tgl = ''; d.jam = ''; if (d.tag && !evs().some(function (e) { return e.tag === d.tag; })) { d.tag = ''; d.agenda = ''; } } else { d.tgl = v.tgl; d.jam = v.jam; }
+      G.editId = edit || null;
+      if (edit) { try { var old = S.tx[edit], lk = old && X.b5 && X.b5.linkFor && X.b5.linkFor(old); if (lk) G.pos = {l: lk === 'none' ? 'none' : lk.l, sig: posSig()}; } catch (e) {} }
+      var HV = {jml: d.jml > 0, mode: !!d.mode, untuk: !!d.untuk, toko: !!d.toko, lokasi: !!d.lokasi, dari: !!d.dari, kat: !!d.grup, sub: !!d.kode, akun: !!d.akun, akun2: !!d.akun2, admin: true, cat: !!d.cat, tag: !!d.tag, agenda: !!d.agenda, tempo: !!d.tempo, tipe: !!d.tipe, pihak: !!d.pihak, loan: d.loans.length > 0, tgl: !!d.tgl, jam: !!d.jam};
+      var SK = {toko: 1, lokasi: 1, dari: 1, cat: 1, tag: 1, agenda: 1, tempo: 1, dana: 1, tgl: 1, jam: 1, untuk: 1};
+      seq().forEach(function (st) {
+        if (st === 'jenis') { G.done.jenis = true; return; }
+        if (HV[st]) { G.done[st] = true; if (st === 'admin' && !d.admin) G.skip.admin = true; }
+        else if (SK[st]) { G.done[st] = true; G.skip[st] = true; }
+      });
+      replay(); balCache = null; proceed();
+    }
+    X.g2pre = function (j, akun) { openChat({jenis: j === 'keluar' ? 'Expense' : j === 'masuk' ? 'Income' : 'Transfer', dompet: akun}, {}); };
+    X.g2open = openChat;
+    if (X.m5c && X.m5c.open) { var mo0 = X.m5c.open; X.m5c.open = function (init, ex) { if (openChat(init, ex)) return; return mo0.apply(this, arguments); }; }
+    var of1 = X.openForm; X.openForm = function (init, ex) { ex = ex || {}; if (init && init.jenis && (ex.edit || ex.copy || (!ex.planCb && !ex.rec && !ex.pd && !ex.replaceOp)) && openChat(init, ex.copy ? {copy: 1} : ex.edit ? {edit: ex.edit} : ex)) { try { X.closeOverlays && X.closeOverlays(); } catch (e) {} return; } return of1.apply(this, arguments); };
+    (function () {
+      var A = X.A; if (!A) return;
+      function wr(k, fn) { var o = A[k]; if (!o) return; A[k] = function (el) { if (fn(el)) { try { X.closeOverlays && X.closeOverlays(); } catch (e) {} return; } return o.apply(this, arguments); }; }
+      wr('add', function () { return openChat({jenis: 'Expense'}, {}); });
+      wr('loan-new', function (el) { return openChat({jenis: 'Utang/Piutang', subJenis: el.dataset.v === 'Piutang' ? 'Beri pinjaman' : 'Pinjam'}, {}); });
+      wr('loan-pay', function (el) { var l = C.openLoans(S.tx).filter(function (x) { return x.id === el.dataset.id; })[0]; if (!l) return false; return openChat({jenis: 'Utang/Piutang', subJenis: l.kind === 'Piutang' ? 'Terima pelunasan' : 'Bayar utang', referensi: l.id, pihak: l.pihak, jumlah: l.sisa}, {}); });
+    })();
     function openG() {
       if (root) return; G = newG(); balCache = null;
       root = el('div'); root.id = 'g2'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Catat'); root.setAttribute('data-user', isM() ? 'manjiro' : 'mukijo');
@@ -625,10 +776,10 @@
       requestAnimationFrame(function () { root.classList.add('on'); }); fit(); sideUpdate();
       var ch0 = chatEl(), stick = true; ch0.addEventListener('scroll', function () { stick = ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60; });
       if (window.ResizeObserver) new ResizeObserver(function () { if (stick) ch0.scrollTop = ch0.scrollHeight; }).observe(ch0);
-      setTimeout(function () { if (root && G) ask('jenis'); }, rm() ? 0 : 220);
+      setTimeout(function () { if (root && G) { if (G.init) { var f0 = G.init; G.init = null; f0(); } else ask('jenis'); } }, rm() ? 0 : 220);
     }
     function closeG(done) {
-      if (!root) return; var r = root; root = null; G = null; clearInterval(phT); clearTimeout(phT2); r.classList.remove('on'); document.documentElement.classList.remove('g2-open'); kbNotify(false);
+      if (!root) return; var r = root; root = null; G = null; PRE = null; clearInterval(phT); clearTimeout(phT2); r.classList.remove('on'); document.documentElement.classList.remove('g2-open'); kbNotify(false);
       setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 200);
       var b = document.querySelector('#m-bar .m-tab[data-m="catat"]'); if (b && !done) try { b.focus({preventScroll: true}); } catch (e) {}
     }
@@ -645,6 +796,8 @@
       if (a === 'close') tryClose();
       else if (a === 'back') back();
       else if (a === 'cancel-edit') { G.edit = null; [].forEach.call(msgsEl().querySelectorAll('.editing'), function (b) { b.classList.remove('editing'); }); proceed(); }
+      else if (a === 'edit' && v === 'pos') { posSheet(); }
+      else if (a === 'pospick') { G.pos = v === 'auto' ? null : {l: v, sig: posSig()}; shClose(); if (G.tj) showTinjau(); }
       else if (a === 'edit') { if (v === 'jenis') { edit('jenis'); } else edit(v); }
       else if (a === 'jenis') pickJenis(v);
       else if (a === 'tipe') { if (G.done.tipe && d.tipe !== v) restartTipe('tipe', v); else { d.tipe = v; ans('tipe'); } }
@@ -681,6 +834,7 @@
       else if (a === 'calm') { var c = G.cal; c.m += Number(v); if (c.m < 0) { c.m = 11; c.y--; } if (c.m > 11) { c.m = 0; c.y++; } renderDock(G.dockStep); }
       else if (a === 'cald') { if (G.dockStep === 'tgl') { d.tgl = v; G.calFor = ''; G.cal = null; ans('tgl'); } else { d.tempo = v; G.calFor = ''; G.cal = null; ans('tempo'); } }
       else if (a === 'skip') skipOpt();
+      else if (a === 'tclose') { if (G.editId || G.copy) closeG(true); else tryClose(); }
       else if (a === 'simpan') simpan(false);
       else if (a === 'simpan2') simpan(true);
       else if (a === 'lagi') fresh();
