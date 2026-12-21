@@ -1,5 +1,5 @@
 /* Service worker: cangkang aplikasi tersedia offline. Permintaan ke server data tidak pernah disimpan di sini. */
-var CACHE = 'doit-v6.0.0', FONTS = 'doit-fonts-1';
+var CACHE = 'doit-v6.0.1', FONTS = 'doit-fonts-1';
 var SHELL = ['./', 'index.html', 'style.css', 'core.js', 'core2.js', 'i18n.js', 'i18n2.js', 'i18n3.js', 'jpg.js', 'app.js', 'chart.js', 'plan.js', 'port.js', 'analisis.js', 'lap.js', 'foto.js', 'ikon.js', 'logo.js', 'viz.js', 'desk.js', 'calc.js', 'saldo.js', 'v35.js', 'ubah.js', 'v36.js', 'v361.js', 'v37.js', 'v371.js', 'v400.js', 'v405ce.js', 'v422c.js', 'v405t.js', 'v405o.js', 'v405w.js', 'v42.js', 'v42p.js', 'v42r.js', 'v42k.js', 'v453.js', 'v480.js', 'v490.js', 'v50.js', 'v520.js', 'a525.js', 'f526.js', 'u527.js', 'b528.js', 'e529.js', 'g530.js', 'k566.js', 'k567.js', 's530.js', 'n532.js', 'n534.js', 'p550.js', 'q590.js', 'dk591.js', 'r596.js', 'g1m.js', 'g2m.js', 'g3m.js', 'g4m.js', 'g1m.css', 'g2m.css', 'g3m.css', 'g4m.css', 'v50.css', 'v51.css', 'a525.css', 'q590.css', 'dk591.css', 'r596.css', 'v405.css', 'v422c.css', 'v405t.css', 'v405w.css', 'v42.css', 'v453.css', 'v400.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

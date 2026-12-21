@@ -612,3 +612,66 @@ html:has(.g6) #m-scr{margin-top:0!important}
 .g6n .rm-seg .g6-dot{position:absolute;top:10px;right:calc(50% - 44px);margin:0;width:9px;height:9px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 .g6n .rm-seg button.on .g6-dot{box-shadow:0 0 0 2px var(--g-main)}
 html body.m4 #m-bar.m-bar{width:calc(100% - 32px)!important;max-width:640px!important}
+
+/* 6.0.1 itinerary event dan form agenda bernomor */
+.g4-itsum{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:0;padding:6px 4px;margin:0 0 12px}
+.g4-itsum button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:56px;padding:8px 12px;border:0;background:none;text-align:left;border-left:1px solid var(--g-line)}
+.g4-itsum button:first-child{border-left:0}
+.g4-itsum small{font-size:12px;color:var(--g-mut)}
+.g4-itsum b{font-size:15px;font-weight:700}
+.g4-itadd{margin:0 0 14px}
+.g4-itd,.g4-itpr{padding:6px 0 4px;margin:0 0 12px}
+.g4-itd.g4-dim{opacity:.62}
+.g4-itdh{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 16px;border:0;background:none;text-align:left}
+.g4-itdh>span:first-child{flex:1;display:flex;flex-direction:column}
+.g4-itdh small{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--g-mut)}
+.g4-itdh b{font-size:16px;font-weight:700}
+.g4-itdm{font-size:13px;color:var(--g-mut);white-space:nowrap}
+.g4-itch{font-style:normal;font-size:22px;line-height:1;color:var(--g-mut);transition:transform .2s}
+.g4-itd.open .g4-itch{transform:rotate(90deg)}
+.g4-il{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;border:0;border-top:1px solid var(--g-line);background:none;text-align:left}
+.g4-ilt{font-style:normal;min-width:52px;font-size:13px;font-weight:700;color:var(--g-mut);font-variant-numeric:tabular-nums}
+.g4-iln{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.g4-iln b{font-size:15px;font-weight:600}
+.g4-iln b.dn{text-decoration:line-through;color:var(--g-mut);font-weight:500}
+.g4-iln small{font-size:12px;color:var(--g-mut)}
+.g4-il em{font-style:normal;font-size:13px;color:var(--g-mut);white-space:nowrap}
+.g4-il.cont{opacity:.7}
+.g4-itmore{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--g-line);background:none;font-size:13px;font-weight:700;color:var(--g-main);text-align:left;padding:0 16px}
+.g4-itnew{margin:8px 16px 8px;width:calc(100% - 32px)}
+.g4-ith{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 8px}
+.g4-ith b{font-size:15px}
+.g4-ith span{font-size:13px;color:var(--g-mut)}
+.g4-itd .g4-none{padding:4px 16px 8px;margin:0}
+.g4-ipw{margin:4px 0 14px}
+.g4-ip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g4-ip span{height:6px;border-radius:3px;background:var(--g-line)}
+.g4-ip span.on{background:var(--g-main)}
+.g4-ipt{margin:8px 0 0;font-size:13px;color:var(--g-mut)}
+.g4-stp{display:flex;align-items:center;gap:10px;margin:20px 0 8px;min-height:32px}
+.g4-stp b{font-size:16px;font-weight:700;flex:0 1 auto}
+.g4-stp .g4-i,.g4-stp .g4-inf{margin-left:0}
+.g4-sn{flex:0 0 28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;background:var(--g-line);color:var(--g-main)}
+.g4-sn.ok{background:var(--g-in);color:#fff}
+.g4-stg{margin-left:auto;font-size:12px;font-weight:700;color:var(--g-mut)}
+.g4-stg.rq{color:var(--g-main)}
+.g4-irw{margin:0 0 6px}
+.g4-rmd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 10px 2px}
+.g4-rmd>span{font-size:12px;font-weight:700;color:var(--g-mut);margin-right:2px}
+.g4-rc{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--g-line);background:rgba(255,255,255,.8);font-size:13px;font-weight:700;color:var(--g-main)}
+.g4-rc.on{background:var(--g-main);color:#fff;border-color:transparent}
+.g4-itsum button:focus-visible,.g4-il:focus-visible,.g4-itdh:focus-visible,.g4-rc:focus-visible,.g4-itmore:focus-visible{outline:2px solid var(--g-main);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.g4-itch{transition:none}}
+#g4o .g4-rc.on,.g4-rc.on{color:#fff}
+.g4-rmd>span{flex:0 0 100%;margin:0 0 2px}
+.g4-rc{padding:0 12px;min-width:56px}
+.g4-rmd{gap:6px}
+
+/* 6.0.1 rev 2: kartu ringkasan hanya tampilan, tiga chip tambah, pengingat Pilih tgl */
+.g4-itsum>div{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:56px;padding:8px 12px;border-left:1px solid var(--g-line)}
+.g4-itsum>div:first-child{border-left:0}
+.g4-itch3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.g4-itch3 .g4-itadd{margin:0;min-height:44px;padding:0 6px;border-radius:999px;border:1px solid var(--g-line);background:var(--g-card,rgba(255,255,255,.7));color:var(--g-main);font-weight:700;font-size:14px;white-space:nowrap}
+.g4-itch3 .g4-itadd[aria-disabled=true]{opacity:.5}
+.g4-itch3 .g4-itadd:focus-visible{outline:2px solid var(--g-main);outline-offset:2px}
+.g4-itch3 .g4-itadd{display:flex;align-items:center;justify-content:center;text-align:center}

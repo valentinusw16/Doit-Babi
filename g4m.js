@@ -1074,7 +1074,7 @@
       var old = (x.ag.filter(function (q) { return q.id === aid; })[0] || {p: []}).p || []; old.forEach(function (id) { if (pids.indexOf(id) < 0) x.pos = x.pos.filter(function (q) { return q.id !== id; }); });
       var rec = {id: aid, d: um ? x.mulai : s.d, t: um ? '' : s.t, n: s.n.trim(), l: '', p: pids}; if (um) rec.u = 1;
       if (s.id) x.ag = x.ag.map(function (q) { return q.id === aid ? Object.assign({}, q, rec) : q; }); else x.ag.push(rec);
-      var keep = []; s.cl.filter(function (c) { return c.n.trim(); }).forEach(function (c) { if (c.id) { keep.push(c.id); x.cl = x.cl.map(function (q) { return q.id === c.id ? Object.assign({}, q, {n: c.n.trim(), d: rec.d}) : q; }); } else { var id = E5.rid('c'); keep.push(id); x.cl.push({id: id, n: c.n.trim(), d: rec.d, ok: false, ak: aid, rem: 3}); } });
+      var keep = []; s.cl.filter(function (c) { return c.n.trim(); }).forEach(function (c) { if (c.id) { keep.push(c.id); x.cl = x.cl.map(function (q) { return q.id === c.id ? Object.assign({}, q, {n: c.n.trim(), d: rec.d, rem: remOut(c, rec.d)}) : q; }); } else { var id = E5.rid('c'); keep.push(id); x.cl.push({id: id, n: c.n.trim(), d: rec.d, ok: false, ak: aid, rem: remOut(c, rec.d)}); } });
       x.cl = x.cl.filter(function (q) { return q.ak !== aid || keep.indexOf(q.id) >= 0; });
       x.agm = um ? 'umum' : 'hari';
     });
@@ -1121,7 +1121,7 @@
     if (a === 'popx') { popClose(); return true; }
     if (a === 'agb') { sClose(); return true; }
     prRead();
-    if (a === 'pradd') { PR.rows.push({id: null, n: '', h: 7, ok: false}); sBody(prHTML()); return true; }
+    if (a === 'pradd') { PR.rows.push({id: null, n: '', h: 7, ok: false, rem: 0}); sBody(prHTML()); return true; }
     if (a === 'prs') { var q = v.split('|'); PR.rows.push({id: null, n: q[0], h: +q[1], ok: false}); sBody(prHTML()); return true; }
     if (a === 'prrm') { PR.rows.splice(+v, 1); sBody(prHTML()); return true; }
     if (a === 'prh') { var p = v.split('|'); PR.rows[+p[0]].h = +p[1]; sBody(prHTML()); return true; }
@@ -1198,7 +1198,7 @@
       var old = (x.ag.filter(function (q) { return q.id === aid; })[0] || {p: []}).p || []; old.forEach(function (id) { if (pids.indexOf(id) < 0) x.pos = x.pos.filter(function (q) { return q.id !== id; }); });
       var rec = {id: aid, d: s.d, d2: s.d2, t: s.t, t2: s.t2, n: s.n.trim(), l: '', p: pids};
       if (s.id) x.ag = x.ag.map(function (q) { return q.id === aid ? Object.assign({}, q, rec) : q; }); else x.ag.push(rec);
-      var keep = []; s.cl.filter(function (c) { return c.n.trim(); }).forEach(function (c) { if (c.id) { keep.push(c.id); x.cl = x.cl.map(function (q) { return q.id === c.id ? Object.assign({}, q, {n: c.n.trim(), d: rec.d}) : q; }); } else { var id = E5.rid('c'); keep.push(id); x.cl.push({id: id, n: c.n.trim(), d: rec.d, ok: false, ak: aid, rem: 3}); } });
+      var keep = []; s.cl.filter(function (c) { return c.n.trim(); }).forEach(function (c) { if (c.id) { keep.push(c.id); x.cl = x.cl.map(function (q) { return q.id === c.id ? Object.assign({}, q, {n: c.n.trim(), d: rec.d, rem: remOut(c, rec.d)}) : q; }); } else { var id = E5.rid('c'); keep.push(id); x.cl.push({id: id, n: c.n.trim(), d: rec.d, ok: false, ak: aid, rem: remOut(c, rec.d)}); } });
       x.cl = x.cl.filter(function (q) { return q.ak !== aid || keep.indexOf(q.id) >= 0; });
     });
     IT = null; AG.view = 'list'; sBody(agHTML()); X.render();
@@ -1241,13 +1241,15 @@
   var PK = null;
   function fmtD(d) { return d ? E5.fdy(d) + ' ' + d.substr(0, 4) : 'Pilih tanggal'; }
   function pkBtn(kind, f, val, lab, opt) { return '<label class="g4-fl">' + lab + (opt ? ' <span class="g4-op">opsional</span>' : '') + '</label><button class="g4-tin g4-pkb' + (val ? '' : ' g4-ph') + '" data-g4s="pk" data-v="' + kind + '|' + f + '" aria-haspopup="dialog">' + (kind === 'd' ? fmtD(val) : (val || 'Pilih jam')) + '</button>'; }
-  function getF(f) { if (SH.name === 'egl') return GF.d; return SH.name === 'ei' ? (f === 'm' ? EI.m : EI.s) : IT[f]; }
+  function rdObj(f) { var i = +f.split(':')[1]; return SH.name === 'epr' ? PR.rows[i] : IT.cl[i]; }
+  function getF(f) { if (/^rd:/.test(f)) { var o = rdObj(f); return o ? o.rd || '' : ''; } if (SH.name === 'egl') return GF.d; return SH.name === 'ei' ? (f === 'm' ? EI.m : EI.s) : IT[f]; }
   function setF(f, v) {
+    if (/^rd:/.test(f)) { var o = rdObj(f); if (o) { o.rd = v; o.rem = 'c'; } return; }
     if (SH.name === 'egl') { GF.d = v; return; }
     if (SH.name === 'ei') { if (f === 'm') { EI.m = v; if (EI.s < v) EI.s = v; } else EI.s = v; return; }
     IT[f] = v; if (f === 'd' && IT.d2 < v) IT.d2 = v;
   }
-  function pkLim(f) { if (SH.name === 'egl') return [C.todayLocal(), '']; var e = E5.get(G.evp); if (SH.name === 'ei') return f === 's' ? [EI.m, ''] : ['', '']; return f === 'd2' ? [IT.d, e.selesai || e.mulai] : [e.mulai, e.selesai || e.mulai]; }
+  function pkLim(f) { if (/^rd:/.test(f)) { var o = rdObj(f), e0 = E5.get(G.evp); return ['', SH.name === 'epr' ? prBase(o, e0) : (IT.d || e0.mulai)]; } if (SH.name === 'egl') return [C.todayLocal(), '']; var e = E5.get(G.evp); if (SH.name === 'ei') return f === 's' ? [EI.m, ''] : ['', '']; return f === 'd2' ? [IT.d, e.selesai || e.mulai] : [e.mulai, e.selesai || e.mulai]; }
   function pkRender() {
     var o = ov(), h;
     if (PK.kind === 'd') {
@@ -1263,11 +1265,11 @@
     if (PK.kind === 't') [].forEach.call(o.querySelectorAll('.g4-wc'), function (el) { var k = el.dataset.wc; el.scrollTop = (k === 'h' ? (PK.val ? +PK.val.substr(0, 2) : 9) : (PK.val ? +PK.val.substr(3, 2) : 0)) * 44; });
   }
   function pkOpen(kind, f) {
-    if (SH.name === 'egl') glRead(); else if (SH.name === 'ei') wzRead(); else itRead();
+    if (SH.name === 'egl') glRead(); else if (SH.name === 'ei') wzRead(); else if (SH.name === 'epr') prRead(); else itRead();
     var val = getF(f); PK = {kind: kind, f: f, val: val, lim: kind === 'd' ? pkLim(f) : null, mo: (val || C.todayLocal()).substr(0, 7)};
     pkRender();
   }
-  function pkDone() { popClose(); PK = null; if (SH.name === 'egl') sBody(glHTML()); else if (SH.name === 'ei') sBody(eiHTML()); else sBody(agHTML()); }
+  function pkDone() { popClose(); PK = null; if (SH.name === 'egl') sBody(glHTML()); else if (SH.name === 'ei') sBody(eiHTML()); else if (SH.name === 'epr') sBody(prHTML()); else sBody(agHTML()); }
   function pkS(a, v) {
     if (a === 'pk') { var q = v.split('|'); pkOpen(q[0], q[1]); return true; }
     if (!PK) return false;
@@ -1322,31 +1324,33 @@
   /* ===== revisi 10: Persiapan menampung juga checklist dari agenda ===== */
   function prOpen() {
     var e = E5.get(G.evp); if (!e) return;
-    PR = {rows: (e.cl || []).map(function (c) { var a = c.ak ? (e.ag || []).filter(function (q) { return q.id === c.ak; })[0] : null; return {id: c.id, n: c.n, ak: c.ak || '', an: a ? a.n : '', ad: c.d, h: c.ak ? null : (c.h != null ? c.h : Math.max(0, hDiff(e.mulai, c.d))), ok: !!c.ok}; }), err: ''};
+    PR = {rows: (e.cl || []).map(function (c) { var a = c.ak ? (e.ag || []).filter(function (q) { return q.id === c.ak; })[0] : null; return {id: c.id, n: c.n, ak: c.ak || '', an: a ? a.n : '', ad: c.d, h: c.ak ? null : (c.h != null ? c.h : Math.max(0, hDiff(e.mulai, c.d))), ok: !!c.ok, rem: remIn(c.rem, c.d).rem, rd: remIn(c.rem, c.d).rd}; }), err: ''};
     PR.rows.sort(function (x, y) { return (x.ak ? 1 : 0) - (y.ak ? 1 : 0); });
     sOpen('epr', prHTML(), true);
   }
   function prHTML() {
     PR.rows = PR.rows.map(function (r, i) { return [r, i]; }).sort(function (x, y) { return ((x[0].ak ? 1 : 0) - (y[0].ak ? 1 : 0)) || (x[1] - y[1]); }).map(function (q) { return q[0]; });
     var e = E5.get(G.evp), have = PR.rows.map(function (r) { return r.n.toLowerCase(); }), sg = E5.sgOf(e).cl.filter(function (c) { return have.indexOf(c[0].toLowerCase()) < 0; });
-    return wh(false, 'siap') + '<p class="g4-eb">DETAIL AGENDA</p><h3 class="g4-wt">Persiapan</h3><p class="g4-hint">Persiapan sebelum hari H (mulai ' + esc(E5.fd(e.mulai)) + ') dan checklist dari agenda ada di satu daftar. Pilih H-n untuk n hari sebelum event mulai.</p>' +
+    return wh(false, 'siap') + '<p class="g4-eb">DETAIL AGENDA</p><h3 class="g4-wt">Persiapan</h3><p class="g4-hint">Persiapan sebelum hari H (mulai ' + esc(E5.fd(e.mulai)) + ') dan checklist dari agenda ada di satu daftar. Pilih H-n untuk n hari sebelum event mulai. Pengingat muncul di lonceng dan Beranda pada hari yang kamu pilih.</p>' +
       (PR.rows.length ? PR.rows.map(function (r, i) {
         return '<div class="g4-pr"><div class="g4-ir"><input class="g4-tin" maxlength="60" autocomplete="off" data-pi="' + i + '" data-typ="siap" value="' + esc(r.n) + '" aria-label="Persiapan"><button class="g4-rm" data-g4s="prrm" data-v="' + i + '" aria-label="Hapus baris">' + IX.xx + '</button></div>' +
-          (r.ak ? '<span class="g4-src">Dari agenda ' + esc(r.an || '') + ' \u00B7 ' + esc(E5.fd(r.ad)) + '</span>' : '<div class="g4-qcs">' + HC.concat(HC.indexOf(r.h) < 0 ? [r.h] : []).sort(function (a, b) { return b - a; }).map(function (h) { return '<button class="g4-qc' + (r.h === h ? ' on' : '') + '" data-g4s="prh" data-v="' + i + '|' + h + '" aria-pressed="' + (r.h === h) + '">H-' + h + '</button>'; }).join('') + '</div>') + '</div>';
+          (r.ak ? '<span class="g4-src">Dari agenda ' + esc(r.an || '') + ' \u00B7 ' + esc(E5.fd(r.ad)) + '</span>' : '<div class="g4-qcs">' + HC.concat(HC.indexOf(r.h) < 0 ? [r.h] : []).sort(function (a, b) { return b - a; }).map(function (h) { return '<button class="g4-qc' + (r.h === h ? ' on' : '') + '" data-g4s="prh" data-v="' + i + '|' + h + '" aria-pressed="' + (r.h === h) + '">H-' + h + '</button>'; }).join('') + '</div>') + remChips(r.rem == null ? 0 : r.rem, r.rd, 'prrem', i) + '</div>';
       }).join('') : '<p class="g4-none">Belum ada persiapan.</p>') +
       '<button class="g4-add" data-g4s="pradd">+ Tambah persiapan</button>' +
       (sg.length ? '<label class="g4-fl">Saran untuk jenis ini</label><div class="g4-qcs">' + sg.map(function (c) { return '<button class="g4-qc" data-g4s="prs" data-v="' + esc(c[0]) + '|' + c[1] + '">+ ' + esc(c[0]) + ' (H-' + c[1] + ')</button>'; }).join('') + '</div>' : '') +
       '<div class="g4-ff"><button class="g4-b2" data-g4s="x">Batal</button><button class="g4-b1" data-g4s="prsv">Simpan</button></div>';
   }
   var prS1 = prS;
+  function prBase(r, e) { return r.ak ? r.ad : E5.add(e.mulai, -r.h); }
   prS = function (a, v) {
+    if (a === 'prrem') { prRead(); var q = v.split('|'), r = PR.rows[+q[0]]; if (r) { var e = E5.get(G.evp); if (q[1] === 'c') { r.rem = 'c'; if (!r.rd) r.rd = prBase(r, e); sBody(prHTML()); pkOpen('d', 'rd:' + q[0]); return true; } r.rem = +q[1]; } sBody(prHTML()); return true; }
     if (a === 'prsv') {
       prRead(); var rows = PR.rows.filter(function (r) { return r.n.trim(); });
       evUpd(function (x) {
         var keep = []; x.cl = x.cl || [];
         rows.forEach(function (r) {
-          if (r.id) { keep.push(r.id); x.cl = x.cl.map(function (c) { if (c.id !== r.id) return c; return r.ak ? Object.assign({}, c, {n: r.n.trim()}) : Object.assign({}, c, {n: r.n.trim(), d: E5.add(x.mulai, -r.h), h: r.h}); }); }
-          else { var id = E5.rid('c'); keep.push(id); x.cl.push({id: id, n: r.n.trim(), d: E5.add(x.mulai, -r.h), h: r.h, ok: false, ak: '', rem: 3}); }
+          if (r.id) { keep.push(r.id); x.cl = x.cl.map(function (c) { if (c.id !== r.id) return c; return r.ak ? Object.assign({}, c, {n: r.n.trim(), rem: remOut(r, r.ad)}) : Object.assign({}, c, {n: r.n.trim(), d: E5.add(x.mulai, -r.h), h: r.h, rem: remOut(r, E5.add(x.mulai, -r.h))}); }); }
+          else { var id = E5.rid('c'); keep.push(id); x.cl.push({id: id, n: r.n.trim(), d: E5.add(x.mulai, -r.h), h: r.h, ok: false, ak: '', rem: remOut(r, E5.add(x.mulai, -r.h))}); }
         });
         x.cl = x.cl.filter(function (c) { return keep.indexOf(c.id) >= 0; });
       });
@@ -1860,5 +1864,103 @@
   document.addEventListener('click', function (ev) {
     var r = ev.target.closest && ev.target.closest('.g6n .rm-r'); if (!r || ev.target.closest('button')) return;
     var b = r.querySelector('.x-ok'); if (b) b.click();
+  });
+
+  /* ===================== 6.0.1: itinerary di Susun event, langkah bernomor di form agenda, pengingat checklist ===================== */
+  var RMC = [[-1, 'Tanpa'], [0, 'Hari H'], [7, 'H-7'], ['c', 'Pilih tgl']];
+  function remOut(c, d) { if (c.rem === 'c') return Math.max(0, hDiff(d, c.rd || d)); return c.rem == null ? 0 : c.rem; }
+  function remIn(rem, d) { if (rem === -1 || rem === 0 || rem === 7) return {rem: rem}; var r = rem == null ? 3 : rem; return {rem: 'c', rd: E5.add(d, -r)}; }
+  function remChips(cur, rd, act, i) { return '<div class="g4-rmd" role="group" aria-label="Pengingat"><span>Ingatkan</span>' + RMC.map(function (r) { var on = cur === r[0], lb = r[0] === 'c' && on && rd ? fmtD(rd) : r[1]; return '<button class="g4-rc' + (on ? ' on' : '') + '" data-g4s="' + act + '" data-v="' + i + '|' + r[0] + '" aria-pressed="' + on + '">' + lb + '</button>'; }).join('') + '</div>'; }
+  G.itx = G.itx || {};
+  function agSrt(x, y) { return (x.t || '') < (y.t || '') ? -1 : (x.t || '') > (y.t || '') ? 1 : 0; }
+  function itLine(e, a, cont) {
+    var c = costOf(e, a), tx = agTxt(a), k = (e.cl || []).filter(function (q) { return q.ak === a.id; });
+    return '<button class="g4-il' + (cont ? ' cont' : '') + '" data-g4="ita" data-v="' + esc(a.id) + '"><i class="g4-ilt">' + (cont ? '\u21B3' : (a.t || 'Seharian')) + '</i><span class="g4-iln"><b>' + esc(a.n) + '</b>' +
+      (cont ? '<small>Lanjutan, sampai ' + esc(E5.fd(dEnd(a))) + (a.t2 ? ' ' + a.t2 : '') + '</small>' : (tx && tx !== a.t ? '<small>' + esc(tx) + '</small>' : '') + (k.length ? '<small>' + k.length + ' checklist</small>' : '')) + '</span><em>' + (cont ? '' : (c ? rp(c) : '')) + '</em></button>';
+  }
+  function itinHTML(e, ro) {
+    var all = (e.ag || []).filter(function (a) { return !a.xp; }), n = E5.days(e), cs = (e.cl || []).filter(function (q) { return !q.ak; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; }), T = E5.total(e), nP = (e.pos || []).length, nC = (e.cl || []).length;
+    var dis = ro ? ' aria-disabled="true"' : '';
+    var h = '<div class="g4-c g4-itsum"><div><small>Agenda</small><b>' + all.length + '</b></div><div><small>Biaya</small><b>' + (T ? rp(T) : 'Rp 0') + '</b></div><div><small>Persiapan</small><b>' + nC + ' hal</b></div></div>';
+    h += '<div class="g4-itch3" role="group" aria-label="Tambah ke event"><button class="g4-itadd" data-g4="itn" data-v="' + esc(e.mulai) + '"' + dis + '>+ Agenda</button><button class="g4-itadd" data-g4="ibx"' + dis + '>+ Biaya</button><button class="g4-itadd" data-g4="ipx"' + dis + '>+ Persiapan</button></div>';
+    /* persiapan sebelum hari H */
+    if (cs.length) {
+      h += '<div class="g4-c g4-itpr"><div class="g4-ith"><b>Sebelum hari H</b><span>' + cs.filter(function (q) { return q.ok; }).length + ' dari ' + cs.length + ' selesai</span></div>' +
+        cs.slice(0, 3).map(function (q) { return '<button class="g4-il" data-g4="ec"' + (ro ? ' aria-disabled="true"' : '') + '><i class="g4-ilt">H-' + Math.max(0, hDiff(e.mulai, q.d)) + '</i><span class="g4-iln"><b' + (q.ok ? ' class="dn"' : '') + '>' + esc(q.n) + '</b></span><em>' + (q.ok ? '\u2713' : '') + '</em></button>'; }).join('') +
+        (cs.length > 3 ? '<button class="g4-itmore" data-g4="ec"' + (ro ? ' aria-disabled="true"' : '') + '>Lihat semua ' + cs.length + ' persiapan</button>' : '') + '</div>';
+    }
+    /* kartu harian */
+    for (var i = 0; i < n; i++) {
+      var d = E5.add(e.mulai, i), its = all.filter(function (a) { return a.d === d; }).sort(agSrt), cont = all.filter(function (a) { return a.d < d && dEnd(a) >= d; }), op = G.itx[d] === 1 || (G.itx[d] == null && n === 1), cost = its.reduce(function (t, a) { return t + costOf(e, a); }, 0);
+      var tot = its.length + cont.length, prev = its.slice(0, 2);
+      h += '<div class="g4-c g4-itd' + (tot ? '' : ' g4-dim') + (op ? ' open' : '') + '"><button class="g4-itdh" data-g4="itd" data-v="' + d + '" aria-expanded="' + op + '"><span><small>HARI ' + (i + 1) + '</small><b>' + esc(E5.fdy(d)) + '</b></span><span class="g4-itdm">' + (its.length ? its.length + ' agenda' + (cost ? ' \u00B7 ' + rp(cost) : '') : (cont.length ? 'Lanjutan' : 'Kosong')) + '</span><i class="g4-itch" aria-hidden="true">\u203A</i></button>';
+      if (op) {
+        h += (cont.map(function (a) { return itLine(e, a, true); }).join('')) + its.map(function (a) { return itLine(e, a, false); }).join('') + (tot ? '' : '<p class="g4-none">Belum ada agenda di hari ini.</p>') + '<button class="g4-add g4-itnew" data-g4="itn" data-v="' + d + '"' + (ro ? ' aria-disabled="true"' : '') + '>+ Tambah agenda hari ini</button>';
+      } else if (tot) {
+        h += prev.map(function (a) { return itLine(e, a, false); }).join('') + (cont.length ? cont.slice(0, 1).map(function (a) { return itLine(e, a, true); }).join('') : '') + (its.length > 2 ? '<button class="g4-itmore" data-g4="itd" data-v="' + d + '">+' + (its.length - 2) + ' agenda lagi</button>' : '');
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  var evpHTML0 = evpHTML;
+  evpHTML = function () {
+    var h = evpHTML0(), e = E5.get(G.evp); if (!e) return h;
+    var s0 = h.indexOf('<div class="g4-c g4-rows"><button class="g4-row g4-sr g4-er2" data-g4="ea"'); if (s0 < 0) return h;
+    var s1 = h.indexOf('</button></div>', h.indexOf('data-g4="ec"', s0)); if (s1 < 0) return h;
+    return h.slice(0, s0) + itinHTML(e, e.status === 'wait') + h.slice(s1 + 15);
+  };
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest && ev.target.closest('[data-g4]'); if (!el || !el.closest('#app')) return; var a = el.dataset.g4;
+    if (a !== 'itd' && a !== 'ita' && a !== 'itn' && a !== 'ibx' && a !== 'ipx') return;
+    ev.stopImmediatePropagation();
+    var e = E5.get(G.evp); if (!e) return;
+    if (a === 'itd') { G.itx[el.dataset.v] = G.itx[el.dataset.v] === 1 ? 0 : 1; X.render(); return; }
+    if (el.getAttribute('aria-disabled') === 'true' || e.status === 'wait') { if (X.toast) X.toast('Terkunci selama menunggu persetujuan.'); return; }
+    if (a === 'ita') { var it = (e.ag || []).filter(function (q) { return q.id === el.dataset.v; })[0]; if (!it) return; agOpen(); AG.direct = true; itOpen(it); return; }
+    if (a === 'ibx') { EB = null; sOpen('eb', ebHTML(e)); return; }
+    if (a === 'ipx') { prOpen(); prS('pradd'); return; }
+    agOpen(); AG.direct = true; itOpen(null, el.dataset.v);
+  }, true);
+  var agS2 = agS;
+  agS = function (a, v) {
+    if (a === 'itrem') { itRead(); var q = v.split('|'), c = IT.cl[+q[0]]; if (c) { if (q[1] === 'c') { c.rem = 'c'; if (!c.rd) c.rd = IT.d || E5.get(G.evp).mulai; sBody(agHTML()); pkOpen('d', 'rd:' + q[0]); return true; } c.rem = +q[1]; } sBody(agHTML()); return true; }
+    var r = agS2(a, v);
+    if (AG.direct && AG.view === 'list' && (a === 'itsv' || a === 'itdl' || a === 'agb')) { AG.direct = false; sClose(); }
+    return r;
+  };
+  var itOpen0 = itOpen;
+  itOpen = function (a, d, sp) {
+    itOpen0(a, d, sp); var e = E5.get(G.evp);
+    if (a && IT) { IT.cl.forEach(function (c) { var q = (e.cl || []).filter(function (z) { return z.id === c.id; })[0]; var rr = remIn(q ? q.rem : 3, IT.d || e.mulai); c.rem = rr.rem; c.rd = rr.rd; }); sBody(agHTML()); }
+  };
+  var itRow0 = itRow;
+  itRow = function (kind, i, o) {
+    var h = itRow0(kind, i, o); if (kind !== 'k') return h;
+    var cur = o.rem == null ? 0 : o.rem;
+    return '<div class="g4-irw">' + h + remChips(cur, o.rd, 'itrem', i) + '</div>';
+  };
+  function itDone(x) { return [!!(x.n || '').trim(), !!(x.d && x.d2), x.costs.some(function (c) { return (c.n || '').trim(); }), x.cl.some(function (c) { return (c.n || '').trim(); })]; }
+  function itProg(x) {
+    var f = itDone(x), req = (f[0] ? 1 : 0) + (f[1] ? 1 : 0), cnt = f.filter(Boolean).length;
+    return '<div class="g4-ipw" id="g4-ipw"><div class="g4-ip" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="' + cnt + '" aria-label="Bagian terisi">' + f.map(function (z) { return '<span' + (z ? ' class="on"' : '') + '></span>'; }).join('') + '</div><p class="g4-ipt">' + (req === 2 ? 'Siap disimpan. Biaya dan checklist boleh dikosongkan.' : 'Bagian wajib: ' + req + ' dari 2 terisi. Biaya dan checklist opsional.') + '</p></div>';
+  }
+  function stp(n, ttl, done, tag, info) { return '<div class="g4-stp" data-stp="' + n + '"><i class="g4-sn' + (done ? ' ok' : '') + '" aria-hidden="true">' + (done ? '\u2713' : n) + '</i><b>' + ttl + '</b>' + (info || '') + '<span class="g4-stg' + (tag === 'Wajib' ? ' rq' : '') + '">' + (done && tag !== 'Wajib' ? 'Terisi' : tag) + '</span></div>'; }
+  itHTML = function (e) {
+    var x = IT, f = itDone(x);
+    return wh(true, 'item') + '<p class="g4-eb">AGENDA</p><h3 class="g4-wt">' + (x.id ? 'Ubah agenda' : 'Agenda baru') + '</h3>' + itProg(x) +
+      stp(1, 'Nama agenda', f[0], 'Wajib') + '<input id="g4-itn" class="g4-tin" maxlength="60" autocomplete="off" data-typ="agenda" aria-label="Nama agenda" value="' + esc(x.n) + '">' +
+      stp(2, 'Waktu', f[1], 'Wajib', infoBtn('periode')) +
+      '<div class="g4-2c"><div>' + pkBtn('d', 'd', x.d, 'Mulai') + '</div><div>' + pkBtn('t', 't', x.t, 'Jam', 1) + '</div></div>' +
+      '<div class="g4-2c"><div>' + pkBtn('d', 'd2', x.d2, 'Selesai') + '</div><div>' + pkBtn('t', 't2', x.t2, 'Jam', 1) + '</div></div>' +
+      stp(3, 'Biaya', f[2], 'Opsional') + x.costs.map(function (c, i) { return itRow('c', i, c); }).join('') + '<button class="g4-add" data-g4s="itac">+ Tambah biaya</button>' +
+      stp(4, 'Checklist dan pengingat', f[3], 'Opsional') + (x.cl.length ? '<p class="g4-hint">Pengingat muncul di lonceng dan Beranda pada hari yang kamu pilih.</p>' : '') + x.cl.map(function (c, i) { return itRow('k', i, c); }).join('') + '<button class="g4-add" data-g4s="itak">+ Tambah checklist</button>' +
+      (x.id && cpDays(e, {d: x.d, d2: x.d2}).length ? '<button class="g4-b2 g4-full" data-g4s="itcp">Salin ke hari lain</button>' : '') +
+      (x.err ? '<p class="g4-er">' + x.err + '</p>' : '') + '<div class="g4-ff">' + (x.id ? '<button class="g4-b3' + (x.del ? ' on' : '') + '" data-g4s="itdl">' + (x.del ? 'Ketuk lagi untuk menghapus' : 'Hapus') + '</button>' : '<button class="g4-b2" data-g4s="agb">Batal</button>') + '<button class="g4-b1" data-g4s="itsv">Simpan</button></div>';
+  };
+  document.addEventListener('input', function (ev) {
+    var t = ev.target; if (!t || t.id !== 'g4-itn' || !IT) return; IT.n = t.value;
+    var w = document.getElementById('g4-ipw'); if (w) { var d = document.createElement('div'); d.innerHTML = itProg(IT); w.replaceWith(d.firstChild); }
+    var b = document.querySelector('[data-stp="1"] .g4-sn'); if (b) { var ok = !!t.value.trim(); b.classList.toggle('ok', ok); b.textContent = ok ? '\u2713' : '1'; }
   });
 })();

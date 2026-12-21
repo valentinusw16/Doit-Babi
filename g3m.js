@@ -71,8 +71,9 @@
     t.i = t.inc + t.loanIn + t.repIn; t.o = t.exp + t.repOut + t.loanOut; return t;
   }
   function amt(n) { return hide() ? '' : ' ' + rp(n).replace(' ', '\u00a0'); }
-  function noteIn(t) { var a = []; if (t.loanIn) a.push('pinjaman' + amt(t.loanIn)); if (t.repIn) a.push('pelunasan piutang' + amt(t.repIn)); return a.length ? 'termasuk ' + a.join(', ') : ''; }
-  function noteOut(t) { var a = []; if (t.repOut) a.push('bayar utang' + amt(t.repOut)); if (t.loanOut) a.push('pinjaman diberikan' + amt(t.loanOut)); return a.length ? 'termasuk ' + a.join(', ') : ''; }
+  function nline(l, v) { return '<span class="g3-nl"><i>' + l + '</i>' + '<b>' + esc(rp(v)) + '</b>' + '</span>'; }
+  function noteIn(t) { return (t.loanIn ? nline('Pinjaman', t.loanIn) : '') + (t.repIn ? nline('Piutang lunas', t.repIn) : ''); }
+  function noteOut(t) { return (t.repOut ? nline('Bayar utang', t.repOut) : '') + (t.loanOut ? nline('Beri pinjaman', t.loanOut) : ''); }
   function fdate(d) { var D = new Date(d + 'T00:00'), t = C.todayLocal(), y = X.C2 ? X.C2.addDays(t, -1) : ''; return d === t ? 'Hari ini' : d === y ? 'Kemarin' : DAYN[D.getDay()] + ', ' + D.getDate() + ' ' + MS[D.getMonth()]; }
 
   /* ---------- tampilan ---------- */
@@ -96,8 +97,8 @@
       : '<div class="g3-mn"><button class="g3-ib" data-g3="prev" aria-label="Bulan sebelumnya">' + IX.ch + '</button><button class="g3-ml" data-g3="mpick" aria-label="Pilih bulan">' + esc(MON[G.m] + ' ' + G.y) + IX.dn + '</button><button class="g3-ib" data-g3="next" aria-label="Bulan berikutnya"' + (curM() ? ' disabled' : '') + '>' + IX.cr + '</button></div>';
     var ph = X.g1foto ? '<img class="g3-pi0" src="' + esc(X.g1foto()) + '" alt=""><div class="g3-ov"></div>' : '';
     return '<div class="g3-c g3-sum' + (ph ? ' g3-hasph' : '') + '">' + ph + '<div class="g3-sx">' + nav + '<button class="g3-two" data-g3="brk" aria-label="Lihat rincian masuk dan keluar">' +
-      '<span class="g3-col"><small>Masuk</small><b class="g3-in">' + (emp ? rp(0) : rp(t.i)) + '</b><em>' + esc(a) + '</em></span>' +
-      '<span class="g3-col"><small>Keluar</small><b class="g3-out">' + (emp ? rp(0) : rp(t.o)) + '</b><em>' + esc(b) + '</em></span></button>' +
+      '<span class="g3-col"><small>Masuk</small><b class="g3-in">' + (emp ? rp(0) : rp(t.i)) + '</b><em>' + a + '</em></span>' +
+      '<span class="g3-col"><small>Keluar</small><b class="g3-out">' + (emp ? rp(0) : rp(t.o)) + '</b><em>' + b + '</em></span></button>' +
       '<div class="g3-sel"><span>Selisih kas</span><b class="' + (n > 0 ? 'g3-in' : n < 0 ? 'g3-out' : '') + '">' + (n > 0 ? '+' : n < 0 ? '\u2212' : '') + rp(n) + '</b></div></div></div>';
   }
   function qkHTML() {
