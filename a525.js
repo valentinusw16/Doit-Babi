@@ -460,9 +460,9 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['a525'] = '5.2.5';
   function openCat(id) { var g = gById(id); if (g && g.people && X.u5) { X.u5.go(isLiab(g) ? 'ut' : 'pi'); return; } Z.go('a5c', id); }
   function openAcc(gid, n) { var g = gById(gid); if (g && g.people && X.u5 && X.u5.has(n)) { X.u5.party(n); return; } Z.go('a5a', gid + '|' + n); }
   function act(v) {
-    var f = cur(); if (!f) return; var a = f.a, g = f.g;
-    if (v === 'out' || v === 'in' || v === 'trf') { var j = v === 'out' ? 'Expense' : v === 'in' ? 'Income' : 'Transfer'; if (X.m5c) X.m5c.open({jenis: j, dompet: a.n}); else X.openForm({jenis: j, dompet: a.n}); return; }
-    if (v === 'eb') { var b = document.createElement('button'); b.setAttribute('data-x', 'eb1'); b.setAttribute('data-v', a.n); b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); return; }
+    var f = cur(); if (!f) return; var a = f.a, g = f.g, nf = X.acFull ? X.acFull(a.n) : a.n;
+    if (v === 'out' || v === 'in' || v === 'trf') { var j = v === 'out' ? 'Expense' : v === 'in' ? 'Income' : 'Transfer'; if (X.m5c) X.m5c.open({jenis: j, dompet: nf}); else X.openForm({jenis: j, dompet: nf}); return; }
+    if (v === 'eb') { var b = document.createElement('button'); b.setAttribute('data-x', 'eb1'); b.setAttribute('data-v', nf); b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); return; }
     if (v === 'bayarut' || v === 'pinjam') { var iu = {jenis: 'Utang/Piutang', subJenis: v === 'bayarut' ? 'Bayar utang' : 'Pinjam', pihak: a.n}; if (X.m5c) X.m5c.open(iu); else X.openForm(iu); return; }
     if (v === 'lbpay') { var it = {jenis: 'Transfer', dompetTujuan: a.n}; if (X.m5c) X.m5c.open(it); else X.openForm(it); return; }
     if (v === 'pay' || v === 'lend') { var ini0 = {jenis: 'Utang/Piutang', subJenis: v === 'pay' ? 'Terima pelunasan' : 'Beri pinjaman', pihak: a.n}; if (X.m5c) X.m5c.open(ini0); else X.openForm(ini0); return; }

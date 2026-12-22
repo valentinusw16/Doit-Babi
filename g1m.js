@@ -44,6 +44,8 @@
     return {pagu: pagu, spent: spent, before: before, todaySp: todaySp, per: per, left: left, over: spent > pagu, n: hist.length};
   }
 
+  X.g1greet = function () { return greet(new Date().getHours()); };
+
   function heroHTML() {
     var a = allowance(), now = new Date(), name = (S.cfg && S.cfg.user) || '', big, st, src = '';
     if (!a) { big = L('Belum tersedia', 'Not yet'); st = L('Catat transaksi pertama dulu', 'Record a first transaction'); }
@@ -52,7 +54,7 @@
       if (a.over) st = L('Melewati pagu bulan ini', 'Over this month\'s limit');
       else st = L('Terpakai hari ini ', 'Spent today ') + I.rp(a.todaySp);
     }
-    return '<p class="g1-hi">' + greet(now.getHours()) + ', ' + esc(name) + '</p><section class="g1-hero" aria-label="' + L('Boleh per hari', 'Daily allowance') + '"><img src="' + esc(foto()) + '" alt=""><div class="g1-ov"></div><div class="g1-tx">' +
+    return (X.cari ? X.cari.barHTML() : '<p class="g1-hi">' + greet(now.getHours()) + ', ' + esc(name) + '</p>') + '<section class="g1-hero" aria-label="' + L('Boleh per hari', 'Daily allowance') + '"><img src="' + esc(foto()) + '" alt=""><div class="g1-ov"></div><div class="g1-tx">' +
       (function () { var sh = !S.owner || S.owner === 'Semua', hid = false; try { hid = localStorage.getItem('doit_hide') === '1'; } catch (e) {} if (S.m4 && S.m4.hide) hid = true; if (window.DoIt && DoIt.m4 && DoIt.m4.state && DoIt.m4.state.hide) hid = true;
       var ICU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14c2.6.1 4.5 1.8 4.5 4.5"/></svg>', ICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (hid ? '<path d="M4 4l16 16"/>' : '') + '</svg>';
       return '<div class="g1-ct"><button type="button" class="g1-cb2" data-x="bers" aria-pressed="' + sh + '" aria-label="' + (sh ? 'Data bersama. Ketuk untuk data pribadi' : 'Data pribadi. Ketuk untuk data bersama') + '">' + ICU + '<span>' + (sh ? 'Bersama' : 'Pribadi') + '</span></button><button type="button" class="g1-cb2 g1-ey" data-m="eye" aria-pressed="' + hid + '" aria-label="' + (hid ? 'Nominal disembunyikan. Ketuk untuk menampilkan' : 'Nominal tampil. Ketuk untuk menyembunyikan') + '">' + ICE + '</button></div>'; })() + '<p class="g1-lb">' + L('Boleh per hari', 'Daily allowance') + '</p><p class="g1-big">' + big + '</p><p class="g1-st">' + st + '</p>' + (src ? '<p class="g1-src">' + src + '</p>' : '') + '</div></section>';

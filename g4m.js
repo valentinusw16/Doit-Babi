@@ -1753,6 +1753,7 @@
   function acMonth(d, k) { var x = new Date(+d.substr(0, 4), +d.substr(5, 2) - 1 + k, 1); return x.getFullYear() + '-' + pad2(x.getMonth() + 1); }
   function gAlTxt(n) { try { gNorm(); var f = acFull(n), t = 0; gAll().forEach(function (g) { if (!g.used) t += gAt(g, f); }); if (t > 0) return '<em class="g4-alx">' + rpS(t) + ' dialokasikan</em>'; } catch (e) {} return ''; }
   function rpS(v) { var M = X.m4 && X.m4.state && X.m4.state.hide; if (M) return 'Rp \u2022\u2022\u2022\u2022'; v = Math.abs(v); return 'Rp ' + (v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + 'jt' : Math.round(v / 1e3) + 'rb'); }
+  X.acFull = function (n) { return acFull(n); };
   function acFull(n) { var r = n; try { C.walletBalances(X.getLines(), S.M, null).forEach(function (w) { if (w.nama === n) r = w.nama; else if (r === n && w.nama.replace(/ \d+$/, '') === n) r = w.nama; }); } catch (e) {} return r; }
   function acRows(n) {
     var L = []; Object.keys(S.tx).forEach(function (k) { var x = S.tx[k]; if (x.Status !== 'Aktif') return; if (x.Dompet === n || x.DompetTujuan === n) L.push(x); });
@@ -1793,7 +1794,6 @@
   X.x42.PG.a5a.render = function (p) { return acNew(a5r0(p), p.extra); };
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-a5="act"]');
-    if (b && X.g2pre && S.page && S.page.arg === 'a5a') { var v = b.dataset.v; if (v === 'out' || v === 'in' || v === 'trf') { ev.stopImmediatePropagation(); ev.preventDefault(); var f = acFull(String(S.page.extra || '').split('|').slice(1).join('|')); S.page = null; S.stack = []; X.g2pre(v === 'out' ? 'keluar' : v === 'in' ? 'masuk' : 'transfer', f); return; } }
     var el = ev.target.closest && ev.target.closest('[data-g4="acm"],[data-g4="act"],[data-g4="acf"]'); if (!el || !el.closest('#app')) return;
     if (el.dataset.g4 === 'acf') { sOpen('eaf', afHTML()); return; }
     if (el.dataset.g4 === 'acm') AM.m = acMonth(AM.m + '-01', +el.dataset.v); else AM.t = el.dataset.v;

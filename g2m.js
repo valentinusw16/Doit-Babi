@@ -310,8 +310,8 @@
       var d = G.d, sm = saldoMap(), cur = step === 'akun2' ? d.akun2 : d.akun, inv = (G.jenis === 'transfer' || G.jenis === 'masuk'), isSrc = step === 'akun' && need() > 0;
       var ws = S.M.dompetAktif.filter(function (w) { return (w.Pemilik === user() || G.pasangan) && (inv || kelompok(w) !== 'Investasi') && !(step === 'akun2' && w.Nama === d.akun) && (!q || w.Nama.toLowerCase().indexOf(q.toLowerCase()) >= 0); });
       if (!ws.length) return '<p class="g2-em">Tidak ada akun yang cocok.</p>';
-      function logo(w) { var k = kelompok(w), f = (w.Nama.split(' ')[0] || ''), t = (/^[A-Z]{2,4}$/.test(f) ? f : f.charAt(0).toUpperCase() + (w.Nama.split(' ')[1] || '').charAt(0).toUpperCase()).slice(0, 3); return '<i class="g2-lg k-' + esc(String(k).replace(/[^A-Za-z]/g, '')) + '" aria-hidden="true">' + esc(t) + '</i>'; }
-      function row(w) { var kur = isSrc && (sm[w.Nama] || 0) < need(); return '<button type="button" class="g2-r g2-ar' + (w.Nama === cur ? ' on' : '') + '" data-g2="pick" data-v="' + esc(w.Nama) + '">' + logo(w) + '<span class="g2-an"><b>' + esc(w.Nama) + '</b>' + (w.Pemilik !== user() ? '<small>' + esc(w.Pemilik) + '</small>' : (kur ? '<small><em class="g2-lo">Saldo kurang</em></small>' : '')) + '</span><span class="g2-am">' + rp(sm[w.Nama] || 0) + (w.Pemilik !== user() && kur ? '<small><em class="g2-lo">Saldo kurang</em></small>' : '') + '</span></button>'; }
+      function logo(w) { var im = X.akunImg ? X.akunImg(w.Nama) : ''; if (im) return '<i class="g2-lg im" aria-hidden="true"><img src="' + esc(im) + '" alt=""></i>'; var k = kelompok(w), f = (w.Nama.split(' ')[0] || ''), t = (/^[A-Z]{2,4}$/.test(f) ? f : f.charAt(0).toUpperCase() + (w.Nama.split(' ')[1] || '').charAt(0).toUpperCase()).slice(0, 3); return '<i class="g2-lg k-' + esc(String(k).replace(/[^A-Za-z]/g, '')) + '" aria-hidden="true">' + esc(t) + '</i>'; }
+      function row(w) { var kur = isSrc && (sm[w.Nama] || 0) < need(); return '<button type="button" class="g2-r g2-ar' + (w.Nama === cur ? ' on' : '') + '" data-g2="pick" data-v="' + esc(w.Nama) + '">' + logo(w) + '<span class="g2-an"><b>' + esc(w.Nama) + '</b>' + (w.Pemilik !== user() ? '<small>' + esc(w.Pemilik) + '</small>' : (kur ? '<small><em class="g2-lo">Saldo kurang</em></small>' : '')) + '</span><span class="g2-am">' + mk(sm[w.Nama] || 0) + (w.Pemilik !== user() && kur ? '<small><em class="g2-lo">Saldo kurang</em></small>' : '') + '</span></button>'; }
       var h = '';
       if (!q) { var hr = habRank(step === 'akun2' ? 'akun2' : 'akun'), top = hr.list.map(function (o) { return ws.filter(function (w) { return w.Nama === o.v; })[0]; }).filter(Boolean).slice(0, 3), tl = hr.lv ? 'Biasanya setelah jawabanmu tadi' : 'Biasanya saat ' + hr.nb;
         if (!top.length && step !== 'akun2') { top = hist(G.jenis === 'transfer' ? 'Transfer' : (G.jenis === 'masuk' ? 'Income' : 'Expense'), 6, function (t) { return t.Dompet; }).map(function (x) { return ws.filter(function (w) { return w.Nama === x.k; })[0]; }).filter(Boolean).slice(0, 3); tl = 'Paling sering dipakai'; }
@@ -371,7 +371,7 @@
       switch (step) {
         case 'jenis':
           var dr = (!G.edit && !G.done.jenis) ? draftGet() : null;
-          return h + (dr ? '<div class="g2-draf"><div><b>Lanjutkan draf</b><small>' + esc(NAMA[dr.jenis] || '') + (dr.d && dr.d.jml ? ' \u00B7 ' + rp(dr.d.jml) : '') + '</small></div><button type="button" class="g2-lk" data-g2="draftbuang">Buang</button><button type="button" class="g2-mini" data-g2="draftlanjut">Lanjutkan</button></div>' : '') +
+          return h + (dr ? '<div class="g2-draf"><div><b>Lanjutkan draf</b><small>' + esc(NAMA[dr.jenis] || '') + (dr.d && dr.d.jml ? ' \u00B7 ' + mk(dr.d.jml) : '') + '</small></div><button type="button" class="g2-lk" data-g2="draftbuang">Buang</button><button type="button" class="g2-mini" data-g2="draftlanjut">Lanjutkan</button></div>' : '') +
             '<div class="g2-ch">' + [['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['transfer', 'Transfer'], ['utang', 'Utang'], ['piutang', 'Piutang']].map(function (x) { return ch('jenis', x[0], x[1], '', G.jenis === x[0] ? true : undefined); }).join('') + '</div>';
         case 'tipe': var o = j === 'utang' ? [['baru', 'Utang baru', 'Saya meminjam uang dari orang'], ['pelunasan', 'Bayar utang', 'Mencicil atau melunasi utang saya']] : [['baru', 'Piutang baru', 'Saya meminjamkan uang ke orang'], ['pelunasan', 'Terima pelunasan', 'Orang membayar kembali pinjamannya']];
           return h + ER + head(true, 'Pilih satu') + '<div class="g2-lst">' + o.map(function (x) { return '<button type="button" class="g2-r' + (d.tipe === x[0] ? ' on' : '') + '" data-g2="tipe" data-v="' + x[0] + '"><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>'; }).join('') + '</div>';
@@ -534,7 +534,7 @@
       G.tj = true; G.cur = 'tinjau'; topUpdate(); var hk = isTxt(document.activeElement); hideDock(); if (hk) { try { document.activeElement.blur(); } catch (x) {} } kbNotify(false); setTimeout(fit, 60); var L = q1('.g2-tj'); if (!L) return; var r = rows(), w = warn();
       L.innerHTML = '<div class="g2-top g2-tjt"><button type="button" class="g2-ib" data-g2="back" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Tinjau</h1><span class="g2-pg"></span></div><div class="g2-tjs"><h2 class="g2-h2">' + (G.editId ? 'Periksa perubahan' : 'Periksa dulu sebelum disimpan') + '</h2>' + (G.d.tag ? '<button type="button" class="g2-evp" data-g2="edit" data-v="tag" aria-label="Ubah event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg><span>Bagian dari event <b>' + esc(evByTag(G.d.tag).nama) + '</b></span></button>' : '') + '<div class="g2-card">' + r.rows.map(function (x) { return '<button type="button" class="g2-rw" data-g2="edit" data-v="' + x.s + '"><span>' + esc(x.l) + '</span><b class="' + x.c + (x.m ? ' mut' : '') + '">' + esc(x.v) + '</b><i class="g2-cv">' + CHEV + '</i></button>'; }).join('') + '</div>' +
         '<p class="g2-ef">' + esc(efek()) + '</p>' + (r.bi ? '<p class="g2-ef g2-bi2">' + esc(r.bi) + '</p>' : '') + (w ? '<p class="g2-wr" role="alert">' + esc(w) + '</p>' : '') + ((X.g4a && X.g4a.catat) ? X.g4a.catat(G.jenis, G.d) : '') + '<div id="g2-er" class="g2-er" role="alert" hidden></div></div>' +
-        '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="simpan">' + (G.editId ? 'Simpan perubahan' : 'Simpan') + '</button>' + '<button type="button" class="g2-skip" data-g2="tclose">' + (G.editId ? 'Batal, tidak jadi mengubah' : G.copy ? 'Batal, tidak jadi menyalin' : 'Batal') + '</button></div>';
+        '<div class="g2-tjb g2-act"><button type="button" class="g2-x g2-xr" data-g2="tclose">Batal</button><button type="button" class="g2-x g2-xp" data-g2="simpan">' + (G.editId ? 'Simpan perubahan' : 'Simpan') + '</button></div>';
       root.classList.add('tjon'); L.hidden = false; L.classList.remove('up'); void L.offsetWidth; L.classList.add('up'); sideUpdate();
     }
     function hideTinjau() { G.tj = false; var L = q1('.g2-tj'); if (L) L.hidden = true; root.classList.remove('tjon'); topUpdate(); }
@@ -584,12 +584,12 @@
       clearTimeout(undoT); clearTimeout(syncT); lastSaved = info; X.render();
       if (again) { toastUndo(info); fresh(); return; }
       showSaved(info);
-      syncT = setTimeout(function () { if (lastSaved === info) { lastSaved = null; var b = q1('[data-g2="batal"]'); if (b) b.parentNode.removeChild(b); } try { window.__KK && window.__KK.syncNow(); } catch (e) {} }, 5200);
+      syncT = setTimeout(function () { if (lastSaved === info) { lastSaved = null; } try { window.__KK && window.__KK.syncNow(); } catch (e) {} }, 5200);
     }
     function showSaved(info) {
       G.tj = false; G.cur = 'saved'; var L = q1('.g2-tj'); var sn = info.snap; var main = sn.rows.filter(function (x) { return ['jml', 'untuk', 'akun', 'akun2', 'tgl', 'pihak'].indexOf(x.s) >= 0; });
-      L.innerHTML = '<div class="g2-tjs g2-ok"><div class="g2-chk">' + CHECK + '</div><h2 class="g2-h2">Tersimpan</h2>' + (info.n > 1 ? '<p class="g2-hl">Dicatat sebagai ' + info.n + ' baris yang saling terkait.</p>' : '') + '<div class="g2-card">' + main.map(function (x) { return '<div class="g2-rw2"><span>' + esc(x.l) + '</span><b class="' + x.c + '">' + esc(x.v) + '</b></div>'; }).join('') + '</div><p class="g2-ef">' + esc(sn.ef) + '</p><div class="g2-ln"><button type="button" class="g2-lk" data-g2="dup">Duplikat</button><button type="button" class="g2-lk" data-g2="batal">Batalkan</button></div></div>' +
-        '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="selesai">Selesai</button><button type="button" class="g2-pr2" data-g2="lagi">Catat lagi</button></div>';
+      L.innerHTML = '<div class="g2-tjs g2-ok"><div class="g2-chk">' + CHECK + '</div><h2 class="g2-h2">Tersimpan</h2>' + (info.n > 1 ? '<p class="g2-hl">Dicatat sebagai ' + info.n + ' baris yang saling terkait.</p>' : '') + '<div class="g2-card">' + main.map(function (x) { return '<div class="g2-rw2"><span>' + esc(x.l) + '</span><b class="' + x.c + '">' + esc(x.v) + '</b></div>'; }).join('') + '</div><p class="g2-ef">' + esc(sn.ef) + '</p></div>' +
+        '<div class="g2-tjb g2-act g2-act4"><button type="button" class="g2-x g2-xr" data-g2="batal" aria-live="polite">Batalkan</button><button type="button" class="g2-x" data-g2="dup">Duplikat</button><button type="button" class="g2-x" data-g2="lagi">Catat lagi</button><button type="button" class="g2-x g2-xp" data-g2="selesai">Selesai</button></div>';
       root.classList.add('tjon'); L.hidden = false; L.classList.remove('up'); void L.offsetWidth; L.classList.add('up'); hideDock(); var p = q1('.g2-pg'); if (p) p.textContent = 'Selesai'; var b = q1('.g2-pb i'); if (b) b.style.width = '100%'; G.saved = info; sideUpdate();
     }
     function toastUndo(info) {
@@ -598,25 +598,50 @@
       undoT = setTimeout(function () { t.className = ''; }, 5000); syncT = setTimeout(function () { lastSaved = null; try { window.__KK && window.__KK.syncNow(); } catch (e) {} }, 5200);
     }
     function batal() {
+      var sv = root && G && G.cur === 'saved' ? G.saved : null, sb = sv && q1('.g2-act4 [data-g2="batal"]');
+      if (sb && !sb.classList.contains('sure')) { sb.classList.add('sure'); sb.textContent = 'Yakin batalkan?'; setTimeout(function () { if (sb.isConnected) { sb.classList.remove('sure'); sb.textContent = 'Batalkan'; } }, 4000); return; }
+      if (!lastSaved && sv) { G.saved = null; sv.ids.forEach(function (id) { if (S.tx[id] && S.tx[id].Status === 'Aktif') X.cancelTx(id); }); balCache = null; closeG(true); toastMsg('Transaksi dibatalkan'); return; }
       if (!lastSaved) return; var info = lastSaved; lastSaved = null; clearTimeout(syncT); clearTimeout(undoT);
       info.ids.forEach(function (id) { delete S.tx[id]; if (window.__G2TX) delete window.__G2TX[id]; });
       S.queue = S.queue.filter(function (o) { return !(o.body && o.body.tx && info.ids.indexOf(o.body.tx.id) >= 0); }); balCache = null;
       var t = document.getElementById('g2t'); if (t && t.className) { t.innerHTML = '<span>Dibatalkan</span>'; setTimeout(function () { t.className = ''; }, 1400); }
-      X.render(); if (root && G && G.saved === info) closeG(true);
+      X.render(); if (root && G && G.saved === info) { closeG(true); toastMsg('Transaksi dibatalkan'); try { X.syncNow && X.syncNow(); } catch (e) {} }
     }
     function fresh() { var gs = G; G = newG(); G.full = gs.full; G.pasangan = gs.pasangan; var L = q1('.g2-tj'); if (L) L.hidden = true; root.classList.remove('tjon'); msgsEl().innerHTML = ''; fit(); setTimeout(function () { if (root && G) ask('jenis'); }, rm() ? 0 : 160); sideUpdate(); }
     function duplikat() { var sn = G.saved && G.saved.snap; if (!sn) return; var gs = G; G = newG(); G.full = gs.full; G.pasangan = gs.pasangan; G.jenis = sn.jenis; G.d = JSON.parse(JSON.stringify(sn.d)); G.d.tgl = ''; G.d.jam = ''; seq().forEach(function (s) { G.done[s] = true; }); G.skip = {tgl: true, jam: true}; if (!G.d.tgl) G.done.tgl = true; replay(); balCache = null; proceed(); }
 
     /* ---------- draf ---------- */
-    function draftSave() { try { localStorage.setItem('g2.draft.' + user(), JSON.stringify({jenis: G.jenis, d: G.d, done: G.done, skip: G.skip})); } catch (e) {} }
-    function clearDraft() { try { localStorage.removeItem('g2.draft.' + user()); } catch (e) {} }
+    function draftSave() { try { localStorage.setItem('g2.draft.' + user(), JSON.stringify({jenis: G.jenis, d: G.d, done: G.done, skip: G.skip})); } catch (e) {} pill(); }
+    function clearDraft() { try { localStorage.removeItem('g2.draft.' + user()); } catch (e) {} pill(); }
+    /* pil draf di atas bilah bawah: tampil selama ada draf dan Catat tertutup */
+    var PASK = false, PSIG = '';
+    function pill() {
+      var bar = document.getElementById('m-bar'), e = document.getElementById('g2p'), dr = root || window.innerWidth >= 1100 || document.getElementById('lg') || !bar || !bar.getClientRects().length ? null : draftGet();
+      document.documentElement.classList.toggle('g2p-on', !!dr);
+      if (!dr) { if (e) e.remove(); PSIG = ''; PASK = false; return; }
+      document.documentElement.style.setProperty('--g2p-b', Math.round(window.innerHeight - bar.offsetTop + 12) + 'px');
+      var d = dr.d || {}, what = d.untuk || d.dari || d.pihak || '', sub = [d.jml ? mk(d.jml) : '', what].filter(Boolean).join(' \u00B7 ') || 'Belum ada nominal', sig = [dr.jenis, sub, PASK].join('|');
+      if (e && sig === PSIG) return; PSIG = sig;
+      if (!e) { e = el('div'); e.id = 'g2p'; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Draf transaksi'); document.body.appendChild(e); }
+      e.innerHTML = PASK ? '<span class="g2p-t"><b>Buang draf ini?</b><small>' + esc(sub) + '</small></span><button type="button" class="g2p-b" data-g2p="no">Tidak</button><button type="button" class="g2p-b red" data-g2p="del">Buang</button>'
+        : '<button type="button" class="g2p-t" data-g2p="go"><b>Draf ' + esc(NAMA[dr.jenis] || 'transaksi') + '</b><small>' + esc(sub) + '</small></button><button type="button" class="g2p-b pri" data-g2p="go">Lanjutkan</button><button type="button" class="g2p-x" data-g2p="ask" aria-label="Buang draf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
+    }
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-g2p]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); var a = b.getAttribute('data-g2p');
+      if (a === 'go') { if (root) return; PRE = null; openG(); G.init = draftLanjut; pill(); return; }
+      PASK = a === 'ask'; if (a === 'del') clearDraft(); else pill();
+    }, true);
+    setInterval(pill, 600);
     function draftLanjut() { var dr = draftGet(); if (!dr) return; G.jenis = dr.jenis; G.d = dr.d; G.done = dr.done; G.skip = dr.skip || {}; replay(); proceed(); }
     function tryClose() {
       if (!G) return closeG(); if (G.saved || G.cur === 'saved') return closeG(true);
       var any = Object.keys(G.done).filter(function (k) { return k !== 'jenis'; }).length > 0 || (G.expr && G.cur === 'jml'); if (!any) return closeG();
       if (q1('.g2-sheet')) return; var sh = el('div', 'g2-sheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Keluar dari Catat');
-      sh.innerHTML = '<div class="g2-shb" data-g2="shx"></div><div class="g2-shc"><h2 class="g2-h2">Keluar sebelum simpan?</h2><button type="button" class="g2-pr" data-g2="shdraf">Simpan sebagai draf</button><button type="button" class="g2-pr2 g2-red" data-g2="shbuang">Buang</button><button type="button" class="g2-skip" data-g2="shx">Lanjut mengisi</button></div>';
-      root.appendChild(sh); requestAnimationFrame(function () { sh.classList.add('on'); }); try { sh.querySelector('.g2-pr').focus(); } catch (e) {}
+      var ed = !!G.editId;
+      sh.innerHTML = '<div class="g2-shb" data-g2="shx"></div><div class="g2-shc"><h2 class="g2-h2">' + (ed ? 'Keluar tanpa menyimpan perubahan?' : 'Keluar sebelum simpan?') + '</h2><p class="g2-shp">' + (ed ? 'Transaksi aslinya tidak berubah.' : 'Draf bisa dilanjutkan saat membuka Catat lagi.') + '</p>' +
+        (ed ? '<div class="g2-act"><button type="button" class="g2-x g2-xr" data-g2="shbuang">Keluar</button><button type="button" class="g2-x g2-xp" data-g2="shx">Lanjut mengubah</button></div>'
+          : '<div class="g2-act"><button type="button" class="g2-x g2-xr" data-g2="shbuang">Buang</button><button type="button" class="g2-x g2-xp" data-g2="shdraf">Simpan draf</button></div><button type="button" class="g2-x" data-g2="shx">Lanjut mengisi</button>') + '</div>';
+      root.appendChild(sh); requestAnimationFrame(function () { sh.classList.add('on'); }); try { sh.querySelector('.g2-xp').focus({preventScroll: true}); } catch (e) {}
     }
     function shClose() { var s = q1('.g2-sheet'); if (s) s.parentNode.removeChild(s); }
 
@@ -765,6 +790,7 @@
     }
     X.g2pre = function (j, akun) { openChat({jenis: j === 'keluar' ? 'Expense' : j === 'masuk' ? 'Income' : 'Transfer', dompet: akun}, {}); };
     X.g2open = openChat;
+    X.g2back = function () { if (!root) return false; if (q1('.g2-sheet')) shClose(); else tryClose(); return true; };
     if (X.m5c && X.m5c.open) { var mo0 = X.m5c.open; X.m5c.open = function (init, ex) { if (openChat(init, ex)) return; return mo0.apply(this, arguments); }; }
     var of1 = X.openForm; X.openForm = function (init, ex) { ex = ex || {}; if (init && init.jenis && (ex.edit || ex.copy || (!ex.planCb && !ex.rec && !ex.pd && !ex.replaceOp)) && openChat(init, ex.copy ? {copy: 1} : ex.edit ? {edit: ex.edit} : ex)) { try { X.closeOverlays && X.closeOverlays(); } catch (e) {} return; } return of1.apply(this, arguments); };
     (function () {
@@ -777,16 +803,16 @@
     function openG() {
       if (root) return; G = newG(); balCache = null;
       root = el('div'); root.id = 'g2'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Catat'); root.setAttribute('data-user', isM() ? 'manjiro' : 'mukijo');
-      root.innerHTML = '<div class="g2-tp"><div class="g2-top"><button type="button" class="g2-ib" data-g2="back" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Catat</h1><span class="g2-pg" aria-live="polite"></span></div></div>' +
+      root.innerHTML = '<div class="g2-tp"><div class="g2-top"><button type="button" class="g2-ib" data-g2="back" aria-label="Pertanyaan sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Catat</h1><span class="g2-pg" aria-live="polite"></span><button type="button" class="g2-ib g2-cl" data-g2="keluar" aria-label="Keluar dari Catat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div></div>' +
         '<div class="g2-main"><div class="g2-col"><div class="g2-chat" role="log" aria-live="polite" aria-label="Percakapan Catat"><div class="g2-msgs"></div></div><div class="g2-dock off"></div><div class="g2-tj" hidden></div></div><aside class="g2-side" aria-label="Ringkasan"></aside></div>';
       document.body.appendChild(root); document.documentElement.classList.add('g2-open');
       requestAnimationFrame(function () { root.classList.add('on'); }); fit(); sideUpdate();
       var ch0 = chatEl(), stick = true; ch0.addEventListener('scroll', function () { stick = ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60; });
       if (window.ResizeObserver) new ResizeObserver(function () { if (stick) ch0.scrollTop = ch0.scrollHeight; }).observe(ch0);
-      setTimeout(function () { if (root && G) { if (G.init) { var f0 = G.init; G.init = null; f0(); } else ask('jenis'); } }, rm() ? 0 : 220);
+      var g0 = G; setTimeout(function () { if (root && G && G === g0) { if (G.init) { var f0 = G.init; G.init = null; f0(); } else ask('jenis'); } }, rm() ? 0 : 220);
     }
     function closeG(done) {
-      if (!root) return; var r = root; root = null; G = null; PRE = null; clearInterval(phT); clearTimeout(phT2); r.classList.remove('on'); document.documentElement.classList.remove('g2-open'); kbNotify(false);
+      if (!root) return; var r = root; root = null; G = null; PRE = null; clearInterval(phT); clearTimeout(phT2); setTimeout(pill, 60); r.classList.remove('on'); document.documentElement.classList.remove('g2-open'); kbNotify(false);
       setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 200);
       var b = document.querySelector('#m-bar .m-tab[data-m="catat"]'); if (b && !done) try { b.focus({preventScroll: true}); } catch (e) {}
     }
@@ -798,10 +824,11 @@
       var ex = e.target.closest && e.target.closest('[data-g2]'); if (!ex) return; var a = ex.getAttribute('data-g2'), v = ex.getAttribute('data-v');
       if (a === 'batal') { batal(); return; }
       if (!root || !G) return; var d = G.d;
-      if (a === 'shx') { shClose(); return; } if (a === 'shdraf') { draftSave(); shClose(); closeG(); return; } if (a === 'shbuang') { clearDraft(); shClose(); closeG(); return; }
+      if (a === 'shx') { shClose(); return; } if (a === 'shdraf') { draftSave(); shClose(); closeG(); return; } if (a === 'shbuang') { if (!(G && G.editId)) clearDraft(); shClose(); closeG(); return; }
       if (G.busy && a !== 'close') return;
       if (a === 'close') tryClose();
       else if (a === 'back') back();
+      else if (a === 'keluar') tryClose();
       else if (a === 'cancel-edit') { G.edit = null; [].forEach.call(msgsEl().querySelectorAll('.editing'), function (b) { b.classList.remove('editing'); }); proceed(); }
       else if (a === 'edit' && v === 'pos') { posSheet(); }
       else if (a === 'pospick') { G.pos = v === 'auto' ? null : {l: v, sig: posSig()}; shClose(); if (G.tj) showTinjau(); }

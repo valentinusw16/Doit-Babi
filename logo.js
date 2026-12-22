@@ -75,6 +75,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['logo'] = '3.4.0';
     return '';
   }
   X.accLogo = accLogo;
+  /** gambar unggahan akun: dicari dengan nama lengkap, lalu nama tanpa nomor di belakang */
+  X.akunImg = function (n) { n = String(n || ''); var s = n.replace(/ \d+$/, ''); return accLogo(n) || (s !== n ? accLogo(s) : ''); };
   X.lgCol = function (name, fb) { return manCol(name) || logoCol(name) || fb || ''; };
   X.genericIco = generic;
   X.hooks.assetIco = function (d, kel) { return d ? X.assetIco('akun', d.Nama, d.Nama, kel) : ''; };

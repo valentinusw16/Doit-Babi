@@ -18,6 +18,7 @@
   function build(F) {
     var head = '<meta http-equiv="Content-Security-Policy" content="connect-src data: blob:; form-action \'none\'">' +
       '<base href="' + location.href.split('#')[0].replace(/"/g, '') + '">' +
+      '<script>window.__MODE=' + (document.documentElement.getAttribute('data-dark') === '1' ? '"dark"' : '"light"') + ';</script>' +
       '<script>window.__LAT=' + safe(JSON.stringify(ST)) + ';</script><script>' + safe(F.backend) + '</script>';
     var d = F.doc.replace(/<link rel="manifest"[^>]*>/, '').replace(/<head>/i, function () { return '<head>' + head; });
     var i = d.lastIndexOf('</body>');

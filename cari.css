@@ -1,0 +1,48 @@
+.cr-bar{display:flex;gap:10px;margin:0 0 14px}
+.cr-bar svg,#cr svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cr-bar .cr-fake{min-height:48px;border:1px solid var(--t-line);background:var(--t-surf);color:var(--t-ink);cursor:pointer;font:inherit}
+.cr-fake{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:999px;text-align:left}
+.cr-fake span{color:var(--t-mut);font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cr{position:fixed;inset:0;z-index:9600;background:var(--t-page);color:var(--t-ink);display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;animation:cr-in .16s ease-out}
+@keyframes cr-in{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#cr{animation:none}}
+#cr *{box-sizing:border-box}
+#cr [hidden]{display:none!important}
+#cr button{font:inherit;color:inherit;cursor:pointer;margin:0}
+#cr :focus-visible,.cr-bar :focus-visible{outline:3px solid var(--t-acc);outline-offset:2px}
+.cr-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 6px 8px;flex:none}
+.cr-bk{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;padding:0}
+.cr-field{flex:1;min-width:0;height:48px;border-radius:999px;background:var(--t-surf);border:1.5px solid var(--t-line);display:flex;align-items:center;gap:10px;padding:0 6px 0 16px}
+.cr-field:focus-within{border-color:var(--t-acc)}
+#cr .cr-field input{flex:1;min-width:0;border:0;background:none;outline:0;font:600 16px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--t-ink);height:44px;padding:0}
+.cr-field input::-webkit-search-cancel-button{display:none}
+.cr-x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0;border-radius:50%}
+.cr-body{flex:1;overflow-y:auto;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 32px);width:100%;max-width:640px;margin:0 auto;overscroll-behavior:contain}
+.cr-h{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 6px;min-height:32px}
+.cr-h h3{margin:0;font-size:13px;font-weight:700;color:var(--t-mut)}
+#cr .cr-more{border:0;background:none;min-height:44px;margin:-6px -8px -6px 0;padding:0 8px;font-size:13px;font-weight:700}
+.cr-chips{display:flex;flex-wrap:wrap;gap:8px}
+#cr .cr-chip{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;background:var(--t-surf);border:1px solid var(--t-line);font-size:14px;font-weight:600}
+.cr-card{background:var(--t-surf);border:1px solid var(--t-line);border-radius:18px;overflow:hidden}
+#cr .cr-row{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:0;background:none;text-align:left}
+#cr .cr-row+.cr-row{border-top:1px solid var(--t-line)}
+.cr-ic{width:38px;height:38px;border-radius:50%;background:var(--t-tint);display:grid;place-items:center;flex:none}
+.cr-tx{flex:1;min-width:0}
+.cr-tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-tx small{display:block;font-size:12.5px;color:var(--t-mut)}
+.cr-tx mark{background:var(--t-acc-soft);color:inherit;border-radius:3px}
+.cr-am{font-size:14px;font-weight:700;white-space:nowrap}
+.cr-ch{color:var(--t-mut);display:grid}
+.cr-no{text-align:center;padding:48px 16px}
+.cr-no b{font-size:16px}
+.cr-no p{color:var(--t-mut);font-size:14px;margin:6px 0 0}
+
+/* kepala Beranda: foto, sapaan, nama */
+.cr-hi{display:flex;flex-direction:column;justify-content:center;min-width:0;margin-left:2px}
+.cr-hi span{font-size:13px;line-height:18px;font-weight:500;color:var(--t-mut)}
+.cr-hi b{font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.01em;color:var(--t-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-top .m-avs{position:relative}
+.x-top.cr-has .m-tl{min-width:0;gap:10px}
+.x-top.cr-has .m-tl #sync{position:absolute;left:34px;top:34px;width:16px;height:16px;min-width:0;min-height:0;padding:0;z-index:2}
+.x-top.cr-has .m-tl{position:relative}
+.x-top.cr-has .m-tl #sync::after{content:'';position:absolute;inset:-14px}
