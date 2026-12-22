@@ -104,10 +104,11 @@
     var lp = b(IX.sc, 'Laporan', 'data-g4="lap"');
     return '<div class="g4-acs g4-rv">' + (kind === 'sav' ? su : ad + su) + lp + '</div>';
   }
-  function bHero(kind, d) {
+  function bHero(kind, d) { return bHero0(kind, d) + kseg(d); }
+  function bHero0(kind, d) {
     var T = d.Q.T, now = d.now, y = +now.substr(0, 4), m = +now.substr(5, 2), dd = +now.substr(8, 2), days = new Date(y, m, 0).getDate(), left = days - dd + 1, mn = MON[m - 1];
     var who = d.o !== S.cfg.user ? ' \u00B7 ' + esc(d.o) : '', tmp = d.E.st === 'tmp' ? '<span class="g4-st warn"><i></i>Sementara</span>' : '';
-    var top = function (lbl, st) { return kseg() + '<div class="g4-hm"><span>' + lbl + ' ' + mn + who + '</span>' + (st || tmp) + '</div>'; };
+    var top = function (lbl, st) { return '<div class="g4-hm"><span>' + lbl + ' ' + mn + who + '</span>' + (st || tmp) + '</div>'; };
     if (kind === 'in') {
       var all = T.inPasti + T.inPot, got = T.inGot + T.potCair;
       return '<div class="g4-c g4-hero g4-rv">' + top('Diterima') + '<b class="g4-big">' + rp(got) + '</b><div class="g4-pb">' + bar(all ? got / all : 0, '') + '</div><div class="g4-hl"><span>dari ' + rp(all) + ' direncanakan</span><b>' + pct(all ? got / all : 0) + '%</b></div>' + (T.tdAvail > 0 ? '<div class="g4-hs">Siap dialokasikan ' + rp(T.tdAvail) + '</div>' : '') + '</div>';
@@ -119,16 +120,22 @@
       '<div class="g4-hl"><span>Terpakai ' + rp(T.uOut) + ' dari ' + rp(T.pOut) + '</span><b>' + pct(p) + '%</b></div>' +
       '<div class="g4-hs">' + (sisa > 0 ? 'Boleh ' + rp(per) + ' per hari, ' + left + ' hari lagi' : 'Sisa budget habis') + '</div></div>';
   }
-  function kseg() {
-    var T = [['out', 'Pengeluaran'], ['in', 'Pemasukan'], ['sav', 'Tabungan']];
-    return '<div class="g4-ks" role="tablist" aria-label="Jenis pos">' + T.map(function (t) { return '<button role="tab" aria-selected="' + (G.bk === t[0]) + '" class="' + (G.bk === t[0] ? 'on' : '') + '" data-g4="bk" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  function kseg(d) {
+    var T = [['out', 'Pengeluaran'], ['in', 'Pemasukan'], ['sav', 'Tabungan']], Q = d && d.Q && d.Q.T;
+    function note(k) {
+      if (!Q) return '';
+      if (k === 'out') { var p = Q.pOut ? Q.uOut / Q.pOut : 0; return p > 1 ? ['bad', 'melewati budget'] : p >= 0.8 ? ['warn', 'hampir habis'] : ''; }
+      if (k === 'in') return Q.tdAvail > 0 ? ['info', 'ada dana siap dialokasikan'] : '';
+      return '';
+    }
+    return '<div class="g4-ks sep" role="tablist" aria-label="Jenis pos">' + T.map(function (t) { var n = note(t[0]); return '<button role="tab" aria-selected="' + (G.bk === t[0]) + '" class="' + (G.bk === t[0] ? 'on' : '') + '" data-g4="bk" data-v="' + t[0] + '"' + (n ? ' aria-label="' + t[1] + ', ' + n[1] + '"' : '') + '>' + t[1] + (n ? '<i class="g4-kd ' + n[0] + '" aria-hidden="true"></i>' : '') + '</button>'; }).join('') + '</div>';
   }
   /* judul dan jalur untuk kepala halaman */
   function bTitle() { var n = G.bn; if (n.luar) return 'Di luar budget'; if (n.s !== null && n.s !== undefined && n.s !== '__all') return n.s === '' ? (n.c || 'Pos') : n.s; if (n.c) return n.c; return ''; }
   function bDeep() { var n = G.bn; return G.bk !== 'sav' ? !!(n.c || n.luar) : false; }
   function budgetHTML() {
-    var d = bData(), n = G.bn, kind = G.bk;
-    if (d.none) return empty('Belum ada budget', 'Susun budget per kategori supaya sisa dan batas harian terlihat di sini dan di Beranda.', addb('Susun budget', 'data-b5="sus"'));
+    var d = bData(), n = G.bn, kind = G.bk, pdb = window.__LAT ? '' : '<button type="button" class="g4-c g4-pdb g4-rv" data-pdopen="budget"><span><b>Coba panduan budget</b><small>Latihan menyusun sampai disetujui dan dipakai. Data contoh.</small></span>' + IX.pl.replace(/<svg([^>]*)>[\s\S]*<\/svg>/, '<svg$1><path d="M9 6l6 6-6 6"/></svg>') + '</button>';
+    if (d.none) return empty('Belum ada budget', 'Susun budget per kategori supaya sisa dan batas harian terlihat di sini dan di Beranda.', addb('Susun budget', 'data-b5="sus"')) + pdb;
     var inc = kind === 'in', lines = d.L.filter(function (l) { return l.k === kind; });
     var kn = {out: 'Pengeluaran', in: 'Pemasukan', sav: 'Tabungan'}[kind];
     /* halaman Di luar budget */
@@ -147,7 +154,7 @@
       var list = cats.map(function (g) { return rowCat(g.k, agg(g.ls, d), 'data-g4="bn" data-c="' + esc(g.k) + '"', inc); }).join('');
       var luar = ub0.length ? '<button class="g4-row g4-luar" data-g4="luar"><span class="g4-r1"><b>Di luar budget</b><em class="out">' + rp(unbSum(ub0)) + '</em></span><span class="g4-r2"><span>' + ub0.length + ' transaksi belum punya pos</span><span></span></span></button>'
         : '<div class="g4-row g4-luar off"><span class="g4-r1"><b>Di luar budget</b><em>Rp 0</em></span><span class="g4-r2"><span>Tidak ada transaksi di luar budget</span><span></span></span></div>';
-      return bHero(kind, d) + actions(kind, d) + sec(inc ? 'Kategori pemasukan' : 'Kategori', '', '<div class="g4-c g4-rows">' + (list || '<p class="g4-none">Belum ada pos ' + kn.toLowerCase() + '.</p>') + luar + '</div>');
+      return bHero(kind, d) + actions(kind, d) + sec(inc ? 'Kategori pemasukan' : 'Kategori', '', '<div class="g4-c g4-rows">' + (list || '<p class="g4-none">Belum ada pos ' + kn.toLowerCase() + '.</p>') + luar + '</div>') + pdb;
     }
     /* level 1: subkategori */
     var cl = lines.filter(function (l) { return catName(l) === n.c; });
@@ -201,6 +208,7 @@
   /* ---------- Rencana ---------- */
   function rencana() {
     if (G.sus) return susHTML();
+    if (G.evd && G.tab === 'event') return evdHTML();
     if (G.evp && G.tab === 'event') return evpHTML();
     if (G.gp && G.tab === 'goal') return gdHTML();
     if (G.lap) return G4.lapOrig.apply(this, arguments);
@@ -248,13 +256,13 @@
 
   /* ---------- kepala ---------- */
   function topbar(title, bk) {
-    var bka = bk === 'susx' ? 'data-g4="susx"' : bk === 'evx' ? 'data-g4="evx"' : bk === 'gdx' ? 'data-g4="gdx"' : bk === 'bk' ? 'data-g4="bkb"' : bk ? 'data-g4="lapx"' : 'data-v52="home"';
+    var bka = bk === 'susx' ? 'data-g4="susx"' : bk === 'evx' ? 'data-g4="evx"' : bk === 'evdx' ? 'data-g4="evdx"' : bk === 'gdx' ? 'data-g4="gdx"' : bk === 'bk' ? 'data-g4="bkb"' : bk ? 'data-g4="lapx"' : 'data-v52="home"';
     return '<div class="m-top w4top g4top"><div class="m-tl"><button class="m-bk" ' + bka + ' aria-label="Kembali">' + IC.back + '</button><div class="w4t"><b>' + title + '</b></div></div>' +
       '</div>';
   }
   var hd0 = X.m4.header;
   X.m4.header = function () {
-    if (!S.page) { if (S.tab === 'laporan') return G.sus ? topbar('Susun budget', 'susx') : (G.gp && G.tab === 'goal' ? topbar('Detail tujuan', 'gdx') : G.evp && G.tab === 'event' ? topbar('Susun event', 'evx') : G.lap ? topbar('Laporan', 1) : (G.tab === 'budget' && bDeep() ? topbar(esc(bTitle()), 'bk') : topbar('Rencana'))); if (S.tab === 'dompet' && !M.wl2 && !M.wal) return topbar('Neraca'); }
+    if (!S.page) { if (S.tab === 'laporan') return G.sus ? topbar('Susun budget', 'susx') : (G.gp && G.tab === 'goal' ? topbar('Detail tujuan', 'gdx') : G.evd && G.tab === 'event' ? topbar('Event', 'evdx') : G.evp && G.tab === 'event' ? topbar('Susun event', 'evx') : G.lap ? topbar('Laporan', 1) : (G.tab === 'budget' && bDeep() ? topbar(esc(bTitle()), 'bk') : topbar('Rencana'))); if (S.tab === 'dompet' && !M.wl2 && !M.wal) return topbar('Neraca'); }
     var h = hd0.apply(this, arguments);
     if (S.tab === 'beranda' && !S.page && typeof h === 'string') {
       var bm = h.match(/<button class="x-bell[\s\S]*?<\/button>/), BAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>';
@@ -298,7 +306,7 @@
       b.appendChild(mk('laporan', 'Rencana', '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'));
       b.appendChild(mk('dompet', 'Neraca', '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0L5 8zM19 8l-2.5 6a3 3 0 0 0 5 0L19 8z"/>'));
     }
-    if (S.tab !== 'laporan') { G.sus = false; G.lap = false; G.evp = ''; G.gp = ''; }
+    if (S.tab !== 'laporan') { G.sus = false; G.lap = false; G.evp = ''; G.evd = ''; G.gp = ''; }
     var pgOn = !!S.page, sh = !!(M && M.sheet);
     [].forEach.call(b.querySelectorAll('[data-g4t]'), function (t) {
       var on = !pgOn && !sh && S.tab === t.getAttribute('data-g4t'); if (t.classList.contains('on') !== on) t.classList.toggle('on', on);
@@ -590,6 +598,7 @@
   var ob1 = X.m4.back; X.m4.back = function () {
     if (SH.name) { if (SH.name === 'ad' && AD && AD.pick) { AD.pick = null; sBody(adHTML()); adPv(); return true; } sClose(); return true; }
     if (G.gp && S.tab === 'laporan' && !S.page) { G.gp = ''; X.render(); window.scrollTo(0, 0); return true; }
+    if (G.evd && S.tab === 'laporan' && !S.page) { G.evd = ''; X.render(); window.scrollTo(0, 0); return true; }
     if (G.evp && S.tab === 'laporan' && !S.page) { discardBlank(); G.evp = ''; X.render(); window.scrollTo(0, 0); return true; }
     if (G.sus && S.tab === 'laporan' && !S.page) { G.sus = false; X.render(); window.scrollTo(0, 0); return true; }
     return ob1 ? ob1.apply(this, arguments) : false;
@@ -611,7 +620,7 @@
 
   /* ================= Event (G4 revisi 4) ================= */
   var E5 = X.e5 && X.e5.g4;
-  G.ev = 'list'; G.cm = ''; G.cd = ''; G.evp = '';
+  G.ev = 'list'; G.cm = ''; G.cd = ''; G.evp = ''; G.evd = '';
   function evChip(e) {
     var ph = E5.phase(e), c = 'nu', t;
     if (e.batal) { t = 'Dibatalkan'; c = 'bad'; }
@@ -625,7 +634,7 @@
     var ph = E5.phase(e);
     if (e.status === 'wait' && ((e.kirim || {}).oleh || e.own) !== S.cfg.user) return 'data-e5="appr" data-v="' + esc(e.id) + '"';
     if (e.status !== 'aktif' && !e.batal) return 'data-g4="evp" data-id="' + esc(e.id) + '"';
-    return 'data-e5="' + (e.batal || ph === 'close' || ph === 'final' ? 'r' : 'd') + '" data-v="' + esc(e.id) + '"';
+    return 'data-g4="evd" data-id="' + esc(e.id) + '"';
   }
   function evCard(e) {
     var T = E5.total(e), U = E5.usd(e), ph = E5.phase(e), run = e.status === 'aktif' && !e.batal && ph !== 'up', p = T ? U / T : 0, nd = E5.days(e);
@@ -662,6 +671,7 @@
     evs.forEach(function (e) { g[evGroup(e)].push(e); });
     g.up.sort(function (a, b) { return a.mulai < b.mulai ? -1 : 1; }); g.done.sort(function (a, b) { return a.selesai < b.selesai ? 1 : -1; });
     var chips = '<div class="g4-chs g4-rv">' + addb('Event baru', 'data-g4="enew"') + lapChip() + '</div>';
+    if (!window.__LAT) chips += '<button type="button" class="g4-c g4-pdb g4-rv" data-pdopen="event"><span><b>Coba panduan event</b><small>Latihan dari buat event sampai laporan. Data contoh, tidak disimpan.</small></span>' + IX.pl.replace(/<svg([^>]*)>[\s\S]*<\/svg>/, '<svg$1><path d="M9 6l6 6-6 6"/></svg>') + '</button>';
     return calHTML(evs) + chips +
       sec('Daftar', '', EGR.map(function (r) { return evGrp(r[0], r[1], g[r[0]]); }).join(''));
   }
@@ -680,6 +690,64 @@
       (G.cd ? sec(ttl, '<button class="g4-lk" data-g4="cd" data-v="">Tutup</button>', list.length ? list.map(evCard).join('') : '<div class="g4-c g4-em"><b>Tidak ada event</b><p>Tidak ada event di tanggal ini.</p></div>') : '');
   }
 
+
+  /* ===== v6.0.4: halaman detail event gaya baru ===== */
+  function evdOpen(id) {
+    if (X.x42 && X.x42.close) { try { X.x42.close(); } catch (x) {} }
+    if (X.closeOverlays) { try { X.closeOverlays(); } catch (x) {} }
+    G.tab = 'event'; G.evd = id; G.evp = ''; G.sus = false; G.lap = false; S.page = null; S.stack = []; S.tab = 'laporan'; X.render(); window.scrollTo(0, 0);
+  }
+  X.g4evd = evdOpen; X.g4evdRefresh = function () { if (G.evd && S.tab === 'laporan' && !S.page) { var y = window.pageYOffset; X.render(); window.scrollTo(0, y); } };
+  document.addEventListener('click', function (ev) { if (G.evd && ev.target.closest && ev.target.closest('[data-e5]')) setTimeout(X.g4evdRefresh, 450); });
+  function evdDay(d) { try { return E5.fdy(d); } catch (x) { return d; } }
+  function evdCk(c, i, can) {
+    var late = !c.ok && c.d && c.d < C.todayLocal();
+    return '<button class="g4-ckr' + (c.ok ? ' ok' : '') + '" data-g4="evck" data-i="' + i + '" role="checkbox" aria-checked="' + (!!c.ok) + '"' + (can ? '' : ' aria-disabled="true"') + '><i class="g4-cbx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span class="g4-ckt"><b>' + esc(c.n) + '</b>' + (c.d ? '<small class="' + (late ? 'late' : '') + '">' + (late ? 'Terlambat, ' : 'Tenggat ') + esc(E5.fd(c.d)) + '</small>' : '') + '</span></button>';
+  }
+  function evdCard(e, d) {
+    var T = d.T, U = d.pre ? 0 : d.Uu, ph = E5.phase(e), act = e.status === 'aktif' && !e.batal, run = act && ph === 'run', own = e.own === S.cfg.user;
+    var day = function (a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); };
+    var t = C.todayLocal(), end = e.selesai || e.mulai, n = E5.days(e), p = T ? U / T : 0, left = Math.max(1, day(t, end) + 1);
+    var stub = e.batal ? ['Status', 'Batal', ''] : !act ? ['Status', 'Draf', ''] : ph === 'up' ? ['Menuju', 'H-' + day(t, e.mulai), n + ' hari'] : ph === 'run' ? ['Hari', String(day(e.mulai, t) + 1), 'dari ' + n] : ['Status', ph === 'close' ? 'Tutup' : 'Selesai', n + ' hari'];
+    var line = run && T > U ? 'Boleh ' + rp((T - U) / left) + ' per hari, ' + left + ' hari lagi' : ph === 'up' ? (T ? 'Belum mulai' : 'Pagu belum diisi') : U > T ? 'Melebihi pagu ' + rp(U - T) : 'Sisa ' + rp(Math.max(0, T - U));
+    return '<div class="g4-tc g4-rv" style="--ec:' + esc(d.tc || '#1B2A4A') + '"><div class="g4-tcbg" aria-hidden="true">' + (d.cov ? '<img src="' + esc(d.cov) + '" alt="">' : '') + '</div>' +
+      '<div class="g4-tcm"><b class="g4-tcn">' + esc(e.nama) + '</b><span class="g4-tcs">' + esc(E5.dateRange(e)) + (e.lokasi ? ' \u00B7 ' + esc(e.lokasi) : '') + '</span>' +
+      '<small>' + (d.pre ? 'Pagu' : 'Terpakai') + '</small><b class="g4-tcv">' + rp(d.pre ? T : U) + '</b>' +
+      (d.pre ? '' : '<span class="g4-tcb"><i style="width:' + (Math.min(1, p) * 100).toFixed(1) + '%"' + (p > 1 ? ' class="bad"' : '') + '></i></span><span class="g4-tcr"><span>dari ' + rp(T) + '</span><span>' + pct(p) + '%</span></span>') +
+      '<span class="g4-tcl">' + line + '</span></div>' +
+      '<div class="g4-tcst"><small>' + stub[0] + '</small><b class="' + (stub[1].length > 4 ? 'w' : '') + '">' + stub[1] + '</b><small>' + stub[2] + '</small></div>' +
+      (own && !e.batal ? '<button class="g4-tcam" data-e5="hcov" data-v="' + esc(e.id) + '" aria-label="' + (d.cov ? 'Ganti foto latar' : 'Tambah foto latar') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button>' : '') + '</div>';
+  }
+  function evdHTML() {
+    var e = E5.get(G.evd); if (!e) { G.evd = ''; return eventHTML2(); }
+    var d = X.e5.pdfData(e), T = d.T, U = d.pre ? 0 : d.Uu, ph = E5.phase(e), act = e.status === 'aktif' && !e.batal, run = act && ph === 'run', can = act && ph !== 'final' && !e.fp, own = e.own === S.cfg.user;
+    var p = T ? U / T : 0, left = Math.max(1, (function () { var a = new Date(C.todayLocal() + 'T00:00:00'), b = new Date((e.selesai || e.mulai) + 'T00:00:00'); return Math.round((b - a) / 864e5) + 1; })());
+    var h = '<div class="g4 g4p g4s" data-user="' + (isM() ? 'manjiro' : 'mukijo') + '">';
+    h += evdCard(e, d);
+    if (e.batal) h += '<div class="g4-c g4-nt bad"><b>Dibatalkan</b><p>' + esc(e.batal.oleh) + ' \u00B7 ' + esc(E5.fd(e.batal.tgl)) + '. Transaksi tetap di event dan tidak masuk budget bulanan.</p></div>';
+    if (act && e.fp && !e.fin) h += '<div class="g4-c g4-nt warn">' + (own ? '<b>Menunggu tanda tangan ' + esc(E5.partner(e.own)) + '</b><p>Pencatatan dikunci sampai ditandatangani.</p><button class="g4-b2" data-e5="fpull" data-v="' + esc(e.id) + '">Tarik kembali</button>' : '<b>' + esc(e.own) + ' meminta tanda tanganmu</b><p>Periksa laporan sebelum tanda tangan.</p><div class="g4-ff"><button class="g4-b2" data-e5="fsno" data-v="' + esc(e.id) + '">Minta ubah</button><button class="g4-b1" data-e5="fsign" data-v="' + esc(e.id) + '">Tanda tangani</button></div>') + '</div>';
+    if (e.fin) h += '<div class="g4-c g4-nt ok"><b>Laporan final</b><p>Disahkan ' + esc(E5.fd(e.fin.tgl)) + (e.fin.ok2 ? ', ditandatangani ' + esc(e.fin.ok2.oleh) : '') + '.</p></div>';
+    if (act && ph === 'close' && !e.fin && !e.fp) h += '<div class="g4-c g4-nt warn"><b>Masa tutup</b><p>Masukkan transaksi yang telat, lalu finalisasi.</p>' + (own ? '<button class="g4-b1" data-e5="fin" data-v="' + esc(e.id) + '">Finalisasi</button>' : '') + '</div>';
+    h += '<div class="g4-acs g4-rv">' + (can ? '<button class="g4-ac" data-g4="evcat">' + IX.pl + '<span>Catat</span></button>' : '') + (can && own ? '<button class="g4-ac" data-g4="evpl">' + IX.ed + '<span>Ubah rencana</span></button>' : '') + '<button class="g4-ac" data-g4="evrep">' + IX.sc + '<span>Laporan</span></button></div>';
+    /* persiapan */
+    var cl = (e.cl || []).map(function (c, i) { return {c: c, i: i}; }), dn = cl.filter(function (x) { return x.c.ok; }).length;
+    cl.sort(function (a, b) { return (a.c.ok ? 1 : 0) - (b.c.ok ? 1 : 0) || ((a.c.d || '9') < (b.c.d || '9') ? -1 : 1); });
+    h += sec('Persiapan', cl.length ? '<span class="g4-pg">' + dn + ' dari ' + cl.length + ' selesai</span>' : '',
+      cl.length ? '<div class="g4-c g4-rows g4-cks">' + cl.map(function (x) { return evdCk(x.c, x.i, can); }).join('') + '</div>' : '<div class="g4-c g4-em"><b>Belum ada persiapan</b><p>Tambahkan daftar yang perlu disiapkan sebelum hari H.</p>' + (can && own ? '<button class="g4-b2" data-g4="evpl">Tambah persiapan</button>' : '') + '</div>');
+    /* agenda */
+    var ag = (d.days || []).filter(function (x) { return x.rows && x.rows.length; });
+    var gen = (e.ag || []).filter(function (a) { return !a.d; });
+    h += sec('Agenda', '', ag.length ? ag.map(function (x) { return '<div class="g4-c g4-evd-d' + (x.today ? ' td' : '') + '"><div class="g4-evd-h"><b>' + esc(x.label) + '</b><span>' + (x.today ? 'Hari ini' : 'Hari ke-' + x.k) + '</span></div>' + x.rows.map(function (r) { return '<div class="g4-evd-r"><em>' + esc(r.t || '') + '</em><span><b>' + esc(r.n) + '</b>' + (r.l ? '<small>' + esc(r.l) + '</small>' : '') + '</span></div>'; }).join('') + '</div>'; }).join('') : '<div class="g4-c g4-em"><b>Belum ada agenda</b><p>Agenda muncul per hari di sini.</p>' + (can && own ? '<button class="g4-b2" data-g4="evpl">Tambah agenda</button>' : '') + '</div>');
+    /* biaya */
+    var cs = d.cats || [];
+    if (cs.length || d.un) h += sec('Biaya per kelompok', '', '<div class="g4-c g4-rows">' + cs.map(function (c) { var q = c.plan ? c.act / c.plan : 0; return '<div class="g4-evd-b"><span><b>' + esc(c.g) + '</b><small>' + rp(c.act) + ' dari ' + rp(c.plan) + '</small></span>' + bar(q, stOf(q)) + '</div>'; }).join('') + (d.un ? '<div class="g4-evd-b"><span><b>Di luar rencana</b><small>' + rp(d.un) + '</small></span></div>' : '') + '</div>');
+    /* transaksi */
+    var tl = (d.txl || []).slice().reverse();
+    h += sec('Transaksi', tl.length ? '<span class="g4-pg">' + tl.length + ' catatan</span>' : '', tl.length ? '<div class="g4-c g4-rows">' + tl.slice(0, 6).map(function (x) { return '<div class="g4-evd-x"><span><b>' + esc(x.name) + '</b><small>' + esc(E5.fd(x.d)) + (x.pos ? ' \u00B7 ' + esc(x.pos) : '') + '</small></span><em>' + rp(x.amt) + '</em></div>'; }).join('') + (tl.length > 6 ? '<p class="g4-none">+ ' + (tl.length - 6) + ' transaksi lain ada di Laporan.</p>' : '') + '</div>' : '<div class="g4-c g4-em"><b>Belum ada transaksi</b><p>Pilih event ini saat mencatat pengeluaran.</p></div>');
+    /* info */
+    h += sec('Info', '', '<div class="g4-c g4-eq g4-eq2"><span><small>Sumber dana</small><b>' + esc(d.src || 'Uang bulanan') + '</b></span><span><small>Peserta</small><b>' + (e.shared ? 'Bersama, ' + (e.who || []).length + ' orang' : 'Pribadi') + '</b></span><span><small>Tanggal</small><b>' + esc(E5.dateRange(e)) + '</b></span><span><small>Tag</small><b>#' + esc(X.e5.tagOf(e) || '-') + '</b></span></div>');
+    return h + '</div>';
+  }
   /* --- halaman Lengkapi event --- */
   function evpHTML() {
     var e = E5.get(G.evp); if (!e) { G.evp = ''; return eventHTML2(); }
@@ -796,6 +864,16 @@
     var el = ev.target.closest && ev.target.closest('[data-g4]'); if (!el || !el.closest('#app')) return; var a = el.dataset.g4, v = el.dataset.v, e = G.evp ? E5.get(G.evp) : null;
     if (a === 'enew') newEvent();
     else if (a === 'evp') { G.evp = el.dataset.id; X.render(); window.scrollTo(0, 0); }
+    else if (a === 'evd') evdOpen(el.dataset.id);
+    else if (a === 'evdx') { G.evd = ''; X.render(); window.scrollTo(0, 0); }
+    else if (a === 'evcat' && G.evd) { var ec = E5.get(G.evd); if (ec) X.openForm({jenis: 'Expense', tag: X.e5.tagOf(ec)}); }
+    else if (a === 'evpl' && G.evd) E5.openPlan(G.evd, 1);
+    else if (a === 'evrep' && G.evd && X.e5.repSheetOf) X.e5.repSheetOf(G.evd);
+    else if (a === 'evck' && G.evd) {
+      var ee = E5.get(G.evd), ci = +el.dataset.i; if (!ee || !(ee.cl || [])[ci]) return;
+      if (el.getAttribute('aria-disabled') === 'true') { if (X.toast) X.toast('Event ini tidak bisa diubah lagi.'); return; }
+      var xx = JSON.parse(JSON.stringify(ee)); xx.cl[ci].ok = xx.cl[ci].ok ? 0 : 1; xx.cl[ci].oleh = S.cfg.user; E5.put(xx, true); var y0 = window.pageYOffset; X.render(); window.scrollTo(0, y0);
+    }
     else if (a === 'evx') { discardBlank(); G.evp = ''; X.render(); window.scrollTo(0, 0); }
     else if (a === 'eg') { if (el.getAttribute('aria-disabled') !== 'true') { G.eo[el.dataset.g] = !G.eo[el.dataset.g]; X.render(); } }
     else if (a === 'cm') { var k = G.cm || C.todayLocal().substr(0, 7), d = new Date(+k.substr(0, 4), +k.substr(5, 2) - 1 + (+v), 1); G.cm = d.getFullYear() + '-' + pad2(d.getMonth() + 1); G.cd = ''; X.render(); }
@@ -1460,7 +1538,7 @@
   }
   goalHTML = function () {
     gNorm(); var act = gAll().filter(function (g) { return !g.used; }), us = gAll().filter(function (g) { return g.used; });
-    var chips = '<div class="g4-chs g4-rv">' + addb('Tujuan baru', 'data-g4="gnew"') + lapChip() + '</div>';
+    var chips = '<div class="g4-chs g4-rv">' + addb('Tujuan baru', 'data-g4="gnew"') + lapChip() + '</div>' + (window.__LAT ? '' : '<button type="button" class="g4-c g4-pdb g4-rv" data-pdopen="goal"><span><b>Coba panduan dana tujuan</b><small>Latihan membuat tujuan dan menyetor. Data contoh.</small></span>' + IX.pl.replace(/<svg([^>]*)>[\s\S]*<\/svg>/, '<svg$1><path d="M9 6l6 6-6 6"/></svg>') + '</button>');
     if (!act.length && !us.length) return chips + empty('Belum ada dana tujuan', 'Tabung untuk dana darurat, liburan, atau pembelian besar dengan target dan tenggat.', '');
     var tk = 0, tt = 0, ok = 0; act.forEach(function (g) { var i = gInfo(g); tk += i.k; tt += g.target; if (i.st === 'go' || i.st === 'done') ok++; });
     var hero = act.length ? '<div class="g4-c g4-hero g4-rv"><small>Terkumpul di semua tujuan</small><b class="g4-big">' + rp(tk) + '</b><div class="g4-pb">' + bar(tt ? tk / tt : 0, '') + '</div><div class="g4-hl"><span>Target ' + rp(tt) + '</span><b>' + pct(tt ? tk / tt : 0) + '%</b></div><div class="g4-hs">' + act.length + ' tujuan aktif, ' + ok + ' di jalur</div></div>' : '';
@@ -1963,4 +2041,13 @@
     var w = document.getElementById('g4-ipw'); if (w) { var d = document.createElement('div'); d.innerHTML = itProg(IT); w.replaceWith(d.firstChild); }
     var b = document.querySelector('[data-stp="1"] .g4-sn'); if (b) { var ok = !!t.value.trim(); b.classList.toggle('ok', ok); b.textContent = ok ? '\u2713' : '1'; }
   });
+})();
+
+/* v6.0.4: ketukan event dari tempat lain (Beranda, pengingat) membuka halaman baru */
+(function () {
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-e5="d"],[data-e5="r"],[data-e5="v"],[data-e5="qgo"]'); if (!b || b.closest('.g4-evt')) return;
+    var id = b.getAttribute('data-v'); if (!id || !window.DoIt || !DoIt.e5 || !DoIt.e5.g4) return; var e = DoIt.e5.g4.get(id); if (!e || e.status !== 'aktif') return;
+    ev.stopImmediatePropagation(); ev.preventDefault(); if (window.DoIt && DoIt.g4evd) DoIt.g4evd(id);
+  }, true);
 })();

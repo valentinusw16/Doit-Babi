@@ -43,7 +43,13 @@
     function kelompok(w) { var a = S.M.akun && S.M.akun[w.KodeAkun]; return a ? a.Kelompok : ''; }
     var KEL = {Cash: 'Tunai', Bank: 'Bank', 'E-Wallet': 'Dompet digital', Investasi: 'Investasi'}, KELO = ['Cash', 'Bank', 'E-Wallet', 'Investasi'];
     function wKind() { return G.jenis === 'masuk' ? 'Income' : 'Expense'; }
-    function evs() { return rcl('event').filter(function (e) { return e.aktif !== false && e.mulai && e.selesai && e.mulai <= (G.d.tgl || today()) && (G.d.tgl || today()) <= e.selesai; }); }
+    function evs() {
+      try {
+        var E5 = X.e5 && X.e5.formEvents ? X.e5 : null;
+        if (E5) return E5.formEvents().map(function (e) { var t = E5.tagOf(e); return t ? {id: e.id, nama: e.nama, tag: t, ag: e.ag || [], mulai: e.mulai, selesai: e.selesai} : null; }).filter(Boolean);
+      } catch (x) {}
+      return rcl('event').filter(function (e) { return e.aktif !== false && e.tag && e.mulai && e.selesai && e.mulai <= (G.d.tgl || today()) && (G.d.tgl || today()) <= e.selesai; });
+    }
     function rcl(t) { try { return X.rc.list(t); } catch (e) { return []; } }
     function goals() { return rcl('tujuan').filter(function (g) { return g.aktif !== false; }); }
     function defW() { var l = S.prefs && S.prefs.lastDompet && S.prefs.lastDompet[wKind()]; if (l && S.M.dompet[l] && S.M.dompet[l].Pemilik === user()) return l; var o = own()[0]; return o ? o.Nama : ''; }
@@ -176,7 +182,8 @@
       }
       return '';
     }
-    function evByTag(tag) { return rcl('event').filter(function (e) { return e.tag === tag; })[0] || {nama: tag, tag: tag, ag: []}; }
+    function evSub(e) { var t = today(); try { var f = function (x) { return x ? x.substr(8, 2) + '/' + x.substr(5, 2) : ''; }; return e.mulai && t < e.mulai ? 'Mulai ' + f(e.mulai) : e.selesai && t > e.selesai ? 'Selesai ' + f(e.selesai) : e.mulai ? 'Berjalan' : ''; } catch (x) { return ''; } }
+    function evByTag(tag) { return evs().filter(function (e) { return e.tag === tag; })[0] || rcl('event').filter(function (e) { return e.tag === tag; })[0] || {nama: tag, tag: tag, ag: []}; }
     function lbl(s) {
       var j = G.jenis, m = {jenis: 'Jenis', tipe: 'Tipe', mode: 'Siapa yang bayar', jml: 'Jumlah', toko: 'Toko', lokasi: 'Lokasi', dari: 'Dari siapa', kat: 'Kategori', sub: 'Subkategori', akun2: 'Ke akun', admin: 'Biaya admin', dana: 'Dana tujuan', tgl: 'Tanggal', jam: 'Jam', tag: 'Event', agenda: 'Agenda', cat: 'Catatan', tempo: 'Jatuh tempo', pihak: 'Pihak', loan: j === 'utang' ? 'Utang' : 'Piutang', bagi: 'Pembagian'};
       if (s === 'untuk') return j === 'masuk' ? 'Pemasukan' : (j === 'keluar' ? 'Beli apa' : 'Untuk apa');
@@ -389,7 +396,7 @@
           return h + ER + head(false, 'Akun ' + d.akun2 + ' terhubung ke') + '<div class="g2-row">' + gl.map(function (g) { return ch('dana', g.nama, g.nama, '', d.dana === g.nama); }).join('') + '</div>' + skipBtn('dana');
         case 'tgl': return h + ER + '<div class="g2-sc">' + calHTML('back', d.tgl || today()) + '</div>';
         case 'jam': return h + ER + whHTML();
-        case 'tag': return h + ER + head(false, 'Event yang sedang berjalan') + '<div class="g2-row">' + evs().map(function (e) { return ch('tag', e.tag, e.nama, '', d.tag === e.tag); }).join('') + '</div>' + skipBtn('tag');
+        case 'tag': return h + ER + head(false, 'Pilih event') + '<div class="g2-row">' + evs().map(function (e) { return ch('tag', e.tag, e.nama, evSub(e), d.tag === e.tag); }).join('') + '</div>' + skipBtn('tag');
         case 'agenda': var e = evByTag(d.tag), ag = (e.ag || []).slice().sort(function (a, b) { return (a.d + (a.t || '')) < (b.d + (b.t || '')) ? -1 : 1; });
           return h + ER + head(true, e.nama) + '<div class="g2-sc"><div class="g2-lst">' + ag.map(function (a) { var lb = 'Hari ' + (Math.round((pd(a.d) - pd(e.mulai)) / 864e5) + 1) + ': ' + a.n; return '<button type="button" class="g2-r' + (d.agenda === lb ? ' on' : '') + '" data-g2="agenda" data-v="' + esc(lb) + '"><span><b>' + esc(lb) + '</b><small>' + fmtD(a.d) + (a.t ? ' \u00B7 ' + a.t : '') + (a.l ? ' \u00B7 ' + esc(a.l) : '') + '</small></span></button>'; }).join('') + '<button type="button" class="g2-r' + (d.agenda === 'Di luar rencana' ? ' on' : '') + '" data-g2="agenda" data-v="Di luar rencana"><span><b>Di luar rencana</b><small>Tidak ada di agenda event</small></span></button></div></div>';
         case 'pihak':
@@ -525,7 +532,7 @@
     }
     function showTinjau() {
       G.tj = true; G.cur = 'tinjau'; topUpdate(); var hk = isTxt(document.activeElement); hideDock(); if (hk) { try { document.activeElement.blur(); } catch (x) {} } kbNotify(false); setTimeout(fit, 60); var L = q1('.g2-tj'); if (!L) return; var r = rows(), w = warn();
-      L.innerHTML = '<div class="g2-top g2-tjt"><button type="button" class="g2-ib" data-g2="back" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Tinjau</h1><span class="g2-pg"></span></div><div class="g2-tjs"><h2 class="g2-h2">' + (G.editId ? 'Periksa perubahan' : 'Periksa dulu sebelum disimpan') + '</h2><div class="g2-card">' + r.rows.map(function (x) { return '<button type="button" class="g2-rw" data-g2="edit" data-v="' + x.s + '"><span>' + esc(x.l) + '</span><b class="' + x.c + (x.m ? ' mut' : '') + '">' + esc(x.v) + '</b><i class="g2-cv">' + CHEV + '</i></button>'; }).join('') + '</div>' +
+      L.innerHTML = '<div class="g2-top g2-tjt"><button type="button" class="g2-ib" data-g2="back" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="g2-ti">Tinjau</h1><span class="g2-pg"></span></div><div class="g2-tjs"><h2 class="g2-h2">' + (G.editId ? 'Periksa perubahan' : 'Periksa dulu sebelum disimpan') + '</h2>' + (G.d.tag ? '<button type="button" class="g2-evp" data-g2="edit" data-v="tag" aria-label="Ubah event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg><span>Bagian dari event <b>' + esc(evByTag(G.d.tag).nama) + '</b></span></button>' : '') + '<div class="g2-card">' + r.rows.map(function (x) { return '<button type="button" class="g2-rw" data-g2="edit" data-v="' + x.s + '"><span>' + esc(x.l) + '</span><b class="' + x.c + (x.m ? ' mut' : '') + '">' + esc(x.v) + '</b><i class="g2-cv">' + CHEV + '</i></button>'; }).join('') + '</div>' +
         '<p class="g2-ef">' + esc(efek()) + '</p>' + (r.bi ? '<p class="g2-ef g2-bi2">' + esc(r.bi) + '</p>' : '') + (w ? '<p class="g2-wr" role="alert">' + esc(w) + '</p>' : '') + ((X.g4a && X.g4a.catat) ? X.g4a.catat(G.jenis, G.d) : '') + '<div id="g2-er" class="g2-er" role="alert" hidden></div></div>' +
         '<div class="g2-tjb"><button type="button" class="g2-pr" data-g2="simpan">' + (G.editId ? 'Simpan perubahan' : 'Simpan') + '</button>' + '<button type="button" class="g2-skip" data-g2="tclose">' + (G.editId ? 'Batal, tidak jadi mengubah' : G.copy ? 'Batal, tidak jadi menyalin' : 'Batal') + '</button></div>';
       root.classList.add('tjon'); L.hidden = false; L.classList.remove('up'); void L.offsetWidth; L.classList.add('up'); sideUpdate();

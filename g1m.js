@@ -29,6 +29,13 @@
   function allowance() {
     var today = C.todayLocal(), ym = today.substr(0, 7), d = +today.substr(8, 2), y = +ym.substr(0, 4), m = +ym.substr(5, 2);
     var days = new Date(y, m, 0).getDate(), left = days - d + 1;
+    try {
+      var B = window.DoIt && DoIt.b5, o = S.cfg && S.cfg.user, E = B && o && B.eff(o, ym), D = E && E.d, Q = D && D.lines && D.lines.length ? B.calc(D, ym) : null;
+      if (Q && Q.T && Q.T.pOut > 0) {
+        var sisa = Q.T.pOut - Q.T.uOut, todayB = mtot('Expense', ym, d, d);
+        return {pagu: Q.T.pOut, spent: Q.T.uOut, before: 0, todaySp: todayB, per: sisa > 0 ? sisa / left : 0, left: left, over: sisa < 0, n: 0, budget: true};
+      }
+    } catch (e) {}
     var hist = [1, 2, 3].map(function (k) { return mtot('Expense', ymAdd(ym, -k)); }).filter(function (v) { return v > 0; });
     if (!hist.length) return null;
     var pagu = hist.reduce(function (a, b) { return a + b; }, 0) / hist.length;
@@ -41,7 +48,7 @@
     var a = allowance(), now = new Date(), name = (S.cfg && S.cfg.user) || '', big, st, src = '';
     if (!a) { big = L('Belum tersedia', 'Not yet'); st = L('Catat transaksi pertama dulu', 'Record a first transaction'); }
     else {
-      big = I.rp(Math.round(a.per / 1000) * 1000);
+      big = I.rp(Math.round(a.per));
       if (a.over) st = L('Melewati pagu bulan ini', 'Over this month\'s limit');
       else st = L('Terpakai hari ini ', 'Spent today ') + I.rp(a.todaySp);
     }
