@@ -95,3 +95,12 @@ html .x-cap.mk-cap .x-bell .m-bd{font-size:0;min-width:0;width:9px;height:9px;pa
 .dk-ib.mk-dk{color:var(--dk-mut,var(--muted))}
 .dk-ib.mk-dk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .dk-ib.mk-dk[aria-pressed="true"][data-dk="bers"]{background:var(--accent-soft);color:var(--accent)}
+
+/* v6.1.1: latar foto buram gaya Mercury, sama di mode terang dan gelap */
+#lg.ph{background:#0E0E11}
+#lg .lg-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#lg .lg-bg img{position:absolute;inset:-8%;width:116%;height:116%;max-width:none;object-fit:cover;filter:blur(16px) saturate(.85) brightness(.7);opacity:0;transition:opacity .5s ease-out}
+#lg .lg-bg.on img{opacity:1}
+#lg .lg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,17,.62) 0%,rgba(14,14,17,.44) 42%,rgba(14,14,17,.78) 100%)}
+@media (min-width:1100px){#lg.ph .lg-panel{background:rgba(21,30,49,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}#lg .lg-bg img{filter:blur(24px) saturate(.85) brightness(.7)}}
+@media (prefers-reduced-motion:reduce){#lg .lg-bg img{transition:none}}

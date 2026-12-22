@@ -30,6 +30,15 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['r596'] = '5.9.6';
   }, 2000);
   regCur();
 
+  /* latar layar masuk: foto kartu sapaan yang tersimpan di perangkat ini (atau foto bawaan), diburamkan */
+  function bgFoto(n) {
+    var b = el && el.querySelector('.lg-bg'), f = ''; if (!b) return;
+    try { f = localStorage.getItem('g1m.foto') || ''; if (f.charAt(0) === '"') f = JSON.parse(f); } catch (e) {}
+    if (!f && X.g1foto) f = X.g1foto();
+    if (f) { b.innerHTML = '<img alt="" src="' + esc(f) + '">'; requestAnimationFrame(function () { b.classList.add('on'); }); }
+    else if (n < 40) setTimeout(function () { bgFoto(n + 1); }, 60);
+  }
+
   /* ---- bangun landing ---- */
   function build(stage) {
     if (el) return;
@@ -37,13 +46,14 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['r596'] = '5.9.6';
     sel = cur || (a[0] && a[0].user) || '';
     el = document.createElement('div'); el.id = 'lg'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Masuk ke Do it');
     el.dataset.stage = stage; el.dataset.user = key(sel); el.dataset.dark = isDark() ? '1' : '0';
-    el.innerHTML = '<button type="button" class="lg-logo" tabindex="-1" aria-label="Do it">' + WM + '</button>' +
+    el.classList.add('ph');
+    el.innerHTML = '<div class="lg-bg" aria-hidden="true"></div><button type="button" class="lg-logo" tabindex="-1" aria-label="Do it">' + WM + '</button>' +
       '<section class="lg-land"><div class="lg-intro"><p class="lg-tag">Personal Finance</p><h2>Masuk sebagai</h2><p class="lg-sub">Pilih akun yang aktif di perangkat ini.</p></div>' +
       '<div class="lg-panel"><div class="lg-accs" role="radiogroup" aria-label="Akun"></div>' +
       '<button type="button" class="lg-add">Tambah akun</button><p class="lg-note" role="status"></p>' +
       '<div class="lg-go"><button type="button" class="lg-swipe"><span class="lg-chev">' + CH + '</span><span class="lg-lbl-m">Geser ke atas untuk masuk</span><span class="lg-lbl-d">Masuk</span></button>' +
       '<p class="lg-info">Atau tekan Enter.</p></div></div></section>';
-    document.body.appendChild(el);
+    document.body.appendChild(el); bgFoto(0);
     document.documentElement.classList.remove('lg-on');
     var app = document.getElementById('app'); try { if (app) app.inert = true; } catch (e) {}
     var m = document.querySelector('meta[name=theme-color]'); if (m) { el.dataset.tc = m.getAttribute('content'); m.setAttribute('content', getComputedStyle(el).backgroundColor); }

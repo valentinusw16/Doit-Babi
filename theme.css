@@ -137,4 +137,12 @@ html body #g2#g2 .g2-lg:not(.im){background:var(--t-up);color:var(--t-ink);font-
 body.gl-min #g2p{translate:0 calc(100% + 120px)}
 html.g2p-on body #g2t{bottom:calc(160px + var(--sab,env(safe-area-inset-bottom,0px)))}
 @media (prefers-reduced-motion:reduce){#g2p{animation:none;transition:none}}
+/* Foto kartu: lapisan gelap tipis supaya foto terlihat dan angka tetap terbaca */
+html[data-dark][data-dark] body .g1-hero .g1-ov{background:linear-gradient(180deg,rgba(10,10,12,.60) 0%,rgba(10,10,12,.22) 38%,rgba(10,10,12,.58) 66%,rgba(10,10,12,.78) 100%)}
+html[data-dark][data-dark] body .g3-hasph .g3-ov{background:linear-gradient(180deg,rgba(10,10,12,.66) 0%,rgba(10,10,12,.42) 45%,rgba(10,10,12,.78) 100%)}
+/* Layar masuk di atas foto */
+html body #lg#lg.ph[data-dark]{--bg60:#0E0E11;--ink:#F5F5F6;--muted:#D6D6DC;--tint:rgba(255,255,255,.16);--sel:#FF8A3D;--ac:#FF7417;--ta:#140700}
+html body #lg#lg.ph[data-dark] .lg-acc[aria-checked="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html body #lg#lg.ph[data-dark] .lg-acc:not([aria-checked="true"]) .lg-av{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
+html[data-dark][data-dark] body .g1-hero .g1-ct button{background:rgba(10,10,12,.46)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
 }
