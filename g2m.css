@@ -411,3 +411,15 @@ kbd{font:inherit;font-weight:800;padding:1px 6px;border-radius:6px;border:1px so
 #g2 .g2-shp{margin:-4px 0 4px;font-size:14px;line-height:1.45;color:var(--mut)}
 #g2 .g2-lg.im{overflow:hidden;background:#fff;border:1px solid var(--line)}
 #g2 .g2-lg.im img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* v6.1.2: sisa budget di pilihan kategori */
+#g2 .g2-bl{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+#g2 .g2-br{width:100%;min-height:56px}
+#g2 .g2-br .g2-an b{white-space:normal;overflow:visible}
+#g2 .g2-br .g2-am{text-align:right;max-width:58%}
+#g2 .g2-br .g2-am b{font-size:14px;font-weight:700}
+#g2 .g2-br .g2-am.neg b,#g2 .g2-br .g2-am.neg small{color:var(--out);font-weight:700}
+#g2 .g2-br .g2-am.pos b{color:var(--in)}
+#g2 .g2-br .g2-am.wrn b,#g2 .g2-br .g2-am.wrn small{color:#8A4B00;font-weight:700}
+#g2 .g2-bn{margin:0 0 10px}
+#g2 .g2-bgq{border:1px solid var(--line);border-radius:16px;padding:2px 14px}

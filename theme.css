@@ -4,12 +4,12 @@
   --t-page:#F3F3F4;--t-surf:#FFFFFF;--t-up:#ECECEE;--t-glass:rgba(255,255,255,.72);
   --t-ink:#0B0B0C;--t-mut:#5A5A62;--t-line:rgba(11,11,12,.10);--t-tint:rgba(11,11,12,.06);--t-hero:#111113;
   --t-acc:#FF7417;--t-onacc:#140700;--t-acctx:#A84600;--t-acc-soft:rgba(255,116,23,.14);
-  --t-in:#19794A;--t-out:#C22F3A;--t-warn:#8A4B00}
+  --t-in:#14683E;--t-out:#C22F3A;--t-warn:#8A4B00;--t-sheet:#F7F7F8}
 html[data-dark="1"]{color-scheme:dark;
   --t-page:#000000;--t-surf:#111113;--t-up:#1C1C1F;--t-glass:rgba(28,28,31,.72);
   --t-ink:#F5F5F6;--t-mut:#A0A0A8;--t-line:rgba(255,255,255,.10);--t-tint:rgba(255,255,255,.09);--t-hero:#19191C;
   --t-acc:#FF7417;--t-onacc:#140700;--t-acctx:#FF8A3D;--t-acc-soft:rgba(255,116,23,.20);
-  --t-in:#4CC38A;--t-out:#FF6B7A;--t-warn:#E8B04A}
+  --t-in:#4CC38A;--t-out:#FF6B7A;--t-warn:#E8B04A;--t-sheet:#141416}
 
 /* variabel lama (halaman dan lembar versi sebelumnya) */
 html[data-dark][data-dark][data-dark]{--bg:var(--t-page);--card:var(--t-surf);--pan:var(--t-surf);--ink:var(--t-ink);--muted:var(--t-mut);--mut:var(--t-mut);--line:var(--t-line);--bd:var(--t-line);
@@ -145,4 +145,82 @@ html body #lg#lg.ph[data-dark]{--bg60:#0E0E11;--ink:#F5F5F6;--muted:#D6D6DC;--ti
 html body #lg#lg.ph[data-dark] .lg-acc[aria-checked="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 html body #lg#lg.ph[data-dark] .lg-acc:not([aria-checked="true"]) .lg-av{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
 html[data-dark][data-dark] body .g1-hero .g1-ct button{background:rgba(10,10,12,.46)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
+/* v6.1.2: detail barang */
+html[data-dark][data-dark] body .g4ac-kv{background:var(--t-surf);border-color:var(--t-line)}
+
+/* ===== v6.1.2: keterbacaan terang dan gelap ===== */
+/* pemberitahuan singkat */
+html[data-dark][data-dark][data-dark] body #toast{background:#1C1C1F;color:#F5F5F6;border:1px solid rgba(255,255,255,.16)}
+/* lembar: rata, tanpa kaca keruh */
+html[data-dark][data-dark][data-dark].gl body #overlay .sheet,html[data-dark][data-dark][data-dark].gl body #overlay2 .sheet,html[data-dark][data-dark][data-dark].gl body .m-sheet,html[data-dark][data-dark][data-dark] body .m-sheet{background:var(--t-sheet)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-dark][data-dark][data-dark] body .m-sheet .x-sft,html[data-dark][data-dark][data-dark] body .sheet .sheet-f{background:var(--t-sheet)!important}
+html[data-dark][data-dark][data-dark] body :is(.m-sheet,.sheet) :is(.m-sub,.b5info,.s5l,.muted){color:var(--t-mut)!important;opacity:1!important}
+/* isi tombol jingga selalu gelap */
+html[data-dark][data-dark][data-dark] body :is(.x-b1,.a5kel button.on,.g2-send,.k6ch.on,.b5seg button.on,.k5go){color:var(--t-onacc)!important}
+html[data-dark][data-dark][data-dark] body :is(.x-b1,.a5kel button.on,.g2-send,.k6ch.on,.b5seg button.on) svg{color:var(--t-onacc)!important;stroke:var(--t-onacc)!important}
+html[data-dark][data-dark][data-dark] body .g2-send svg{color:var(--t-onacc)!important}
+/* ikon di tombol bulat dan daftar pengaturan */
+html[data-dark][data-dark][data-dark].gl body[class] .a5acts button>i,html[data-dark][data-dark][data-dark] body .a5acts button>i,html[data-dark][data-dark][data-dark] body .a5st>i{color:var(--t-ink)!important}
+html[data-dark][data-dark][data-dark].gl body[class] .a5acts button>i svg,html[data-dark][data-dark][data-dark] body .a5acts button>i svg,html[data-dark][data-dark][data-dark] body .a5st>i svg{color:inherit!important;stroke:currentColor!important}
+html[data-dark][data-dark][data-dark].gl body[class] .a5acts button.on>i,html[data-dark][data-dark][data-dark] body .a5acts button.on>i{background:var(--t-acc)!important;color:var(--t-onacc)!important}
+/* lencana jumlah */
+html[data-dark="1"][data-dark][data-dark] body :is(.bdg,.bdg2,.a5acts button>i>u,.h5cal-r .td i,.g2-xr.sure){color:#23060A!important}
+html[data-dark="1"][data-dark][data-dark] body .h5cal .td{color:#F5F5F6}
+html[data-dark][data-dark][data-dark] body .g3-fb.on>i{background:var(--t-ink)!important;color:var(--t-page)!important}
+/* tombol keterangan (i) */
+html[data-dark][data-dark][data-dark] body .g5i{color:var(--t-ink)!important;border-color:currentColor;opacity:1!important}
+html[data-dark][data-dark][data-dark] body .k5hr .g5i,html[data-dark][data-dark][data-dark] body .g5i.hi{color:#F5F5F6!important}
+/* Kategori: kertas pastel jadi kartu gelap dengan rona warnanya */
+html[data-dark="1"][data-dark][data-dark] body :is(.k6t,.k6gs){background:color-mix(in srgb,var(--c,#fff3b8) 13%,#111113)!important;color:var(--t-ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#fff3b8) 30%,transparent)!important}
+html[data-dark="1"][data-dark][data-dark] body :is(.k6t,.k6n1) .ic{background:color-mix(in srgb,var(--c,#fff3b8) 24%,transparent)!important;color:var(--c,#fff3b8)!important}
+html[data-dark="1"][data-dark][data-dark] body :is(.k6t,.k6n1) .ic svg{color:inherit;stroke:currentColor}
+html[data-dark][data-dark][data-dark] body .k6t :is(small,em),html[data-dark][data-dark][data-dark] body .k6n1 small{opacity:1!important}
+html[data-dark="1"][data-dark][data-dark] body .k6t :is(small,em),html[data-dark="1"][data-dark][data-dark] body .k6n1 small{color:#B9B9C1!important}
+html[data-dark="1"][data-dark][data-dark] body .k6gs :is(h3,label,.k6st){color:var(--t-ink)!important}
+html[data-dark="1"][data-dark][data-dark] body .k6ch:not(.on){background:rgba(255,255,255,.12)!important;color:var(--t-ink)!important}
+html[data-dark="1"][data-dark][data-dark] body .k6gs :is(input,.k5tg){background:#1C1C1F!important;color:var(--t-ink)!important}
+/* kotak catatan */
+html[data-dark][data-dark][data-dark] body .note{background:var(--t-acc-soft)!important;color:var(--t-ink)!important}
+/* teks jingga kecil di latar terang */
+html[data-dark][data-dark][data-dark] body :is(button.link,.lg-back,.b7q small,.e8q small,.rp7-tb i,.alert .gi,.avrow .av.lg b){color:var(--t-acctx)!important}
+html[data-dark][data-dark][data-dark] body :is(.rp7-tb,.alert .gi) svg{color:var(--t-acctx)!important;stroke:currentColor}
+html[data-dark][data-dark][data-dark] body .fv-ic svg{color:var(--t-acctx)!important}
+html[data-dark][data-dark][data-dark] body .fv-r .fv-ic{background:var(--t-acc-soft)!important}
+/* warna tetap yang meredup */
+html[data-dark][data-dark][data-dark] body .rp6-sl .lb b{color:var(--t-ink)!important}
+html[data-dark][data-dark][data-dark] body :is(.h5ro button em,.h5pvb){color:var(--t-acctx)!important}
+html[data-dark][data-dark][data-dark] body .b5hr .am.out{color:var(--t-out)!important}html[data-dark][data-dark][data-dark] body .b5hr .am.in{color:var(--t-in)!important}
+html[data-dark][data-dark][data-dark] body .b6rw .rt em{color:var(--t-mut)!important}
+html[data-dark][data-dark][data-dark] body .b6rw.ok .rt em{color:var(--t-ink)!important}
+html[data-dark="1"][data-dark][data-dark] body :is(.b5hr .ic,.b6rw .ic,.x-row .x-dot){filter:brightness(1.55) saturate(.9)}
+html[data-dark="0"][data-dark][data-dark] body :is(.b5hr .ic,.x-row .x-dot) svg{filter:brightness(.68)}
+html[data-dark="1"][data-dark][data-dark] body .b6qh u.ok{color:#06230F!important}
+html[data-dark="1"][data-dark][data-dark] body .u5card .kh span{color:var(--t-in)!important}
+html[data-dark][data-dark][data-dark] body :is(.rp7-ttd.off,.rp7-sg.none){background:var(--t-up)!important}
+html[data-dark][data-dark][data-dark] body .h5cal-r button.o{opacity:1!important;color:var(--t-mut)!important;font-weight:500}
+/* pihak yang sudah lunas: diredupkan lewat warna, bukan transparansi */
+html[data-dark][data-dark][data-dark] body .g5-dim{opacity:1!important}
+html[data-dark][data-dark][data-dark] body .g5-dim :is(.g5-tx b,.g5-am){color:var(--t-mut)!important;font-weight:600}
+html[data-dark][data-dark][data-dark] body .g5-dim .g5-av{filter:saturate(.35)}
+html[data-dark][data-dark][data-dark] body .g5-av:not(:has(img)){background:color-mix(in srgb,var(--c) 84%,#000)!important}
+/* kartu Masuk dan Keluar berfoto */
+html[data-dark][data-dark][data-dark] body .g3-hasph .g3-ov{background:linear-gradient(180deg,rgba(10,10,12,.68) 0%,rgba(10,10,12,.62) 55%,rgba(10,10,12,.80) 100%)}
+html[data-dark][data-dark][data-dark] body .g3-hasph .g3-two small{color:#fff!important;opacity:1!important}
+/* kartu bank */
+html[data-dark][data-dark][data-dark] body .hfc .ht small{opacity:1!important}
+/* contoh isian */
+html[data-dark][data-dark][data-dark] body :is(input,textarea)::placeholder{color:var(--t-mut)!important;opacity:1!important}
+/* kepala halaman lama: cukup tombol kembali dan judul */
+html[data-dark][data-dark][data-dark] body header.top .hb{display:none!important}
+html[data-dark][data-dark][data-dark] body .b5seg:not(.g6-md) button.on{background:var(--t-acc)!important}
+html[data-dark][data-dark][data-dark] body .x-b1[style*="background"]{color:#fff!important}
+html[data-dark][data-dark][data-dark] body .x-b1.dis{opacity:1!important;background:var(--t-up)!important;color:var(--t-mut)!important}
+html[data-dark][data-dark][data-dark] body .fv-ic svg *{stroke:var(--t-acctx)!important}
+html[data-dark][data-dark][data-dark] body .g4-cd.sl b{color:var(--t-onacc)!important}
+html[data-dark][data-dark][data-dark] body .hcd .hfc{filter:brightness(.9)}
+html[data-dark][data-dark][data-dark] body .x-pn .m-rb{background:var(--t-surf)!important;color:var(--t-ink)!important;border:1px solid var(--t-line)!important}
+html[data-dark][data-dark][data-dark] body .s-obj :is(b,span){color:var(--t-ink)!important}
+html[data-dark][data-dark][data-dark] body .s-obj b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+html[data-dark][data-dark][data-dark] body .x-b1[data-act="logout"]{color:#fff!important}
+html[data-dark][data-dark] body #g2#g2 .g2-br .g2-am.wrn :is(b,small){color:var(--t-warn)}
 }

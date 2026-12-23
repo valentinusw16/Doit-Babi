@@ -384,12 +384,16 @@
         case 'kat':
           var gs = [], seen = {}, kk = kats(j === 'masuk' ? 'Income' : 'Expense'); kk.forEach(function (k) { if (!seen[k.Kategori]) { seen[k.Kategori] = 1; gs.push(k.Kategori); } });
           var hk = habRank('kat'), hs = '';
-          if (hk.list.length) hs += '<p class="g2-lb">' + (hk.lv ? 'Biasanya setelah jawabanmu tadi' : 'Biasanya saat ' + hk.nb) + '</p><div class="g2-ch">' + hk.list.slice(0, 3).map(function (o) { return ch('kat', o.v, o.v, habWhy(o, hk), d.grup === o.v); }).join('') + '</div>';
-          else { var fr = hist(j === 'masuk' ? 'Income' : 'Expense', 40, function (t) { return grupOf(t.KodeAkun); }).map(function (x) { return x.k; }).slice(0, 4); if (fr.length) hs += '<p class="g2-lb">Paling sering</p><div class="g2-ch">' + fr.map(function (g) { return ch('kat', g, g, '', d.grup === g); }).join('') + '</div>'; }
-          return h + ER + head(true, 'Pilih kelompoknya') + '<div class="g2-sc">' + hs + '<p class="g2-lb">Semua</p><div class="g2-ch">' + gs.map(function (g) { return ch('kat', g, g, '', d.grup === g); }).join('') + '</div></div>';
+          var top = [], tt = '';
+          if (hk.list.length) { tt = hk.lv ? 'Biasanya setelah jawabanmu tadi' : 'Biasanya saat ' + hk.nb; top = hk.list.slice(0, 3).map(function (o) { return {v: o.v, w: habWhy(o, hk)}; }); }
+          else { tt = 'Paling sering'; top = hist(j === 'masuk' ? 'Income' : 'Expense', 40, function (t) { return grupOf(t.KodeAkun); }).map(function (x) { return {v: x.k, w: ''}; }).slice(0, 3); }
+          top = top.filter(function (o) { return gs.indexOf(o.v) >= 0; }); var tk = top.map(function (o) { return o.v; }), rest = gs.filter(function (g) { return tk.indexOf(g) < 0; });
+          var kr = function (g, w) { return bgRow('kat', g, g, w, d.grup === g, bgKat(g)); };
+          if (top.length) hs = '<p class="g2-lb">' + tt + '</p><div class="g2-bl">' + top.map(function (o) { return kr(o.v, o.w); }).join('') + '</div>';
+          return h + ER + head(true, 'Pilih kelompoknya') + '<div class="g2-sc">' + bgNote() + hs + (rest.length ? '<p class="g2-lb">' + (top.length ? 'Lainnya' : 'Semua') + '</p><div class="g2-bl">' + rest.map(function (g) { return kr(g, ''); }).join('') + '</div>' : '') + '</div>';
         case 'sub': var so = subOpts(d.grup), hb = habRank('sub'), hm = {}; hb.list.forEach(function (o) { hm[o.v] = habWhy(o, hb); });
           so = so.filter(function (k) { return hm[k.KodeAkun]; }).sort(function (a, b) { return hb.list.map(function (o) { return o.v; }).indexOf(a.KodeAkun) - hb.list.map(function (o) { return o.v; }).indexOf(b.KodeAkun); }).concat(so.filter(function (k) { return !hm[k.KodeAkun]; }));
-          return h + ER + head(true, d.grup) + '<div class="g2-sc"><div class="g2-ch">' + so.map(function (k) { return ch('sub', k.KodeAkun, k.SubKategori || k.Kategori, hm[k.KodeAkun] ? 'biasanya ' + hm[k.KodeAkun] : '', d.kode === k.KodeAkun); }).join('') + '</div></div>';
+          return h + ER + head(true, d.grup) + '<div class="g2-sc">' + bgNote() + '<div class="g2-bl">' + so.map(function (k) { return bgRow('sub', k.KodeAkun, k.SubKategori || k.Kategori, hm[k.KodeAkun] ? 'biasanya ' + hm[k.KodeAkun] : '', d.kode === k.KodeAkun, bgSub(k.KodeAkun)); }).join('') + '</div></div>';
         case 'akun': case 'akun2': return h + ER + head(true, 'Saldo ditampilkan di tiap akun') + '<div id="g2-al" class="g2-sc">' + akunList(step, '') + '</div>' + pasBtn() + barHTML('Cari akun');
         case 'admin': return h + ER + head(false, 'Pilih, atau ketik angka lain') + '<div class="g2-row">' + (function () { var hr = habRank('admin'), seen = {}, out = []; hr.list.slice(0, 3).forEach(function (o) { var n = Number(o.v); seen[n] = 1; out.push([n, n ? rp(n) : 'Tanpa biaya', habWhy(o, hr)]); }); [[0, 'Tanpa biaya'], [2500, 'Rp 2.500'], [6500, 'Rp 6.500']].forEach(function (x) { if (!seen[x[0]] && out.length < 4) out.push([x[0], x[1], '']); }); return out; })().map(function (x) { return ch('admin', String(x[0]), x[1], x[2], d.admin === x[0] && G.done.admin); }).join('') + '</div>' + barHTML('Biaya admin lain', true);
         case 'dana': var gl = goals().filter(function (g) { return (g.dompet || []).indexOf(d.akun2) >= 0; });
@@ -656,6 +660,72 @@
     function isTxt(e) { return e && e.tagName === 'INPUT' && e.type !== 'date'; }
 
     /* ---------- buka, tutup ---------- */
+    /* ---------- v6.1.2: sisa budget saat memilih kategori ---------- */
+    var BGC = {k: '', v: null};
+    function bgAmt() { var d = G.d; if (G.jenis === 'keluar' && d.mode === 'bayarin' && !G.done.bagi) return 0; return myAmt() || 0; }
+    /* satu kali hitung per layar: semua pos bulan ini dengan pemakaiannya, tanpa transaksi yang sedang diubah */
+    function bgLines() {
+      var sp = posSpec(); if (!sp || !X.b5 || !X.b5.posFor || G.jenis === 'transfer') return null;
+      var k = [G.jenis, sp.Waktu.substr(0, 7), user(), S.rev || 0, Object.keys(S.tx).length, G.editId || ''].join('|') + '|' + Math.floor(Date.now() / 1500); if (BGC.k === k) return BGC.v;
+      var v = null; try {
+        var inf = X.b5.posFor(sp, {ignoreId: G.editId}), D = X.b5.eff(inf.own, inf.k).d, by = {}; if (D && inf.state !== 'nodoc') { D.lines.forEach(function (l) { by[l.id] = l; });
+          v = inf.lines.map(function (c) { var l = by[c.id] || {}; return {id: c.id, n: c.n, g: l.kode ? grupOf(l.kode) : l.cat, kode: l.kode || '', pagu: c.pagu, used: c.used}; }); }
+      } catch (e) { v = null; }
+      BGC = {k: k, v: v}; return v;
+    }
+    function bgState(L) {
+      if (!L.length) return {st: 'none'};
+      var p = 0, u = 0, amt = bgAmt(); L.forEach(function (l) { p += l.pagu; u += l.used; });
+      var sisa = p - u, w = 80; try { w = X.bu.cfg().warn || 80; } catch (e) {}
+      if (G.jenis === 'masuk') return {st: sisa <= 0 ? 'done' : 'goal', sisa: sisa};
+      return {st: sisa < 0 ? 'over' : sisa === 0 ? 'zero' : amt > sisa ? 'short' : p > 0 && (u + amt) / p * 100 >= w ? 'warn' : 'ok', sisa: sisa, kur: amt - sisa};
+    }
+    function bgKat(g) { var L = bgLines(); return L ? bgState(L.filter(function (l) { return l.g === g; })) : null; }
+    /* subkategori: pos yang akan dipakai app untuk kode itu, sama dengan yang tampil di Tinjau */
+    function bgSub(code) {
+      var L = bgLines(); if (!L) return null; var g = grupOf(code); if (!L.some(function (l) { return l.g === g; })) return {st: 'none'};
+      try { var sp = posSpec(); sp.KodeAkun = code; sp.Kategori = g; sp.Tag = ''; var f = X.b5.posFor(sp, {ignoreId: G.editId}); return f.line ? Object.assign(bgState([{pagu: f.line.pagu, used: f.line.used}]), {n: f.line.n, id: f.line.id}) : {st: 'none'}; } catch (e) { return null; }
+    }
+    function bgTxt(b) {
+      if (!b) return {a: '', b: '', c: ''};
+      switch (b.st) {
+        case 'none': return {a: '', b: 'Belum ada budget', c: ''};
+        case 'done': return {a: 'Tercapai', b: b.sisa < 0 && !hide() ? 'lebih ' + rp(-b.sisa) : 'target bulan ini', c: 'pos'};
+        case 'goal': return {a: 'Kurang ' + mk(b.sisa), b: 'dari target', c: ''};
+        case 'over': return {a: hide() ? 'Sudah lewat' : 'Lewat ' + rp(-b.sisa), b: 'budget sudah habis', c: 'neg'};
+        case 'zero': return {a: 'Sisa ' + mk(0), b: 'budget sudah habis', c: 'neg'};
+        case 'short': return {a: 'Sisa ' + mk(b.sisa), b: hide() ? 'tidak cukup' : 'kurang ' + rp(b.kur), c: 'neg'};
+        case 'warn': return {a: 'Sisa ' + mk(b.sisa), b: 'hampir habis', c: 'wrn'};
+      }
+      return {a: 'Sisa ' + mk(b.sisa), b: '', c: ''};
+    }
+    function bgRow(act, v, l, why, on, b) {
+      var t = bgTxt(b); return '<button type="button" class="g2-r g2-ar g2-br' + (on ? ' on' : '') + '" data-g2="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + (!!on) + '"><span class="g2-an"><b>' + esc(l) + '</b>' + (why ? '<small>' + esc(why) + '</small>' : '') + '</span><span class="g2-am ' + t.c + '">' + (t.a ? '<b>' + esc(t.a) + '</b>' : '') + (t.b ? '<small>' + esc(t.b) + '</small>' : '') + '</span></button>';
+    }
+    function bgNote() { return bgLines() ? '' : '<p class="g2-hl g2-bn">Budget bulan ini belum dibuat, jadi sisanya belum bisa ditampilkan.</p>'; }
+    function bgBad(b) { return !!b && (b.st === 'over' || b.st === 'zero' || b.st === 'short'); }
+    /* tanya dulu bila tidak cukup. act: kat, sub, atau simpan */
+    function bgAsk(act, v, nm, b) {
+      if (q1('.g2-sheet')) return; var sv = act === 'simpan', h = b.st === 'short' ? 'Budget ' + nm + ' tidak cukup' : 'Budget ' + nm + ' sudah habis', am = bgAmt();
+      var rows = hide() ? '' : '<div class="g2-bgq">' + [['Sisa budget', (b.sisa < 0 ? '\u2212' : '') + rp(Math.abs(b.sisa))]].concat(am ? [[G.d.mode === 'bayarin' ? 'Bagianmu' : 'Pengeluaran ini', rp(am)], ['Setelah dicatat', '\u2212' + rp(Math.abs(b.sisa - am))]] : []).map(function (x, i) { return '<div class="g2-rw2"><span>' + x[0] + '</span><b' + (i === 2 ? ' class="g2-neg"' : '') + '>' + x[1] + '</b></div>'; }).join('') + '</div>';
+      var sh = el('div', 'g2-sheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', h);
+      sh.innerHTML = '<div class="g2-shb" data-g2="shx"></div><div class="g2-shc"><h2 class="g2-h2">' + esc(h) + '</h2>' + rows + '<p class="g2-shp">' + (sv ? 'Tetap simpan dengan kategori ini?' : 'Tetap pakai ' + (act === 'kat' ? 'kategori' : 'subkategori') + ' ini?') + '</p><div class="g2-act"><button type="button" class="g2-x" data-g2="' + (sv ? 'bgedit' : 'shx') + '">' + (sv ? 'Ganti kategori' : 'Pilih yang lain') + '</button><button type="button" class="g2-x g2-xp" data-g2="bgok" data-a="' + act + '" data-v="' + esc(v) + '">' + (sv ? 'Tetap simpan' : 'Tetap pakai') + '</button></div></div>';
+      root.appendChild(sh); requestAnimationFrame(function () { sh.classList.add('on'); }); try { sh.querySelector('.g2-x').focus({preventScroll: true}); } catch (e) {}
+    }
+    /* sudah dijawab "tetap" untuk kategori ini dengan nominal yang sama atau lebih besar */
+    function bgSaid(g) { return !!(G.bgOk && G.bgOk.g === g && bgAmt() <= G.bgOk.a); }
+    function bgSay(g) { G.bgOk = {g: g, a: bgAmt()}; }
+    function bgPick(act, v) {
+      var d = G.d, g = act === 'kat' ? v : grupOf(v), b = G.jenis !== 'keluar' || d.tag ? null : act === 'kat' ? bgKat(v) : bgSub(v), k = kObj(v) || {};
+      if (bgBad(b) && !bgSaid(g)) { bgAsk(act, v, act === 'kat' ? v : (k.SubKategori || k.Kategori), b); return; }
+      if (act === 'kat') { d.grup = v; ans('kat'); } else { d.kode = v; ans('sub'); }
+    }
+    function bgSave() {
+      if (G.jenis !== 'keluar' || G.editId || G.d.tag || bgSaid(G.d.grup)) return false;
+      var f = posOf(); if (!f || !f.line) return false; var b = bgState([{pagu: f.line.pagu, used: f.line.used}]); if (!bgBad(b)) return false;
+      bgAsk('simpan', '', f.line.n, b); return true;
+    }
+
     /* ---------- v6.0.3: pos budget di Tinjau ---------- */
     function posSig() { var d = G.d; return [G.jenis, d.kode || d.grup || '', d.akun2 || '', (d.tgl || today()).substr(0, 7)].join('|'); }
     function posSpec() {
@@ -843,8 +913,10 @@
       else if (a === 'semua') { G.expr = v; G.exprKeep = ''; setErr(''); calcDisp(); }
       else if (a === 'sug') { var bs = barangSaran((q1('#g2-in') || {}).value || '')[+ex.getAttribute('data-i')]; if (bs) { d.untuk = bs.nama; ans('untuk'); } }
       else if (a === 'hab') { var hs = ex.getAttribute('data-s'); if (hs && v) { d[hs] = v; ans(hs); } }
-      else if (a === 'kat') { d.grup = v; ans('kat'); }
-      else if (a === 'sub') { d.kode = v; ans('sub'); }
+      else if (a === 'kat') bgPick('kat', v);
+      else if (a === 'sub') bgPick('sub', v);
+      else if (a === 'bgok') { var ba = ex.getAttribute('data-a'); bgSay(ba === 'kat' ? v : ba === 'sub' ? grupOf(v) : d.grup); shClose(); if (ba === 'simpan') simpan(false); else bgPick(ba, v); }
+      else if (a === 'bgedit') { shClose(); edit('kat'); }
       else if (a === 'pick') { if (G.dockStep === 'akun2') d.akun2 = v; else d.akun = v; ans(G.dockStep); }
       else if (a === 'pasangan') { G.pasangan = !G.pasangan; renderDock(G.dockStep); }
       else if (a === 'pihak') { d.pihak = v; ans('pihak'); }
@@ -869,7 +941,7 @@
       else if (a === 'cald') { if (G.dockStep === 'tgl') { d.tgl = v; G.calFor = ''; G.cal = null; ans('tgl'); } else { d.tempo = v; G.calFor = ''; G.cal = null; ans('tempo'); } }
       else if (a === 'skip') skipOpt();
       else if (a === 'tclose') { if (G.editId || G.copy) closeG(true); else tryClose(); }
-      else if (a === 'simpan') simpan(false);
+      else if (a === 'simpan') { if (!bgSave()) simpan(false); }
       else if (a === 'simpan2') simpan(true);
       else if (a === 'lagi') fresh();
       else if (a === 'dup') duplikat();

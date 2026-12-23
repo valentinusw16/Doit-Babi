@@ -219,7 +219,8 @@
   }
 
   /* ---------- Neraca ---------- */
-  var GN = {cash: 'Tunai', bank: 'Bank', ew: 'E-wallet', pi: 'Piutang', inv: 'Investasi', ups: 'Utang'};
+  var GN = {cash: 'Tunai', bank: 'Bank', ew: 'E-wallet', pi: 'Piutang', inv: 'Investasi', prop: 'Properti', veh: 'Kendaraan', ele: 'Elektronik', oth: 'Aset lain', ups: 'Utang', upj: 'Utang jangka panjang'};
+  function gName(w) { if (GN[w.id]) return GN[w.id]; try { return X.m4w.int.wname(w) || w.id; } catch (e) { return w.id; } }
   var CO = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
   function neraca() {
     if (M.wl2 || M.wal) return G4.dompetOrig.apply(this, arguments);
@@ -243,7 +244,7 @@
         return '<button class="g4-ar" data-g4="acc" data-g="' + esc(w.id) + '" data-n="' + esc(c.n) + '"><span class="g4-an"><b>' + esc(c.n) + '</b>' + (showO && c.o ? '<em>' + esc(c.o) + '</em>' : '') + gAlTxt(c.n) + '</span><span class="g4-am">' + rp(c.b) + '</span></button>';
       }).join('');
       return '<div class="g4-c g4-g g4-rv' + (op ? ' open' : '') + '"><button class="g4-gh" data-g4="tg" data-g="' + esc(w.id) + '" aria-expanded="' + op + '"><i class="g4-dot" style="background:' + (liabl ? 'var(--g-out)' : CO[i % 5]) + '"></i>' +
-        '<span class="g4-an"><b>' + (GN[w.id] || w.id) + '</b><em>' + cnt + (share != null ? ' \u00B7 ' + share + '% dari aset' : '') + '</em></span><span class="g4-am">' + rp(w.total) + '</span><span class="g4-cv">' + IX.dn + '</span></button>' +
+        '<span class="g4-an"><b>' + esc(gName(w)) + '</b><em>' + cnt + (share != null ? ' \u00B7 ' + share + '% dari aset' : '') + '</em></span><span class="g4-am">' + rp(w.total) + '</span><span class="g4-cv">' + IX.dn + '</span></button>' +
         (op ? '<div class="g4-gb">' + rows + '</div>' : '') + '</div>';
     }
     return '<div class="g4 g4n" data-user="' + (isM() ? 'manjiro' : 'mukijo') + '">' + top + recon +
@@ -1744,8 +1745,9 @@
     return sh + (m2 ? m2[0] : '');
   };
   var a5r0 = X.x42.PG.a5a.render;
+  function acIs(d, n) { return d === n || (!(S.M && S.M.dompet && S.M.dompet[n]) && acWal(n).indexOf(d) >= 0); }
   function acFlow(x, n) {
-    if (x.Jenis === 'Transfer') return x.DompetTujuan === n ? 1 : -1;
+    if (x.Jenis === 'Transfer') return acIs(x.DompetTujuan, n) ? 1 : -1;
     if (x.Jenis === 'Income') return 1; if (x.Jenis === 'Expense') return -1;
     if (x.Jenis === 'Utang/Piutang') return (x.SubJenis === 'Pinjam' || x.SubJenis === 'Terima pelunasan') ? 1 : -1;
     return 0;
@@ -1754,25 +1756,54 @@
   function gAlTxt(n) { try { gNorm(); var f = acFull(n), t = 0; gAll().forEach(function (g) { if (!g.used) t += gAt(g, f); }); if (t > 0) return '<em class="g4-alx">' + rpS(t) + ' dialokasikan</em>'; } catch (e) {} return ''; }
   function rpS(v) { var M = X.m4 && X.m4.state && X.m4.state.hide; if (M) return 'Rp \u2022\u2022\u2022\u2022'; v = Math.abs(v); return 'Rp ' + (v >= 1e6 ? (Math.round(v / 1e5) / 10).toString().replace('.', ',') + 'jt' : Math.round(v / 1e3) + 'rb'); }
   X.acFull = function (n) { return acFull(n); };
-  function acFull(n) { var r = n; try { C.walletBalances(X.getLines(), S.M, null).forEach(function (w) { if (w.nama === n) r = w.nama; else if (r === n && w.nama.replace(/ \d+$/, '') === n) r = w.nama; }); } catch (e) {} return r; }
+  function acFull(n) { var r = n; try { C.walletBalances(X.getLines(), S.M, null).forEach(function (w) { if (w.nama === n) r = w.nama; else if (r === n && w.nama.replace(/ \d+$/, '') === n) r = w.nama; }); if (!S.M.dompet[r]) { var ds = acWal(n); if (ds.length === 1) r = ds[0]; } } catch (e) {} return r; }
+  /* semua dompet milik satu akun (nama akun bisa berbeda dari nama dompetnya) */
+  function acWal(n) { var D = (S.M && S.M.dompet) || {}, A = (S.M && S.M.akun) || {}; return Object.keys(D).filter(function (d) { var a = A[D[d].KodeAkun]; return a && a.Nama === n; }); }
   function acRows(n) {
-    var L = []; Object.keys(S.tx).forEach(function (k) { var x = S.tx[k]; if (x.Status !== 'Aktif') return; if (x.Dompet === n || x.DompetTujuan === n) L.push(x); });
+    var ns = S.M && S.M.dompet && S.M.dompet[n] ? [n] : acWal(n); if (!ns.length) ns = [n];
+    var L = []; Object.keys(S.tx).forEach(function (k) { var x = S.tx[k]; if (x.Status !== 'Aktif') return; if (ns.indexOf(x.Dompet) >= 0 || ns.indexOf(x.DompetTujuan) >= 0) L.push(x); });
     return L.sort(function (a, b) { return a.Waktu < b.Waktu ? 1 : -1; });
   }
   function acRow(x, n) {
     var h = X.g3.rowHTML(x), s = acFlow(x, n);
     if (x.Jenis === 'Transfer') {
-      var from = x.Dompet === n, ttl = from ? 'Ke ' + (x.DompetTujuan || '') : 'Dari ' + (x.Dompet || '');
+      var from = acIs(x.Dompet, n), ttl = from ? 'Ke ' + (x.DompetTujuan || '') : 'Dari ' + (x.Dompet || '');
       h = h.replace(esc((x.Dompet || '') + ' ke ' + (x.DompetTujuan || '')), esc(ttl)).replace('<b class="tf">', '<b class="' + (s > 0 ? 'in' : 'out') + '">' + (s > 0 ? '+' : '\u2212'));
+    }
+    return h;
+  }
+  /* barang (elektronik, kendaraan, properti): rincian nilai dan seluruh riwayat, tanpa pilihan bulan karena catatannya jarang */
+  function acItem(gid, an, n) {
+    var L = acRows(n), bal = 0, buy = 0, dep = 0, pm = 0, own = '';
+    try { X.a5.groups('aset').forEach(function (g) { if (g.id === gid) g.cards.forEach(function (c) { if (c.n === an) { bal = c.v; own = c.o || ''; } }); }); } catch (e) {}
+    L.forEach(function (x) { if (X.a5.isDep(x)) { dep += +x.Jumlah || 0; if (!pm) pm = +x.Jumlah || 0; } else if (acFlowI(x, n) > 0) buy += +x.Jumlah || 0; });
+    if (!buy) buy = bal + dep;
+    var kv = function (l, v) { return '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>'; }, pc = buy ? Math.round(dep / buy * 100) : 0;
+    var h = '<div class="g3 g4ac g4ac-it" data-user="' + (isM() ? 'manjiro' : 'mukijo') + '"><h3 class="g4ac-t">Rincian barang</h3><dl class="g4ac-kv">' + kv('Nilai sekarang', rp(bal)) + kv('Nilai beli', rp(buy)) + kv('Sudah menyusut', rp(dep) + (dep ? ' (' + pc + '%)' : '')) +
+      (pm ? kv('Penyusutan per bulan', rp(pm)) + (bal > 0 ? kv('Perkiraan sisa umur', Math.round(bal / pm) + ' bulan') : '') : '') + (L.length ? kv('Tercatat sejak', esc(C.fmtTgl(L[L.length - 1].Waktu.substr(0, 10)))) : '') + (own ? kv('Pemilik', esc(own)) : '') + '</dl><h3 class="g4ac-t">Riwayat</h3>';
+    if (!L.length) return h + '<div class="g3-c g3-em"><b>Belum ada transaksi</b><small>Perubahan nilai dan catatan barang ini akan muncul di sini.</small></div></div>';
+    return h + acDays(L, n) + '</div>';
+  }
+  function acFlowI(x, n) { if (x.Jenis === 'Saldo awal') return 1; return acFlow(x, n); }
+  function acDays(L, n) {
+    var h = '', i = 0; while (i < L.length) {
+      var d = L[i].Waktu.substr(0, 10), grp = []; while (i < L.length && L[i].Waktu.substr(0, 10) === d) grp.push(L[i++]);
+      var dn2 = 0; grp.forEach(function (x) { dn2 += acFlowI(x, n) * (+x.Jumlah || 0); });
+      h += '<section class="g3-dg"><header><span>' + esc(C.fmtTgl(d)) + '</span><span class="' + (dn2 > 0 ? 'g3-in' : dn2 < 0 ? 'g3-out' : '') + '">' + (dn2 > 0 ? '+' : dn2 < 0 ? '\u2212' : '') + rp(Math.abs(dn2)) + '</span></header><div class="g3-c g3-rs">' + grp.map(function (x) { return acRow(x, n); }).join('') + '</div></section>';
     }
     return h;
   }
   function acNew(html, arg) {
     var p = String(arg || '').split('|'), n = acFull(p.slice(1).join('|')), i = html.indexOf('<div class="a5sheet');
-    if (i < 0 || html.indexOf('data-v="eb"') < 0 || html.indexOf('data-v="trf"') < 0) return html;
+    if (i < 0) return html;
+    if (html.indexOf('data-v="trf"') < 0) {
+      var it = html.indexOf('data-v="eb"') >= 0, lb = html.indexOf('data-v="lbpay"') >= 0; if (!it && !lb) return html;
+      html = html.replace(/<button data-a5="act" data-v="(style|share)">[\s\S]*?<\/button>/g, ''); i = html.indexOf('<div class="a5sheet');
+      if (it) return html.slice(0, i) + acItem(p[0], p.slice(1).join('|'), n) + '</div></div>';
+    }
     if (AM.key !== arg) AM = {key: arg, m: C.todayLocal().substr(0, 7), t: 'all'};
     var all = acRows(n).filter(function (x) { return x.Waktu.substr(0, 7) === AM.m; }), inn = 0, out = 0;
-    all.forEach(function (x) { var a = +x.Jumlah || 0, s = acFlow(x, n); if (s > 0) inn += a; else if (s < 0) out += a + (x.Jenis === 'Transfer' && x.Dompet === n ? (+x.BiayaAdmin || 0) : 0); });
+    all.forEach(function (x) { var a = +x.Jumlah || 0, s = acFlow(x, n); if (s > 0) inn += a; else if (s < 0) out += a + (x.Jenis === 'Transfer' && acIs(x.Dompet, n) ? (+x.BiayaAdmin || 0) : 0); });
     var L = all.filter(function (x) { var s = acFlow(x, n); return AM.t === 'all' || (AM.t === 'tf' ? x.Jenis === 'Transfer' : AM.t === 'in' ? (s > 0 && x.Jenis !== 'Transfer') : (s < 0 && x.Jenis !== 'Transfer')); });
     var mn = MLG[+AM.m.substr(5, 2) - 1] + ' ' + AM.m.substr(0, 4), net = inn - out, today = C.todayLocal().substr(0, 7);
     var al = '', bm = gBm ? null : null;
@@ -1783,11 +1814,7 @@
       '<div class="g4ac-sm"><span><small>Masuk</small><b class="g3-in">+' + rp(inn) + '</b></span><span><small>Keluar</small><b class="g3-out">\u2212' + rp(out) + '</b></span><span><small>Selisih</small><b class="' + (net > 0 ? 'g3-in' : net < 0 ? 'g3-out' : '') + '">' + (net > 0 ? '+' : net < 0 ? '\u2212' : '') + rp(Math.abs(net)) + '</b></span></div>' +
       '';
     if (!L.length) h += '<div class="g3-c g3-em"><b>' + (AM.t === 'all' ? 'Belum ada transaksi di ' + mn : 'Tidak ada yang cocok') + '</b><small>' + (AM.t === 'all' ? 'Lihat bulan sebelumnya atau catat transaksi baru.' : 'Coba jenis lain atau bulan lain.') + '</small></div>';
-    var i = 0; while (i < L.length) {
-      var d = L[i].Waktu.substr(0, 10), grp = []; while (i < L.length && L[i].Waktu.substr(0, 10) === d) grp.push(L[i++]);
-      var dn2 = 0; grp.forEach(function (x) { dn2 += acFlow(x, n) * (+x.Jumlah || 0); });
-      h += '<section class="g3-dg"><header><span>' + esc(C.fmtTgl(d)) + '</span><span class="' + (dn2 > 0 ? 'g3-in' : dn2 < 0 ? 'g3-out' : '') + '">' + (dn2 > 0 ? '+' : dn2 < 0 ? '\u2212' : '') + rp(Math.abs(dn2)) + '</span></header><div class="g3-c g3-rs">' + grp.map(function (x) { return acRow(x, n); }).join('') + '</div></section>';
-    }
+    h += acDays(L, n);
     return html.slice(0, i0(html)) + h + '</div></div>';
     function i0(s) { return s.indexOf('<div class="a5sheet'); }
   }
@@ -2050,4 +2077,16 @@
     var id = b.getAttribute('data-v'); if (!id || !window.DoIt || !DoIt.e5 || !DoIt.e5.g4) return; var e = DoIt.e5.g4.get(id); if (!e || e.status !== 'aktif') return;
     ev.stopImmediatePropagation(); ev.preventDefault(); if (window.DoIt && DoIt.g4evd) DoIt.g4evd(id);
   }, true);
+})();
+
+/* v6.1.2: pintasan lama Budget, Event, dan Dana Tujuan membuka tab Rencana yang baru (hanya HP) */
+(function () {
+  var X = window.DoIt; if (!X || !X.g4 || !X.openPage) return;
+  var TO = {bud: 'budget', anggaran: 'budget', e5: 'event', event: 'event', g5: 'goal', tujuan: 'goal'}, op = X.openPage;
+  X.openPage = function (name, arg, extra) {
+    var k = name === 'x42' ? arg : name, t = TO[k];
+    if (!t || extra || window.innerWidth >= 1100) return op.apply(this, arguments);
+    var G = X.g4.state; G.tab = t; G.lap = false; G.lb = false; G.sus = false; G.evp = ''; G.evd = ''; G.gp = ''; G.bn = {c: null, s: null, auto: false, luar: false};
+    return X.setTab('laporan');
+  };
 })();
