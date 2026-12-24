@@ -11507,7 +11507,7 @@ html[data-dark][data-dark][data-dark] body .x-b1[data-act="logout"]{color:#fff!i
 html[data-dark][data-dark] body #g2#g2 .g2-br .g2-am.wrn :is(b,small){color:var(--t-warn)}
 }
 /* ==== modul: ev6.css ==== */
-/* v6.1.5: laporan event */
+/* v6.1.6: laporan event */
 .ev6{--i:var(--t-ink,#121214);--u:var(--t-mut,#5A5A63);--l:var(--t-line,#E2E2E6);--s:var(--t-surf,#fff);--k:var(--t-up,#EDEDF0);--a:var(--t-acc,#FF7417);--o:var(--t-out,#C22F3A);--b:#3A3A40;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--i);font-variant-numeric:tabular-nums;padding:0 0 120px;margin-top:-44px;text-align:left}
 html[data-dark="1"] .ev6{--b:#C9C9D1}
 .ev6 *{box-sizing:border-box}.ev6 :is(h1,h2,h3,p,q){margin:0}.ev6 button{font:inherit;color:inherit}.ev6 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
