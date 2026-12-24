@@ -11224,7 +11224,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   }
   function inline(key) { NOBAR = 1; try { var d = Z.PG[key]; return d && d.render ? d.render() : ''; } finally { NOBAR = 0; } }
   /* ---- karusel per jenis laporan (v5.5.3): tiap bagian = 1 jenis laporan, geser = periode lain ---- */
-  var SECS = [{k: 'ak', c: '#3f6aa8'}, {k: 'rl', c: '#2f8f6a'}, {k: 'nr', c: '#7a5aa8'}, {k: 'bd', c: '#b7791f'}];
+  var SECS = [{k: 'ak', c: '#3f6aa8'}, {k: 'rl', c: '#2f8f6a'}, {k: 'nr', c: '#7a5aa8'}];
   var ICS = {rl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>', ak: IX.trf, nr: IX.scale, bd: IX.wallet || IX.scale, ev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>'};
   function names() { return {rl: L('Laba Rugi', 'Profit & Loss'), ak: L('Arus Kas', 'Cash Flow'), nr: L('Neraca', 'Balance Sheet'), bd: L('Budget', 'Budget')}; }
   function modeBar() {
@@ -11259,7 +11259,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
     var E = X.e5 && X.e5.repList ? X.e5.repList() : []; if (!E.length) return '';
     var lab = {run: L('Berjalan', 'Running'), close: L('Masa tutup', 'Closing'), final: L('Final · terkunci', 'Final · locked')};
     var sl = E.map(function (e, i) { var f = X.e5.ph(e); return '<div data-xr="sl" class="rp6-sl' + (i === 0 ? ' cur' : '') + '" data-k="ev" data-o="' + i + '" data-id="' + esc(e.id) + '"><div class="pg"><div class="ld">' + L('Menyiapkan…', 'Preparing…') + '</div></div><div class="lb"><b>' + esc(e.nama) + '</b><small' + (f === 'final' ? '' : ' class="nt"') + '>' + (lab[f] || '') + (e.awal ? ' · ' + L('diakhiri awal', 'ended early') : '') + '</small></div></div>'; }).join('');
-    return '<section class="rp6-sec" style="--sc:#b5452f"><div class="rp6-hd"><span class="rp6-ic">' + ICS.ev + '</span><b>' + L('Laporan Event', 'Event Report') + '</b><span class="rp6-ct">1 / ' + E.length + '</span></div><div class="rp6-car" data-k="ev">' + sl + '</div><div class="rp6-evh">' + L('Ketuk laporan untuk membagikan PDF A4 · pilih bagian yang ikut', 'Tap a report to share the A4 PDF · choose the parts') + '</div></section>';
+    return '<section class="rp6-sec" style="--sc:#b5452f"><div class="rp6-hd"><span class="rp6-ic">' + ICS.ev + '</span><b>' + L('Event', 'Event') + '</b><span class="rp6-ct">1 / ' + E.length + '</span></div><div class="rp6-car" data-k="ev">' + sl + '</div><div class="rp6-evh">' + L('Ketuk laporan untuk membagikan PDF A4 · pilih bagian yang ikut', 'Tap a report to share the A4 PDF · choose the parts') + '</div></section>';
   }
   function report() {
     return '<div class="x-pg x-pg-rep"><div class="rp6-top">' + modeBar() + ownerBar() + '</div>' + SECS.map(section).join('') + evSection() + '</div>';
@@ -15908,7 +15908,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['e529'] = '5.9.6';
   }
 
   function index() { var t = {}, l = {}; all().forEach(function (e) { if (e.status === 'draf') return; var g = tagOf(e); if (g) t[g] = e.id; Object.keys(e.links || {}).forEach(function (k) { l[k] = e.id; }); }); return {t: t, l: l}; }
-  X.e5 = {locked: locked, catat: CT, g4: {editing: function (id) { var x = get(id); W = x ? {id: id, step: 1, e: clone(x), edit: true} : {id: '', step: 0, e: null}; }, txs: txs, add: add, fd: fd, fdy: fdy, gGuess: gGuess, all: all, get: get, put: put, blank: blank, uniqTag: uniqTag, total: total, usd: usd, days: days, phase: phase, dateRange: dateRange, JN: JN, sgOf: sgOf, srcBal: srcBal, srcLab: srcLab, colOf: colOf, rid: rid, canSee: canSee, katOpts: katOpts, users: users, partner: partner, openPlan: function (id, step) { W = {id: '', step: 0, e: null}; Z.go('e5p', id); W.step = step || 0; rer(); window.scrollTo(0, 0); }, srcOpts: function () { return S.M.dompetAktif.filter(function (d) { return d.Pemilik === me(); }).map(function (d) { return d.Nama; }); }}, ph: hph, pdfData: pdfData, repList: function () { return hev().filter(function (e) { return !e.batal && !!(e.fin || e.fp); }).sort(function (a, b) { return (b.mulai || '') < (a.mulai || '') ? -1 : 1; }); }, pdfOpts: function () { return {inf: 1, ang: 1, ag: 1, rv: 1, tx: 1, sah: 1}; }, repSheetOf: function (id) { var e = get(id); if (!e) return; RO = {eid: id, inf: 1, ang: 1, ag: 1, rv: 1, tx: 1, sah: 1}; reshow(repSheet(e)); }, tagList: function () { return formEvents().filter(function (e) { var f = phase(e); return (f === 'run' || f === 'up') && tagOf(e); }).map(tagOf); }, pks: function (v) { if (!PED) return; PED._q = v; var l = $('#e5kl'); if (l) l.innerHTML = pkList(PED); }, fromTx: fromTx, syncTag: syncTag, agNew: agNew, agName: agNameQ, agList: agList, agSuggest: function (Q, aid) { var e = Q.e5 && get(Q.e5.e); if (e) agSuggest(Q, e, aid); }, pdfData: pdfData, page: function (id) { var e = get(id); return e ? pageEv(e) : ''; }, index: index, all: all, get: get, put: put, flush: flush, total: total, used: used, usd: usd, txs: txs, phase: phase, reminders: reminders, openRem: openRem, txEvent: txEvent, cashEvents: cashEvents,
+  X.e5 = {pagu: pagu, skipped: skipped, locked: locked, catat: CT, g4: {editing: function (id) { var x = get(id); W = x ? {id: id, step: 1, e: clone(x), edit: true} : {id: '', step: 0, e: null}; }, txs: txs, add: add, fd: fd, fdy: fdy, gGuess: gGuess, all: all, get: get, put: put, blank: blank, uniqTag: uniqTag, total: total, usd: usd, days: days, phase: phase, dateRange: dateRange, JN: JN, sgOf: sgOf, srcBal: srcBal, srcLab: srcLab, colOf: colOf, rid: rid, canSee: canSee, katOpts: katOpts, users: users, partner: partner, openPlan: function (id, step) { W = {id: '', step: 0, e: null}; Z.go('e5p', id); W.step = step || 0; rer(); window.scrollTo(0, 0); }, srcOpts: function () { return S.M.dompetAktif.filter(function (d) { return d.Pemilik === me(); }).map(function (d) { return d.Nama; }); }}, ph: hph, pdfData: pdfData, repList: function () { return hev().filter(function (e) { return !e.batal && !!(e.fin || e.fp); }).sort(function (a, b) { return (b.mulai || '') < (a.mulai || '') ? -1 : 1; }); }, pdfOpts: function () { return {inf: 1, ang: 1, ag: 1, rv: 1, tx: 1, sah: 1}; }, repSheetOf: function (id) { var e = get(id); if (!e) return; RO = {eid: id, inf: 1, ang: 1, ag: 1, rv: 1, tx: 1, sah: 1}; reshow(repSheet(e)); }, tagList: function () { return formEvents().filter(function (e) { var f = phase(e); return (f === 'run' || f === 'up') && tagOf(e); }).map(tagOf); }, pks: function (v) { if (!PED) return; PED._q = v; var l = $('#e5kl'); if (l) l.innerHTML = pkList(PED); }, fromTx: fromTx, syncTag: syncTag, agNew: agNew, agName: agNameQ, agList: agList, agSuggest: function (Q, aid) { var e = Q.e5 && get(Q.e5.e); if (e) agSuggest(Q, e, aid); }, pdfData: pdfData, page: function (id) { var e = get(id); return e ? pageEv(e) : ''; }, index: index, all: all, get: get, put: put, flush: flush, total: total, used: used, usd: usd, txs: txs, phase: phase, reminders: reminders, openRem: openRem, txEvent: txEvent, cashEvents: cashEvents,
     formEvents: formEvents, fAuto: fAuto, fPanel: fPanel, fPick: fPick, fVal: fVal, fSaved: fSaved, pick: pick, tagOf: tagOf, state: function () { return W; }};
   X.e5.g6 = {tkt: tktPg, canLog: canLog, phase: hph};
 })();
@@ -17883,6 +17883,7 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.9.6';
     var d = meta(kind), p = d.p; d.pe = p.end; var land = d.land, w = land ? PH : PW, h = land ? PW : PH, M = land ? 30 : 34; d.M = M;
     var cv = document.createElement('canvas'); cv.width = w * SC; cv.height = h * SC; var c = cv.getContext('2d'); c.scale(SC, SC); c.fillStyle = PAPER; c.fillRect(0, 0, w, h); var P = new Pen(cv, w, h);
     d.pages = [{cv: cv, P: P}]; d.cur = P;
+    if (X.lr6 && X.lr6.has(kind)) return X.lr6.draw(kind, d, sigs);
     var y = header(P, d, M, logo); d.bottom = h - 30 - 20 - 22 - 158 - 10;
     var r = (land ? {rl: yearlyRL, ak: yearlyAK, nr: yearlyNR, bd: monthlyBD} : {rl: monthlyRL, ak: monthlyAK, nr: monthlyNR, bd: monthlyBD})[kind](P, d, M, y);
     var methN = P.wrap(r.meth, w - 2 * M, 7.5, 400).length, sw = land ? 300 : 244, nwid = (w - 2 * M - sw - 24) / 2, cat = [r.notes[0]].concat(r.extra.cat), ana = r.notes.slice(1).concat(r.extra.ana);
@@ -17973,6 +17974,527 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['p550'] = '5.9.6';
   var IC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
   function pend(kind, o) { var p = M42.per(o || 0); return closedP(p) ? users().filter(function (n) { return !sigRec(kind, p, n); }).length : 0; }
   X.lap5 = {pend: pend, make: make, open: open, mkPdf: mkPdf, KIND: KIND};
+})();
+} catch (e) { setTimeout(function () { throw e; }, 0); }
+/* ==== modul: lr620.js ==== */
+try {
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['lr620'] = '6.2.0';
+/* Do it v6.2.0 - Laporan bulanan A4: Laba Rugi gabungan (budget, event, tabungan), Arus Kas, Neraca.
+   Hanya menggambar. Data dibaca dari pembukuan, budget, event, dan dana tujuan; tidak ada yang diubah.
+   Dipanggil oleh p550.js (bulanan tegak, tahunan mendatar dalam ribuan). Huruf tidak diperkecil: isi panjang lanjut ke halaman berikutnya. */
+(function () {
+  'use strict';
+  var X = window.DoIt; if (!X || !X.m42 || !X.lap5) return;
+  var S = X.S, C = X.C, C2 = X.C2, M42 = X.m42, L = X.x42.L;
+  var PW = 794, PH = 1123, SC = 2, M = 44, W = PW - 2 * M, Y = false, FONT = '"Plus Jakarta Sans", system-ui, sans-serif';
+  var INK = '#17181b', MUT = '#5d626b', SOFT = '#8a8f98', UP = '#17754a', DOWN = '#b3261e';
+  var TONE = [null, {band: '#e3e4e8', ink: '#17181b', sub: '#f4f5f6'}, {band: '#dcede3', ink: '#17583a', sub: '#f1f8f4'}, {band: '#f8e0de', ink: '#8c2a24', sub: '#fdf3f2'}, {band: '#dce6f3', ink: '#1c3a63', sub: '#f2f5fa'}];
+  var MON = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var CODE = {rl: 'LR', ak: 'AK', nr: 'NR'}, TITLE = {rl: 'Laporan Laba Rugi', ak: 'Laporan Arus Kas', nr: 'Neraca'};
+  var KAS = /^(kas|bank|tunai|cash|e-?wallet|dompet digital)/i;
+
+  function num(v) { v = Math.round(v || 0); return (v < 0 ? '−' : '') + C.fmtNum(Math.abs(v)); }
+  function dn(s) { return (X.x42.dn ? X.x42.dn(s) : s) || 'Lainnya'; }
+  function sum(a, f) { return a.reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
+  function users() { return ((S.M && S.M.users) || [S.cfg.user]).slice(0, 2).reverse(); }
+  function mName(k) { return MON[+k.substr(5, 2) - 1]; }
+  function fdate(s) { return +s.substr(8, 2) + ' ' + mName(s) + ' ' + s.substr(0, 4); }
+  function pct(v) { return v.toFixed(1).replace('.', ',').replace('-', '−'); }
+  function withOwner(n, fn) { var keep = M42.R.w; M42.R.w = n; try { return fn(); } finally { M42.R.w = keep; } }
+
+  /* ---------- sel dan baris ---------- */
+  function T(t, c, w, s) { return {t: t, c: c, w: w, s: s}; }
+  function money(v, w) { return T(num(v), null, w); }
+  function dash() { return T('–', INK); }
+  /* selisih: + berarti lebih baik dari rencana */
+  function diff(d) { d = Math.round(d); return d ? T((d > 0 ? '+' : '−') + C.fmtNum(Math.abs(d)), d > 0 ? UP : DOWN, 700) : T('0', SOFT); }
+
+  /* ================= LABA RUGI ================= */
+  function budget(k, owners) {
+    var lineOf = {}, lines = [];
+    owners.forEach(function (o) {
+      var E = X.b5 ? X.b5.eff(o, k) : {d: null}; if (!E.d) return; var Q = X.b5.calc(E.d, k);
+      E.d.lines.forEach(function (l) {
+        var r = Q.R[l.id] || {used: 0, tx: []}, pot = l.k === 'in' && l.m === 'pot', rec = {k: l.k, n: dn(l.n || l.g), plan: pot ? 0 : X.b5.pagu(l, k), used: r.used, pot: pot};
+        lines.push(rec); r.tx.forEach(function (x) { lineOf[x.ID] = rec; });
+      });
+    });
+    return {lines: lines, lineOf: lineOf};
+  }
+  function eventData(k, f) {
+    var E = X.e5; if (!E || !E.all) return {list: [], of: {}};
+    var of = {}, list = [], start = k + '-01', end = C2.addDays(C2.addMonthKey(k, 1) + '-01', -1);
+    E.all().slice().sort(function (a, b) { return String(a.mulai) < String(b.mulai) ? -1 : 1; }).forEach(function (e) {
+      if (e.aktif === false || (E.g4.canSee && !E.g4.canSee(e))) return;
+      var tx = E.txs(e).filter(function (x) { return !of[x.ID] && (!f || x.PemilikDompet === f); });
+      var now = tx.filter(function (x) { return x.Waktu.substr(0, 7) === k; }), past = tx.filter(function (x) { return x.Waktu.substr(0, 7) < k; });
+      var mk = String(e.mulai || '').substr(0, 7), mine = !f || e.own === f;
+      var starts = mk === k && !e.batal && e.status === 'aktif' && mine;
+      tx.forEach(function (x) { of[x.ID] = e.id; });
+      if (!now.length && !starts) return;
+      var cats = [], by = {};
+      function cat(n) { if (!by[n]) { by[n] = {n: n, pos: 0, spent: 0, act: 0}; cats.push(by[n]); } return by[n]; }
+      var pos = {}; (e.pos || []).forEach(function (p) { pos[p.id] = p; if (mine && !E.skipped(e, p)) cat(dn(p.g)).pos += E.pagu(p); });
+      var off = {n: 'Tambahan di event ini', pos: 0, spent: 0, act: 0, off: 1};
+      function add(x, key) { var p = pos[x._ep], c = p ? cat(dn(p.g)) : off; c[key] += +x.Jumlah || 0; }
+      past.forEach(function (x) { add(x, 'spent'); }); now.forEach(function (x) { add(x, 'act'); });
+      cats.push(off);
+      cats.forEach(function (c) { c.plan = c.off || !mine ? null : (mk > k ? c.act : Math.max(0, c.pos - c.spent)); });
+      cats = cats.filter(function (c) { return c.plan || c.act; });
+      if (!cats.length) return;
+      list.push({id: e.id, n: e.nama + (e.batal ? ' (dibatalkan)' : ''), other: mine ? '' : e.own, cats: cats, plan: sum(cats, function (c) { return c.plan || 0; }), act: sum(cats, function (c) { return c.act; }),
+        open: !e.batal && !e.fin && String(e.selesai || e.mulai) >= C.todayLocal(), dp: mk > k});
+    });
+    return {list: list, of: of};
+  }
+  function rlModel(k, pp) {
+    var p = pp || M42.per(), f = M42.own(), fp = f && f.pemilik, owners = fp ? [fp] : users(), running = p.mEnd >= C.todayLocal();
+    var B = budget(k, owners), EV = eventData(k, fp), used = {}, free = {in: {}, out: {}};
+    X.getOpLines().forEach(function (l) {
+      if (l.tanggal < p.start || l.tanggal > p.end || (fp && l.pemilik !== fp)) return;
+      var a = S.M.akun[l.kode]; if (!a) return;
+      var side = a.Tipe === 'Pendapatan' ? 'in' : a.Tipe === 'Beban' ? 'out' : ''; if (!side) return;
+      var v = side === 'in' ? l.kredit - l.debit : l.debit - l.kredit; if (!v) return;
+      var x = S.tx[l.txId], main = x && x.KodeAkun === l.kode;
+      if (side === 'out' && main && EV.of[x.ID]) return;
+      var rec = main && (x.Jenis === 'Expense' || x.Jenis === 'Income') ? B.lineOf[x.ID] : null;
+      if (rec && rec.k === side) { used[B.lines.indexOf(rec)] = (used[B.lines.indexOf(rec)] || 0) + v; return; }
+      var g = dn(side === 'in' ? a.Nama : (a.Kelompok || a.Nama)); free[side][g] = (free[side][g] || 0) + v;
+    });
+    function planned(side) {
+      var m = {}, order = [];
+      B.lines.forEach(function (l, i) {
+        if (l.k !== side) return; var r = m[l.n]; if (!r) { r = m[l.n] = {n: l.n, plan: 0, act: 0, pot: true}; order.push(r); }
+        if (!l.pot) r.pot = false;
+        r.plan += l.plan; r.act += side === 'sav' ? l.used : (used[i] || 0);
+      });
+      order.forEach(function (r) { if (r.pot) r.plan = null; });
+      return order.filter(function (r) { return r.plan || r.act; });
+    }
+    function extra(side) { return Object.keys(free[side]).map(function (n) { return {n: n, plan: null, act: free[side][n]}; }).sort(function (a, b) { return b.act - a.act; }); }
+    var sav = planned('sav'), extraSav = {};
+    (X.g5 ? X.g5.all() : []).forEach(function (g) {
+      Object.keys(g.links || {}).forEach(function (id) {
+        var x = S.tx[id], v = x ? +x.Jumlah || 0 : 0; if (!(+g.links[id] > 0) || !x || x.Status !== 'Aktif' || x.Waktu.substr(0, 7) !== k || owners.indexOf(x.PemilikDompet) < 0 || B.lineOf[id]) return;
+        extraSav[dn(g.nama)] = (extraSav[dn(g.nama)] || 0) + v;
+      });
+    });
+    Object.keys(extraSav).forEach(function (n) { var r = sav.filter(function (q) { return q.n === n; })[0]; if (r) r.act += extraSav[n]; else sav.push({n: n, plan: null, act: extraSav[n]}); });
+    return {running: running, inP: planned('in'), inX: extra('in'), outP: planned('out'), ev: EV.list, outX: extra('out'), sav: sav};
+  }
+  function note(plan, act, inc, running) {
+    var d = inc ? act - (plan || 0) : (plan || 0) - act;
+    if (plan == null || (!plan && act)) return 'Tanpa rencana';
+    if (Math.round(d) === 0) return 'Sesuai';
+    if (inc) return d > 0 ? 'Melampaui target' : (running ? 'Belum diterima penuh' : 'Belum tercapai');
+    if (!act) return 'Belum terpakai';
+    return d < 0 ? 'Lewat budget' : (running ? 'Masih ada sisa' : 'Hemat');
+  }
+  function laba(plan, act, running) { return running ? 'Bulan masih berjalan' : Math.round(act - plan) === 0 ? 'Sesuai' : act > plan ? 'Melampaui target' : 'Belum tercapai'; }
+  function vrow(kind, name, plan, act, inc, running, no, key) {
+    return {k: kind, no: no, n: name, c: [plan == null ? dash() : money(plan), money(act), diff(inc ? act - (plan || 0) : (plan || 0) - act), T(key || (name === 'Laba bersih' ? laba(plan, act, running) : note(plan, act, inc, running)))]};
+  }
+  function buildRL(d) {
+    var k = d.p.key, m = rlModel(k), run = m.running, HD = ['Rencana', 'Realisasi', 'Selisih', 'Keterangan'];
+    var tot = function (l, key) { return sum(l, function (r) { return r[key] || 0; }); };
+    var ip = tot(m.inP, 'plan'), ia = tot(m.inP, 'act'), ix = tot(m.inX, 'act'), op = tot(m.outP, 'plan'), oa = tot(m.outP, 'act'), ep = tot(m.ev, 'plan'), ea = tot(m.ev, 'act'), ox = tot(m.outX, 'act'), sp = tot(m.sav, 'plan'), sa = tot(m.sav, 'act');
+    var IP = ip, IA = ia + ix, OP = op + ep, OA = oa + ea + ox, LP = IP - OP, LA = IA - OA;
+    var secs = [];
+    var prev = M42.IS(M42.per(M42.R.o - 1)).laba, ch = LA - prev;
+    secs.push({tone: 1, title: 'Ringkasan', head: HD, cols: 'rl', rows: [vrow('i s', 'Pendapatan', IP, IA, 1, run), vrow('i s', 'Pengeluaran', OP, OA, 0, run), vrow('t', 'Laba bersih', LP, LA, 1, run)],
+      note: 'Laba bersih bulan lalu ' + num(prev) + ', bulan ini ' + (run ? 'sejauh ini ' : '') + (ch >= 0 ? 'lebih tinggi ' : 'lebih rendah ') + num(Math.abs(ch)) + '.'});
+    var rows = [], n = 0;
+    function group(ch1, title, list, plan, act, inc) {
+      if (!list.length) return;
+      if (rows.length) rows.push({k: 'gap'});
+      rows.push(vrow('g', title, plan, act, inc, run, ch1 + '.' + (++n)));
+      list.forEach(function (r) { rows.push(vrow('i', r.n, r.plan, r.act, inc, run, '', r.pot ? 'Potensi cair' : null)); });
+    }
+    group(2, 'Dalam rencana', m.inP, ip, ia, 1); group(2, 'Di luar rencana', m.inX, null, ix, 1);
+    rows.push(vrow('t', 'Total pendapatan', IP, IA, 1, run));
+    secs.push({tone: 2, title: 'Pendapatan', head: HD, cols: 'rl', rows: rows});
+    rows = []; n = 0;
+    group(3, 'Dalam rencana', m.outP, op, oa, 0);
+    if (m.ev.length) {
+      if (rows.length) rows.push({k: 'gap'});
+      rows.push(vrow('g', 'Dalam event', ep, ea, 0, run, '3.' + (++n)));
+      m.ev.forEach(function (e) {
+        var key = function (plan, act) { return e.dp ? 'Dibayar di muka' : (e.open && plan != null && act < plan ? (act ? 'Masih ada sisa' : 'Belum terpakai') : null); };
+        var add = function (r) { if (e.other) { r.c[0] = dash(); r.c[2].c = SOFT; r.c[3].t = 'Rencana di ' + e.other; } rows.push(r); };
+        add(vrow('e', e.n, e.plan, e.act, 0, run, '', key(e.plan, e.act)));
+        e.cats.forEach(function (c) { add(vrow('c', c.n, c.plan, c.act, 0, run, '', key(c.plan, c.act))); });
+      });
+    }
+    group(3, 'Di luar rencana', m.outX, null, ox, 0);
+    rows.push(vrow('t', 'Total pengeluaran', OP, OA, 0, run));
+    secs.push({tone: 3, title: 'Pengeluaran', head: HD, cols: 'rl', rows: rows});
+    var left = LP - sp, lefta = LA - sa;
+    rows = [vrow('g', 'Laba bersih', LP, LA, 1, run, '4.1'), {k: 'gap'}];
+    var sn = function (plan, act) { if (plan == null) return 'Tanpa rencana'; if (!plan && !act) return 'Belum ada rencana'; return Math.round(act - plan) === 0 ? 'Sesuai' : act > plan ? 'Melampaui target' : (run ? 'Belum disetor penuh' : 'Belum tercapai'); };
+    rows.push(vrow('g', 'Tabungan / Dana tujuan', sp, sa, 1, run, '4.2', sn(sp, sa)));
+    m.sav.forEach(function (r) { rows.push(vrow('i', r.n, r.plan, r.act, 1, run, '', sn(r.plan, r.act))); });
+    rows.push(vrow('t', 'Sisa belum dialokasikan', left, lefta, 1, run, '', lefta > 0 ? 'Bisa dialokasikan' : lefta < 0 ? 'Tabungan melebihi laba' : 'Habis dialokasikan'));
+    secs.push({tone: 4, title: 'Laba dan tabungan', head: HD, cols: 'rl', rows: rows});
+
+    var an = [], rk = [], over = m.outP.filter(function (r) { return r.act - r.plan > .5; }).sort(function (a, b) { return (b.act - b.plan) - (a.act - a.plan); });
+    var evx = sum(m.ev, function (e) { return sum(e.cats.filter(function (c) { return c.off; }), function (c) { return c.act; }); });
+    var nm1 = MON[+k.substr(5, 2) % 12];
+    if (over[0]) { an.push(over[0].n + ' lewat budget ' + num(over[0].act - over[0].plan) + '.'); rk.push('Tinjau budget ' + over[0].n + ' untuk ' + nm1 + '.'); }
+    if (ox + evx > 0) an.push('Pengeluaran tanpa rencana ' + num(ox + evx) + (evx ? ', termasuk ' + num(evx) + ' di event' : '') + '.');
+    var loose = m.outX.filter(function (r) { return !/penyusutan|biaya transfer/i.test(r.n); })[0];
+    if (loose) rk.push('Buat pos ' + loose.n + ' di budget.');
+    if (lefta > 0) { an.push('Masih ada ' + num(lefta) + ' yang belum dialokasikan.'); rk.push((run ? 'Setelah bulan berakhir, bagi' : 'Bagi') + ' sisa laba ke tabungan atau dana tujuan.'); }
+    else if (lefta < 0 && run && IA < IP) { an.push('Sejauh ini pengeluaran melebihi pendapatan ' + num(-lefta) + ', pendapatan rencana belum masuk semua.'); rk.push('Tunggu pendapatan rencana masuk sebelum menambah pengeluaran.'); }
+    else if (lefta < 0) { an.push('Pengeluaran dan tabungan melebihi pendapatan ' + num(-lefta) + '.'); rk.push('Tahan pengeluaran yang belum mendesak.'); }
+    if (!m.inP.length && !m.outP.length) rk.unshift('Susun budget agar rencana dan selisih terbaca.');
+    return {secs: secs, an: an, rk: rk};
+  }
+
+  /* ================= ARUS KAS ================= */
+  function buildAK(d) {
+    var p = d.p, f = M42.own(), fp = f && f.pemilik, owners = fp ? [fp] : users(), multi = owners.length > 1;
+    var trees = owners.map(function (o) { return withOwner(o, function () { return M42.tree(p); }); }), all = M42.tree(p);
+    var head = multi ? owners.concat('Jumlah') : [owners[0]];
+    var line = function (kind, name, vals) { var c = vals.map(function (v) { return money(v); }); if (multi) { c.push(money(sum(vals), kind === 't' ? 800 : 700)); } return {k: kind, n: name, c: c}; };
+    var each = function (fn) { return trees.map(fn); };
+    var open = each(function (t) { return t.open; }), ins = each(function (t) { return t.inn.total; }), outs = each(function (t) { return t.out.total; }), net = each(function (t) { return t.net; }), close = each(function (t) { return t.close; });
+    var adj = trees.map(function (t) { return t.close - t.open - t.net; });
+    var r1 = [line('i s', 'Saldo awal kas', open), line('i s', 'Kas masuk', ins), line('i s', 'Kas keluar', outs), line('i s', 'Arus kas bersih', net)];
+    if (adj.some(function (v) { return Math.abs(v) >= 1; })) r1.push(line('i s', 'Transfer antar pemilik dan penyesuaian', adj));
+    r1.push(line('t', 'Saldo akhir kas', close));
+    function items(side, byAccount) {
+      var order = [], m = {};
+      var flowName = function (r) { var a = S.M.akun[r.kode] || {}; if (a.Tipe === 'Liabilitas') return side === 'inn' ? 'Penerimaan pinjaman' : 'Pelunasan utang'; if (/piutang/i.test(a.Kelompok || '')) return side === 'inn' ? 'Pelunasan piutang diterima' : 'Pinjaman diberikan'; return null; };
+      trees.forEach(function (t, i) { t[side].groups.forEach(function (g) { g.rows.forEach(function (r) { var n = flowName(r) || dn(byAccount ? r.nama : g.nama), o = m[n]; if (!o) { o = m[n] = {n: n, v: owners.map(function () { return 0; })}; order.push(o); } o.v[i] += r.jumlah; }); }); });
+      return order.sort(function (a, b) { return sum(b.v) - sum(a.v); }).map(function (o) { return line('i s', o.n, o.v); });
+    }
+    var secs = [{tone: 1, title: 'Ringkasan', head: head, cols: 'own', rows: r1},
+      {tone: 2, title: 'Kas masuk', head: head, cols: 'own', rows: items('inn', 1).concat([line('t', 'Total kas masuk', ins)])},
+      {tone: 3, title: 'Kas keluar', head: head, cols: 'own', rows: items('out', 0).concat([line('t', 'Total kas keluar', outs)])}];
+    var acc = function (kind, n, o, i, k, c) { return {k: kind, n: n, c: [money(o), T(num(i), i ? UP : SOFT, i ? 700 : 500), T(num(k), k ? DOWN : SOFT, k ? 700 : 500), money(c)]}; };
+    var r4 = all.accs.map(function (a) { return acc('i s', a.n, a.open, a.i, a.o, a.close); });
+    r4.push(acc('t', 'Total kas', all.open, sum(all.accs, function (a) { return a.i; }), sum(all.accs, function (a) { return a.o; }), all.close));
+    secs.push({tone: 4, title: 'Perubahan per akun', head: ['Saldo awal', 'Masuk', 'Keluar', 'Saldo akhir'], cols: 'acc', rows: r4, note: 'Transfer antar akun sendiri ikut dihitung di Masuk dan Keluar per akun.'});
+    var TI = sum(ins), TO = sum(outs), an = [], rk = [];
+    var diffc = sum(close) - sum(open); an.push('Kas ' + (diffc >= 0 ? 'bertambah ' : 'berkurang ') + num(Math.abs(diffc)) + ' bulan ini.');
+    if (TI) an.push('Dari ' + num(TI) + ' kas masuk, ' + num(TO) + ' terpakai.');
+    var outRows = secs[2].rows.slice(0, -1), bigI = null; all.out.groups.forEach(function (g) { if (!bigI || g.total > bigI.total) bigI = g; });
+    if (bigI && outRows.length) an.push('Kas keluar terbesar: ' + outRows[0].n + ' ' + outRows[0].c[outRows[0].c.length - 1].t + '.');
+    var low = all.accs.filter(function (a) { return a.open > 0 && a.close < a.open * .25; })[0];
+    if (low) rk.push('Isi ulang ' + low.n + ' bila masih dipakai rutin.');
+    if (TI > TO) rk.push('Pindahkan sebagian kas ke tabungan atau dana tujuan.'); else if (TO > TI) rk.push('Kas keluar lebih besar dari kas masuk, tahan pengeluaran yang belum mendesak.');
+    return {secs: secs, an: an, rk: rk};
+  }
+
+  /* ================= NERACA ================= */
+  function buildNR(d) {
+    var p = d.p, f = M42.own(), bsAt = function (end) { var b = C.balanceSheet(X.getLines(), S.M, end, f); return X.grp && X.grp.bsRe ? X.grp.bsRe(b, end, f) : b; };
+    var a = bsAt(p.end), b = bsAt(C2.addDays(p.start, -1)), TA = a.aset.total, TAb = b.aset.total;
+    var prevK = C2.addMonthKey(p.key, -1), head = ['%', mName(p.key), 'Growth', mName(prevK), '%'];
+    var comp = function (v, t) { if (!t) return T('–', SOFT, 500, 10); var s = pct(v / t * 100); return T((s === '100,0' ? '100' : s) + '%', MUT, 500, 10); };
+    var gr = function (now, was, good) {
+      var x = Math.round(now - was); if (!x) return T('0%', SOFT, 500, 9.5); if (!Math.round(was)) return T('baru', SOFT, 500, 9.5);
+      var g = x / Math.abs(was) * 100; return T((g > 0 ? '+' : '−') + (Math.abs(g) >= 1000 ? '999+' : pct(Math.abs(g))) + '%', x * good > 0 ? UP : DOWN, 700, 9.5);
+    };
+    var row = function (kind, name, now, was, good, no) { return {k: kind, no: no, n: name, c: [comp(now, TA), money(now), gr(now, was, good || 1), money(was), comp(was, TAb)]}; };
+    function merge(x, y) {
+      var m = {}, order = [];
+      [x, y].forEach(function (groups, i) { groups.forEach(function (g) { var key = KAS.test(g.nama || '') ? 'Kas dan bank' : dn(g.nama), G = m[key]; if (!G) { G = m[key] = {n: key, v: [0, 0], it: {}, io: []}; order.push(G); } G.v[i] += g.total;
+        g.rows.forEach(function (r) { var q = r.kode || r.nama, I = G.it[q]; if (!I) { I = G.it[q] = {n: dn(r.nama), v: [0, 0]}; G.io.push(I); } I.v[i] += r.jumlah; }); }); });
+      order.forEach(function (G) { G.io.sort(function (p1, p2) { return p2.v[0] - p1.v[0]; }); });
+      return order.sort(function (p1, p2) { return (p2.n === 'Kas dan bank') - (p1.n === 'Kas dan bank') || p2.v[0] - p1.v[0]; });
+    }
+    var as = merge(a.aset.groups, b.aset.groups), li = merge(a.liabilitas.groups, b.liabilitas.groups);
+    var TL = a.liabilitas.total, TLb = b.liabilitas.total;
+    var secs = [{tone: 1, title: 'Ringkasan', head: head, cols: 'nr', rows: [row('i s', 'Total aset', TA, TAb), row('i s', 'Total liabilitas', TL, TLb, -1), row('t', 'Kekayaan bersih', TA - TL, TAb - TLb)]}];
+    var rows = [];
+    as.forEach(function (G, i) { if (i) rows.push({k: 'gap'}); rows.push(row('g', G.n, G.v[0], G.v[1], 1, '2.' + (i + 1))); G.io.forEach(function (r) { rows.push(row('i', r.n, r.v[0], r.v[1])); }); });
+    rows.push(row('t', 'Total aset', TA, TAb)); secs.push({tone: 2, title: 'Aset', head: head, cols: 'nr', rows: rows});
+    rows = []; li.forEach(function (G) { G.io.forEach(function (r) { rows.push(row('i s', r.n, r.v[0], r.v[1], -1)); }); });
+    if (!rows.length) rows.push({k: 'i s', n: 'Tidak ada liabilitas', c: []});
+    rows.push(row('t', 'Total liabilitas', TL, TLb, -1)); secs.push({tone: 3, title: 'Liabilitas', head: head, cols: 'nr', rows: rows});
+    var lain = function (bs) { return bs.ekuitas.total - (bs.ekuitas.saldoAwal || 0) - (bs.ekuitas.laba || 0); };
+    rows = [row('i s', 'Saldo awal ekuitas', a.ekuitas.saldoAwal || 0, b.ekuitas.saldoAwal || 0), row('i s', 'Laba ditahan', a.ekuitas.laba || 0, b.ekuitas.laba || 0)];
+    if (Math.abs(lain(a)) >= 1 || Math.abs(lain(b)) >= 1) rows.push(row('i s', 'Penyesuaian dan lainnya', lain(a), lain(b)));
+    rows.push(row('t', 'Total ekuitas', a.ekuitas.total, b.ekuitas.total), row('t', 'Liabilitas + ekuitas', TL + a.ekuitas.total, TLb + b.ekuitas.total));
+    secs.push({tone: 4, title: 'Ekuitas', head: head, cols: 'nr', rows: rows});
+    var an = [], rk = [], dNet = (TA - TL) - (TAb - TLb);
+    an.push('Kekayaan bersih ' + (dNet >= 0 ? 'naik ' : 'turun ') + num(Math.abs(dNet)) + ' dari bulan lalu.');
+    if (TA > 0) { an.push(TL ? 'Liabilitas ' + pct(TL / TA * 100) + '% dari total aset.' : 'Tidak ada liabilitas.'); if (as[0]) an.push(as[0].n + ' ' + pct(as[0].v[0] / TA * 100) + '% dari total aset.'); }
+    if (!a.seimbang) rk.push('Neraca belum seimbang, periksa transaksi yang gagal terkirim.');
+    if (as.some(function (G) { return /invest/i.test(G.n); })) rk.push('Perbarui nilai investasi tiap akhir bulan.');
+    if (TL > 0) rk.push('Tentukan jadwal pelunasan liabilitas.');
+    return {secs: secs, an: an, rk: rk};
+  }
+
+  /* ================= TAHUNAN ================= */
+  var MS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function months(key) {
+    var t = C.todayLocal();
+    return MS.map(function (l, i) { var k = key + '-' + (i < 9 ? '0' : '') + (i + 1), st = k + '-01', en = C2.addDays(C2.addMonthKey(k, 1) + '-01', -1); return st > t ? null : {k: k, start: st, end: en > t ? t : en, mEnd: en, l: l}; });
+  }
+  /* sel dalam ribuan; nol dan bulan yang belum berjalan ditulis garis */
+  function th(v, w, col) { var n = v == null ? 0 : Math.round(v / 1000); return n ? T(num(n), col || null, w) : T('–', SOFT, 500); }
+  function thd(d) { return diff(d / 1000); }
+  function colsY(total, extra) { return MS.map(function () { return [total]; }).concat(extra); }
+
+  function yearRL(d) {
+    var ms = months(d.p.key), live = ms.filter(Boolean), data = ms.map(function (m) { return m ? rlModel(m.k, m) : null; });
+    var running = d.p.key + '-12-31' >= C.todayLocal(), last = live[live.length - 1];
+    var spec = colsY(56, [[62], [62], [54]]), head = MS.concat('Total', 'Rencana', 'Selisih');
+    function blank() { return ms.map(function (m) { return m ? 0 : null; }); }
+    function merge(pick, key) {
+      var map = {}, order = [];
+      data.forEach(function (m, i) {
+        if (!m) return;
+        pick(m).forEach(function (r) {
+          var id = key ? key(r) : r.n, o = map[id];
+          if (!o) { o = map[id] = {n: r.n, v: blank(), plan: null, other: r.other}; order.push(o); }
+          o.v[i] += r.act || 0; if (r.plan != null) o.plan = (o.plan || 0) + r.plan;
+        });
+      });
+      return order.filter(function (o) { return o.plan || o.v.some(function (v) { return v; }); });
+    }
+    var tot = function (o) { return sum(o.v, function (v) { return v || 0; }); };
+    var cols = function (list) { return ms.map(function (m, i) { return m ? sum(list, function (o) { return o.v[i]; }) : null; }); };
+    var planOf = function (list) { return sum(list, function (o) { return o.plan || 0; }); };
+    var byAct = function (a, b) { return tot(b) - tot(a); };
+    var inP = merge(function (m) { return m.inP; }), inX = merge(function (m) { return m.inX; }).sort(byAct), outP = merge(function (m) { return m.outP; }).sort(byAct),
+      ev = merge(function (m) { return m.ev; }, function (e) { return e.id; }), outX = merge(function (m) { return m.outX; }).sort(byAct), sav = merge(function (m) { return m.sav; });
+    var add = function (a, b, sign) { return a.map(function (v, i) { return v == null ? null : v + (sign || 1) * b[i]; }); };
+    var IN = add(cols(inP), cols(inX)), OUT = add(add(cols(outP), cols(ev)), cols(outX)), LB = add(IN, OUT, -1);
+    var IP = planOf(inP), OP = planOf(outP) + planOf(ev), LP = IP - OP;
+    function yrow(kind, name, vals, plan, inc, no) {
+      var t = sum(vals, function (v) { return v || 0; }), w = kind === 't' ? 800 : kind === 'g' ? 700 : null;
+      return {k: kind, no: no, n: name, c: vals.map(function (v) { return th(v, w); }).concat([th(t, 800), plan == null ? T('–', SOFT, 500) : th(plan, w), thd(inc ? t - (plan || 0) : (plan || 0) - t)])};
+    }
+    function sec(tone, title, rows) { return {tone: tone, title: title, head: head, cols: 'yr', spec: spec, rows: rows}; }
+    var secs = [sec(1, 'Ringkasan', [yrow('i s', 'Pendapatan', IN, IP, 1), yrow('i s', 'Pengeluaran', OUT, OP, 0), yrow('t', 'Laba bersih', LB, LP, 1)])];
+    var rows, n;
+    function group(ch, title, list, plan, inc) {
+      if (!list.length) return;
+      if (rows.length) rows.push({k: 'gap'});
+      rows.push(yrow('g', title, cols(list), plan, inc, ch + '.' + (++n)));
+      list.forEach(function (o) {
+        var r = yrow('i', o.n + (o.other ? ' (rencana di ' + o.other + ')' : ''), o.v, o.other ? null : o.plan, inc);
+        if (o.other) r.c[r.c.length - 1] = T('–', SOFT, 500);
+        rows.push(r);
+      });
+    }
+    rows = []; n = 0; group(2, 'Dalam rencana', inP, IP, 1); group(2, 'Di luar rencana', inX, null, 1);
+    rows.push(yrow('t', 'Total pendapatan', IN, IP, 1)); secs.push(sec(2, 'Pendapatan', rows));
+    rows = []; n = 0; group(3, 'Dalam rencana', outP, planOf(outP), 0); group(3, 'Dalam event', ev, planOf(ev), 0); group(3, 'Di luar rencana', outX, null, 0);
+    rows.push(yrow('t', 'Total pengeluaran', OUT, OP, 0)); secs.push(sec(3, 'Pengeluaran', rows));
+    var SV = cols(sav), SP = planOf(sav), LEFT = add(LB, SV, -1);
+    rows = [yrow('g', 'Laba bersih', LB, LP, 1, '4.1'), {k: 'gap'}, yrow('g', 'Tabungan / Dana tujuan', SV, SP, 1, '4.2')];
+    sav.forEach(function (o) { rows.push(yrow('i', o.n, o.v, o.plan, 1)); });
+    rows.push(yrow('t', 'Sisa belum dialokasikan', LEFT, LP - SP, 1)); secs.push(sec(4, 'Laba dan tabungan', rows));
+
+    var j = function (v) { return (v < 0 ? '−' : '') + (Math.abs(v) / 1e6).toFixed(1).replace('.', ',') + ' juta'; };
+    var an = [], rk = [], idx = ms.map(function (m, i) { return i; }).filter(function (i) { return ms[i] && (IN[i] || OUT[i]); });
+    if (idx.length > 1) {
+      var hi = idx.reduce(function (a, b) { return LB[b] > LB[a] ? b : a; }), lo = idx.reduce(function (a, b) { return LB[b] < LB[a] ? b : a; });
+      an.push('Laba tertinggi ' + MON[hi] + ' (' + j(LB[hi]) + '), terendah ' + MON[lo] + ' (' + j(LB[lo]) + ').');
+    }
+    var over = outP.filter(function (o) { return o.plan != null && tot(o) - o.plan > .5; }).sort(function (a, b) { return (tot(b) - b.plan) - (tot(a) - a.plan); });
+    if (over[0]) { an.push(over[0].n + ' paling melewati rencana, ' + j(tot(over[0]) - over[0].plan) + '.'); rk.push('Tinjau rencana ' + over[0].n + ' atau tekan belanjanya.'); }
+    var lbT = sum(LB, function (v) { return v || 0; }), svT = sum(SV, function (v) { return v || 0; }), leftT = lbT - svT;
+    if (lbT > 0 && svT > 0) an.push('Tabungan ' + j(svT) + ', ' + Math.round(svT / lbT * 100) + '% dari laba bersih.');
+    if (leftT > 0) rk.push('Alokasikan sisa ' + j(leftT) + ' ke tabungan atau dana tujuan.'); else if (leftT < 0) rk.push('Tahan pengeluaran yang belum mendesak.');
+    return {secs: secs, an: an, rk: rk, sub: running && last ? 'Rencana dan selisih dihitung sampai ' + MON[MS.indexOf(last.l)] + '.' : ''};
+  }
+
+  function yearAK(d) {
+    var ms = months(d.p.key), ts = ms.map(function (m) { return m ? M42.tree(m) : null; }), live = ts.filter(Boolean), first = live[0], last = live[live.length - 1];
+    var spec = colsY(60, [[72]]), head = MS.concat('Total');
+    function yrow(kind, name, vals, total) { var w = kind === 't' ? 800 : null; return {k: kind, n: name, c: vals.map(function (v) { return th(v, w); }).concat([th(total === undefined ? sum(vals, function (v) { return v || 0; }) : total, 800)])}; }
+    var get = function (fn) { return ts.map(function (t) { return t ? fn(t) : null; }); };
+    var open = get(function (t) { return t.open; }), ins = get(function (t) { return t.inn.total; }), outs = get(function (t) { return t.out.total; }), net = get(function (t) { return t.net; }), close = get(function (t) { return t.close; }), adj = get(function (t) { return t.close - t.open - t.net; });
+    function sec(tone, title, rows, h) { return {tone: tone, title: title, head: h || head, cols: 'yr', spec: spec, rows: rows}; }
+    var r1 = [yrow('i s', 'Saldo awal kas', open, first.open), yrow('i s', 'Kas masuk', ins), yrow('i s', 'Kas keluar', outs), yrow('i s', 'Arus kas bersih', net)];
+    if (adj.some(function (v) { return Math.abs(v || 0) >= 1; })) r1.push(yrow('i s', 'Transfer antar pemilik dan penyesuaian', adj));
+    r1.push(yrow('t', 'Saldo akhir kas', close, last.close));
+    function items(side, byAccount) {
+      var order = [], m = {};
+      var flowName = function (r) { var a = S.M.akun[r.kode] || {}; if (a.Tipe === 'Liabilitas') return side === 'inn' ? 'Penerimaan pinjaman' : 'Pelunasan utang'; if (/piutang/i.test(a.Kelompok || '')) return side === 'inn' ? 'Pelunasan piutang diterima' : 'Pinjaman diberikan'; return null; };
+      ts.forEach(function (t, i) { if (t) t[side].groups.forEach(function (g) { g.rows.forEach(function (r) { var n = flowName(r) || dn(byAccount ? r.nama : g.nama), o = m[n]; if (!o) { o = m[n] = {n: n, v: ms.map(function (q) { return q ? 0 : null; })}; order.push(o); } o.v[i] += r.jumlah; }); }); });
+      return order.sort(function (a, b) { return sum(b.v) - sum(a.v); });
+    }
+    var inn = items('inn', 1), out = items('out', 0), row = function (o) { return yrow('i s', o.n, o.v); };
+    var names = [], acc = {};
+    ts.forEach(function (t, i) { if (t) t.accs.forEach(function (a) { var o = acc[a.n]; if (!o) { o = acc[a.n] = {n: a.n, v: ms.map(function (q) { return q ? 0 : null; }), open: i === ms.indexOf(ms.filter(Boolean)[0]) ? a.open : 0}; names.push(a.n); } o.v[i] = a.close; }); });
+    var idxLast = ms.indexOf(ms.filter(Boolean).pop());
+    var r4 = names.map(function (n) { var o = acc[n]; return yrow('i s', n, o.v, o.v[idxLast] - o.open); });
+    r4.push(yrow('t', 'Total kas', close, last.close - first.open));
+    var secs = [sec(1, 'Ringkasan', r1), sec(2, 'Kas masuk', inn.map(row).concat([yrow('t', 'Total kas masuk', ins)])), sec(3, 'Kas keluar', out.map(row).concat([yrow('t', 'Total kas keluar', outs)])), sec(4, 'Saldo akhir per akun', r4, MS.concat('Perubahan'))];
+    var j = function (v) { return (Math.abs(v) / 1e6).toFixed(1).replace('.', ',') + ' juta'; };
+    var TI = sum(ins, function (v) { return v || 0; }), TO = sum(outs, function (v) { return v || 0; }), ch = last.close - first.open, an = [], rk = [];
+    an.push('Kas ' + (ch >= 0 ? 'bertambah ' : 'berkurang ') + j(ch) + ' sepanjang tahun.');
+    if (TI) an.push('Dari ' + j(TI) + ' kas masuk, ' + j(TO) + ' terpakai.');
+    if (out[0]) an.push('Kas keluar terbesar: ' + out[0].n + ', ' + j(sum(out[0].v)) + '.');
+    if (TI > TO) rk.push('Pindahkan sebagian kas ke tabungan atau dana tujuan.'); else if (TO > TI) rk.push('Kas keluar lebih besar dari kas masuk, tahan pengeluaran yang belum mendesak.');
+    return {secs: secs, an: an, rk: rk};
+  }
+
+  function yearNR(d) {
+    var f = M42.own(), ms = months(d.p.key), live = ms.filter(Boolean);
+    var bsAt = function (end) { var b = C.balanceSheet(X.getLines(), S.M, end, f); return X.grp && X.grp.bsRe ? X.grp.bsRe(b, end, f) : b; };
+    var open = bsAt(C2.addDays(d.p.key + '-01-01', -1)), bs = ms.map(function (m) { return m ? bsAt(m.end) : null; }), seen = bs.filter(Boolean), now = seen[seen.length - 1];
+    var spec = colsY(57, [[62, 'c'], [46]]), head = MS.concat('Growth', '%');
+    var get = function (fn) { return bs.map(function (b) { return b ? fn(b) : null; }); };
+    function yrow(kind, name, vals, was, good, no) {
+      var w = kind === 't' ? 800 : kind === 'g' ? 700 : null, cur = vals[live.length - 1], x = Math.round(cur - was), gr;
+      if (!x) gr = T('0%', SOFT, 500); else if (!Math.round(was)) gr = T('baru', SOFT, 500); else { var g = x / Math.abs(was) * 100; gr = T((g > 0 ? '+' : '−') + (Math.abs(g) >= 1000 ? '999+' : pct(Math.abs(g))) + '%', x * (good || 1) > 0 ? UP : DOWN, 700); }
+      var share = now.aset.total ? pct(cur / now.aset.total * 100) : null;
+      return {k: kind, no: no, n: name, c: vals.map(function (v) { return th(v, w); }).concat([gr, T(share == null ? '–' : (share === '100,0' ? '100' : share) + '%', MUT, 500)])};
+    }
+    function sec(tone, title, rows) { return {tone: tone, title: title, head: head, cols: 'yr', spec: spec, rows: rows}; }
+    var TA = get(function (b) { return b.aset.total; }), TL = get(function (b) { return b.liabilitas.total; }), NW = get(function (b) { return b.aset.total - b.liabilitas.total; });
+    var oa = open.aset.total, ol = open.liabilitas.total;
+    var secs = [sec(1, 'Ringkasan', [yrow('i s', 'Total aset', TA, oa), yrow('i s', 'Total liabilitas', TL, ol, -1), yrow('t', 'Kekayaan bersih', NW, oa - ol)])];
+    function merge(pickGroups) {
+      var m = {}, order = [];
+      [open].concat(bs).forEach(function (b, i) {
+        if (!b) return;
+        pickGroups(b).forEach(function (g) {
+          var key = KAS.test(g.nama || '') ? 'Kas dan bank' : dn(g.nama), G = m[key]; if (!G) { G = m[key] = {n: key, v: [open].concat(bs).map(function (q) { return q ? 0 : null; }), it: {}, io: []}; order.push(G); }
+          G.v[i] += g.total;
+          g.rows.forEach(function (r) { var q = r.kode || r.nama, I = G.it[q]; if (!I) { I = G.it[q] = {n: dn(r.nama), v: [open].concat(bs).map(function (z) { return z ? 0 : null; })}; G.io.push(I); } I.v[i] += r.jumlah; });
+        });
+      });
+      var cur = function (o) { return o.v[live.length]; };
+      order.forEach(function (G) { G.io.sort(function (a, b) { return cur(b) - cur(a); }); });
+      return order.sort(function (a, b) { return (b.n === 'Kas dan bank') - (a.n === 'Kas dan bank') || cur(b) - cur(a); });
+    }
+    var as = merge(function (b) { return b.aset.groups; }), li = merge(function (b) { return b.liabilitas.groups; });
+    var rows = [];
+    as.forEach(function (G, i) { if (i) rows.push({k: 'gap'}); rows.push(yrow('g', G.n, G.v.slice(1), G.v[0], 1, '2.' + (i + 1))); G.io.forEach(function (r) { rows.push(yrow('i', r.n, r.v.slice(1), r.v[0])); }); });
+    rows.push(yrow('t', 'Total aset', TA, oa)); secs.push(sec(2, 'Aset', rows));
+    rows = []; li.forEach(function (G) { G.io.forEach(function (r) { rows.push(yrow('i s', r.n, r.v.slice(1), r.v[0], -1)); }); });
+    if (!rows.length) rows.push({k: 'i s', n: 'Tidak ada liabilitas', c: []});
+    rows.push(yrow('t', 'Total liabilitas', TL, ol, -1)); secs.push(sec(3, 'Liabilitas', rows));
+    var sa = function (b) { return b.ekuitas.saldoAwal || 0; }, lr = function (b) { return b.ekuitas.laba || 0; }, lain = function (b) { return b.ekuitas.total - sa(b) - lr(b); };
+    rows = [yrow('i s', 'Saldo awal ekuitas', get(sa), sa(open)), yrow('i s', 'Laba ditahan', get(lr), lr(open))];
+    if ([open].concat(seen).some(function (b) { return Math.abs(lain(b)) >= 1; })) rows.push(yrow('i s', 'Penyesuaian dan lainnya', get(lain), lain(open)));
+    var TE = get(function (b) { return b.ekuitas.total; });
+    rows.push(yrow('t', 'Total ekuitas', TE, open.ekuitas.total), yrow('t', 'Liabilitas + ekuitas', get(function (b) { return b.liabilitas.total + b.ekuitas.total; }), ol + open.ekuitas.total));
+    secs.push(sec(4, 'Ekuitas', rows));
+    var j = function (v) { return (v < 0 ? '−' : '') + (Math.abs(v) / 1e6).toFixed(1).replace('.', ',') + ' juta'; };
+    var an = [], rk = [], cur = NW[live.length - 1], dN = cur - (oa - ol), A = now.aset.total;
+    an.push('Kekayaan bersih ' + (dN >= 0 ? 'naik ' : 'turun ') + j(Math.abs(dN)) + ' dari awal tahun, menjadi ' + j(cur) + '.');
+    if (live.length > 1) { var pk = 0; NW.forEach(function (v, i) { if (v != null && v > NW[pk]) pk = i; }); an.push('Posisi tertinggi pada akhir ' + MON[pk] + '.'); }
+    if (A > 0) an.push(now.liabilitas.total ? 'Liabilitas ' + pct(now.liabilitas.total / A * 100) + '% dari total aset.' : 'Tidak ada liabilitas.');
+    if (!now.seimbang) rk.push('Neraca belum seimbang, periksa transaksi yang gagal terkirim.');
+    if (as.some(function (G) { return /invest/i.test(G.n); })) rk.push('Perbarui nilai investasi tiap akhir bulan.');
+    if (now.liabilitas.total > 0) rk.push('Tentukan jadwal pelunasan liabilitas.');
+    return {secs: secs, an: an, rk: rk, sub: 'Posisi akhir bulan. Growth dari awal tahun, % dari total aset posisi terakhir.'};
+  }
+
+  /* ================= GAMBAR ================= */
+  var COLS = {rl: [[102], [102], [102], [128, 'l']], acc: [[102], [102], [102], [102]], nr: [[52], [102], [64, 'c'], [102], [52]]};
+  function colsOf(key, n, own) {
+    var spec = own ? own : key === 'own' ? (n > 1 ? [[118], [118], [118]] : [[140]]) : COLS[key], used = sum(spec, function (s) { return s[0]; }), x = M + W - used;
+    return {name: W - used, list: spec.map(function (s) { var c = {x: x, w: s[0], al: s[1] || 'r'}; x += s[0]; return c; })};
+  }
+  var RH = {'i': 19, 'i s': 19, 'e': 21, 'c': 17, 'g': 23.5, 't': 20.5, 'gap': 4};
+  function page(B) {
+    var cv = document.createElement('canvas'); cv.width = PW * SC; cv.height = PH * SC; var c = cv.getContext('2d'); c.scale(SC, SC); c.fillStyle = '#fff'; c.fillRect(0, 0, PW, PH); c.textBaseline = 'middle';
+    B.pages.push(cv); B.c = c; return c;
+  }
+  function txt(c, s, x, y, o) {
+    o = o || {}; var z = o.s || 11.5; c.font = (o.w || 400) + ' ' + z + 'px ' + FONT; c.fillStyle = o.c || INK; c.textAlign = o.a === 'r' ? 'right' : o.a === 'c' ? 'center' : 'left';
+    s = String(s); if (o.max && c.measureText(s).width > o.max) { while (s.length > 1 && c.measureText(s + '…').width > o.max) s = s.slice(0, -1); s += '…'; }
+    c.fillText(s, x, y);
+  }
+  function fit(c, s, max, w, z) { c.font = w + ' ' + z + 'px ' + FONT; while (z > 8 && c.measureText(s).width > max) { z -= .5; c.font = w + ' ' + z + 'px ' + FONT; } return z; }
+  function hline(c, y, w, col) { c.fillStyle = col || INK; c.fillRect(M, y, W, w); }
+  function wrap(c, s, max, z) { c.font = '400 ' + z + 'px ' + FONT; var out = [], cur = ''; String(s).split(' ').forEach(function (x) { var t = cur ? cur + ' ' + x : x; if (c.measureText(t).width > max && cur) { out.push(cur); cur = x; } else cur = t; }); if (cur) out.push(cur); return out; }
+
+  function band(c, sec, y) {
+    var t = TONE[sec.tone], K = colsOf(sec.cols, sec.head.length, sec.spec), h = Y ? 23 : 29, mid = y + h / 2 + (Y ? .5 : .5); c.fillStyle = t.band; c.fillRect(M, y, W, h);
+    txt(c, sec.tone + '.', M + 10, mid, {s: Y ? 11.5 : 13, w: 800, c: t.ink}); txt(c, sec.title, M + 32, mid, {s: Y ? 11.5 : 13, w: 800, c: t.ink});
+    sec.head.forEach(function (h, i) { var q = K.list[i]; txt(c, h, q.al === 'r' ? q.x + q.w - (Y ? 5 : 8) : q.al === 'c' ? q.x + q.w / 2 : q.x + 18, mid, {s: Y ? 9.5 : 10, w: 700, c: t.ink, a: q.al}); });
+    return y + h;
+  }
+  function row(c, sec, r, y) {
+    var h = hRow(sec.cols, r); if (r.k === 'gap') return y + h;
+    var t = TONE[sec.tone], K = colsOf(sec.cols, sec.head.length, sec.spec), mid = y + h / 2 + .5;
+    if (r.k === 'g') { c.fillStyle = t.sub; c.fillRect(M, y, W, h); }
+    if (r.k === 't') hline(c, y, 1.6);
+    var bold = r.k === 't' ? 800 : r.k === 'g' ? 700 : r.k === 'e' ? 600 : 400, small = r.k === 'c', size = Y ? (small ? 9.5 : 10) : small ? 10.5 : 11.5;
+    var ind = {'i': 58, 'i s': 32, 'e': 58, 'c': 74, 'g': 58, 't': 32}[r.k];
+    if (r.k === 'g') { if (r.no) txt(c, r.no, M + 32, mid, {s: size, w: bold}); else ind = 32; }
+    txt(c, r.n, M + ind, mid, {s: size, w: bold, c: small ? MUT : INK, max: K.name - ind - 6});
+    (r.c || []).forEach(function (cell, i) {
+      var q = K.list[i]; if (!q || !cell) return; var note = q.al === 'l', w = cell.w || (note ? (r.k === 't' ? 800 : r.k === 'g' ? 700 : 500) : bold), col = cell.c || (note || small ? MUT : INK), z = cell.s || size;
+      if (small && !cell.s) z = Y ? 9.5 : 10.5;
+      var max = q.w - (note ? 18 : Y ? 5 : 6); z = fit(c, cell.t, max, w, z);
+      txt(c, cell.t, q.al === 'r' ? q.x + q.w - (Y ? 5 : 8) : q.al === 'c' ? q.x + q.w / 2 : q.x + 18, mid, {s: z, w: w, c: col, a: q.al});
+    });
+    return y + h;
+  }
+  function hRow(cols, r) { if (!RH[r.k]) return 0; if (Y) return {'i': 15.5, 'i s': 15.5, 'e': 16, 'c': 15, 'g': 18.5, 't': 17.5, 'gap': 2}[r.k]; return cols === 'nr' && (r.k === 'i' || r.k === 'i s') ? 17.5 : RH[r.k]; }
+  function draw(kind, d, sigs) {
+    Y = !!d.p.y; PW = Y ? 1123 : 794; PH = Y ? 794 : 1123; M = Y ? 36 : 44; W = PW - 2 * M;
+    var p = d.p, f = M42.own(), fp = f && f.pemilik, today = C.todayLocal(), running = p.mEnd >= today;
+    var R = (Y ? (kind === 'rl' ? yearRL : kind === 'ak' ? yearAK : yearNR) : (kind === 'rl' ? buildRL : kind === 'ak' ? buildAK : buildNR))(d), no = CODE[kind] + '/' + p.key.substr(0, 4) + (Y ? '' : '/' + p.key.substr(5, 2));
+    var us = users(), who = fp || (us.length > 1 ? 'gabungan ' + us.slice().reverse().join(' dan ') : us[0]);
+    var when = Y ? 'Tahun ' + p.key + (running ? ' (berjalan, sampai ' + fdate(p.end).replace(' ' + p.key, '') + ')' : '') : kind === 'nr' ? 'Per ' + fdate(running ? p.end : p.mEnd) : mName(p.key) + ' ' + p.key.substr(0, 4) + (running ? ' (berjalan, sampai ' + +p.end.substr(8, 2) + ' ' + mName(p.key) + ')' : '');
+    var B = {pages: []}, c = page(B), y = 30, LIM = PH - (Y ? 46 : 54), TTL = TITLE[kind] + (Y ? ' Tahunan' : ''), GAP = Y ? 9 : 13;
+    txt(c, TTL, M, y + 14, {s: 20, w: 800}); txt(c, 'No. ' + no, M + W, y + 13, {s: 10.5, w: 600, c: MUT, a: 'r'});
+    txt(c, when + ', ' + who + (Y ? ', dalam ribuan rupiah.' : ', dalam rupiah.'), M, y + 36, {s: 11, c: MUT, max: W});
+    if (R.sub) txt(c, R.sub, M + W, y + 36, {s: 10, c: MUT, a: 'r'}); hline(c, y + 50, 2.5); y += 53;
+    function cont() { c = page(B); txt(c, TTL + ' (lanjutan)', M, 40, {s: 13, w: 800}); txt(c, 'No. ' + no, M + W, 40, {s: 10.5, w: 600, c: MUT, a: 'r'}); hline(c, 54, 1.6); y = 54; }
+    var hOf1; R.secs.forEach(function (s) { s.rows = s.rows || []; });
+    R.secs.forEach(function (sec) {
+      var rows = sec.rows, i = 0; hOf1 = function (r) { return hRow(sec.cols, r); };
+      var all = sum(rows, function (r) { return hOf1(r); }), first = (rows[0] ? hOf1(rows[0]) : 0) + (rows[1] ? hOf1(rows[1]) : 0);
+      if (y + GAP + (Y ? 23 : 29) + (all < 220 ? all : first) > LIM) cont();
+      y = band(c, sec, y + GAP);
+      for (; i < rows.length; i++) {
+        var r = rows[i]; if (!RH[r.k]) continue;
+        var need = hOf1(r) + ((r.k === 'g' || r.k === 'e') && rows[i + 1] ? hOf1(rows[i + 1]) : 0);
+        if (y + need > LIM) { cont(); y = band(c, sec, y + 10); if (r.k === 'gap') continue; }
+        y = row(c, sec, r, y);
+      }
+      if (sec.note) { if (y + 20 > LIM) cont(); wrap(c, sec.note, W - 32, 10.5).forEach(function (s) { txt(c, s, M + 32, y + 12, {s: 10.5, c: MUT}); y += 15; }); y += 4; }
+    });
+    /* analisis, rekomendasi, tanda tangan */
+    var cw = Y ? [390, 385, 250] : [212, 244, 210];
+    var an = R.an.length ? R.an : ['Belum ada catatan.'], rk = R.rk.length ? R.rk : ['Tidak ada yang perlu ditindaklanjuti.'];
+    var wa = an.map(function (s) { return wrap(c, s, cw[0] - 12, 9.5); }), wr = rk.map(function (s) { return wrap(c, s, cw[1] - 12, 9.5); });
+    var hOf = function (l) { return sum(l, function (q) { return q.length * 13 + 4; }); }, H = Math.max(116, 26 + Math.max(hOf(wa), hOf(wr)));
+    if (y + 14 + H > LIM) cont();
+    y += 14; if (y > 68) hline(c, y, 1.6); y += 8;
+    function list(x, title, items, col) {
+      txt(c, title, x, y + 8, {s: 11.5, w: 800}); var yy = y + 26;
+      items.forEach(function (lines) { c.fillStyle = col; c.beginPath(); c.arc(x + 2, yy, 2, 0, 7); c.fill(); lines.forEach(function (s) { txt(c, s, x + 10, yy, {s: 9.5, c: '#3f434a'}); yy += 13; }); yy += 4; });
+    }
+    var x1 = M + 10, x2 = x1 + cw[0] + 4, x3 = M + W - cw[2];
+    list(x1, 'Analisis', wa, TONE[4].ink); list(x2, 'Rekomendasi', wr, TONE[4].ink);
+    txt(c, 'Tanda tangan', x3, y + 8, {s: 11.5, w: 800});
+    var ppl = [['Pemilik', d.owner], d.know ? ['Mengetahui', d.know] : null].filter(Boolean), sw = (cw[2] - 14) / 2;
+    ppl.forEach(function (q, i) {
+      var sx = x3 + i * (sw + 14), cx = sx + sw / 2; txt(c, q[0], cx, y + 28, {s: 9, c: MUT, a: 'c'});
+      var im = sigs[q[1]]; if (im) { var k = Math.min(sw / im.width, 36 / im.height); c.drawImage(im, cx - im.width * k / 2, y + 38 + (36 - im.height * k) / 2, im.width * k, im.height * k); }
+      c.fillStyle = SOFT; c.fillRect(sx, y + 78, sw, 1); txt(c, q[1], cx, y + 89, {s: 10, w: 700, a: 'c', max: sw});
+    });
+    if (running) txt(c, 'Bisa diisi setelah ' + fdate(Y ? p.key + '-12-31' : p.mEnd) + '.', x3, y + 106, {s: 8.5, c: MUT});
+    B.pages.forEach(function (cv, i) {
+      var g = cv.getContext('2d'); txt(g, 'Disusun otomatis dari catatan transaksi Do it.', M, PH - 27, {s: 9.5, c: MUT}); txt(g, 'Halaman ' + (i + 1) + ' dari ' + B.pages.length, M + W, PH - 27, {s: 9.5, c: MUT, a: 'r'});
+    });
+    d.code = no.replace(/\//g, '-');
+    return {cv: B.pages[0], cvs: B.pages, d: d};
+  }
+  /* huruf harus termuat sebelum menggambar di canvas */
+  if (X.nota && X.nota.fonts) {
+    var of0 = X.nota.fonts;
+    X.nota.fonts = function () {
+      var more = document.fonts ? Promise.race([Promise.all([400, 500, 600, 700, 800].map(function (w) { return document.fonts.load(w + ' 12px "Plus Jakarta Sans"'); })), new Promise(function (r) { setTimeout(r, 900); })]).catch(function () {}) : Promise.resolve();
+      return Promise.all([of0.apply(this, arguments), more]);
+    };
+  }
+  X.lr6 = {has: function (k) { return !!CODE[k]; }, draw: draw, models: {rl: rlModel}};
 })();
 } catch (e) { setTimeout(function () { throw e; }, 0); }
 /* ==== modul: q590.js ==== */
