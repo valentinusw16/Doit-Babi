@@ -1,0 +1,31 @@
+/* Service worker: cangkang aplikasi tersedia offline. Permintaan ke server data tidak pernah disimpan di sini. */
+var CACHE = 'doit-v6.1.5', FONTS = 'doit-fonts-1';
+var SHELL = ['./', 'index.html', 'doit.css?v=6.1.5', 'doit.js?v=6.1.5', 'latihan-backend.js', 'latihan-steps.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, {cache: 'reload'}); })); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== CACHE && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var req = e.request, url = new URL(req.url);
+  if (req.method === 'GET' && /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {   // font: simpan agar tetap tampil saat offline
+    e.respondWith(caches.open(FONTS).then(function (c) { return c.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(function () { return hit; });
+      return hit || net; }); }));
+    return;
+  }
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // data (Apps Script) tidak lewat sini
+  // Jaringan dulu (selalu file terbaru dari server), cadangan cache bila offline atau server lambat (> 4 detik).
+  e.respondWith(new Promise(function (resolve) {
+    var done = false, fromCache = function () { return caches.match(req, {ignoreSearch: true}).then(function (hit) { return hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined); }); };
+    var timer = setTimeout(function () { fromCache().then(function (hit) { if (hit && !done) { done = true; resolve(hit); } }); }, 4000);
+    fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+      if (!done) { done = true; clearTimeout(timer); resolve(res); }
+    }).catch(function () { fromCache().then(function (hit) { if (!done) { done = true; clearTimeout(timer); resolve(hit || Response.error()); } }); });
+  }));
+});
