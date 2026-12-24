@@ -12,6 +12,7 @@
   function diff(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
   function upd(fn) { var e = ev(); if (!e) return; var x = JSON.parse(JSON.stringify(e)); fn(x); E5.put(x, true); }
   function txEv() { var e = ev(); if (!e) return false; var t = E5.tagOf ? E5.tagOf(e) : X.e5.tagOf(e); return Object.keys(S.tx).some(function (k) { var x = S.tx[k]; return x.Status === 'Aktif' && x.Jenis === 'Expense' && t && String(x.Tag || '').replace(/#/g, '').split(/[\s,]+/).indexOf(t) >= 0; }); }
+  function hasDok() { var e = ev(); if (!e) return false; if ((e.rv && e.rv.c) || (e.ag || []).some(function (a) { return a.rv && (a.rv.r || a.rv.c); })) return true; try { return (X.rc.list('tampilan') || []).some(function (r) { return r.ev === e.id && (r.jenis === 'foto5' || r.jenis === 'evlink'); }); } catch (x) { return false; } }
   function reload(user, offset) {
     try { X.b5.flush(); } catch (e) {}
     setTimeout(function () { parent.postMessage({pd: 1, type: 'reload', state: {mod: B.mod, user: user, offset: offset, step: idx, mem: mem, snap: window.__LATSNAP()}}, '*'); }, 900);
@@ -38,13 +39,19 @@
     {t: 'Maju ke hari pertama', x: 'Saatnya berangkat. Lihat kartu event berubah menjadi berjalan.', action: function () { return 'Loncat ke hari H'; }, act: function () { jump(2, function (e) { return e.mulai; }); }, done: function () { return mem.j >= 2; }},
     {t: 'Catat pengeluaran event', x: 'Buka event, ketuk Catat, lalu jawab pertanyaannya. Saat ditanya bagian dari event, pilih nama event-mu, lalu Simpan.', sel: ['[data-g4=evcat]'].concat(CARD), done: txEv,
       auto: function () { var e = ev(), w = S.M.dompetAktif.filter(function (d) { return d.Pemilik === S.cfg.user; })[0]; var f = X.newForm({waktu: C.todayLocal() + 'T12:00', jenis: 'Expense', dompet: w.Nama, kodeAkun: '5101', jumlah: 185000, barang: 'Makan siang keluarga', tag: X.e5.tagOf(e)}); var t = C.makeTx(f, S.cfg.user, S.M, S.tx, {}); t._pending = true; S.tx[t.ID] = t; X.enqueue({action: 'tambah', body: {tx: C.toPayload(f)}}); X.syncNow(); }},
-    {t: 'Maju ke sesudah acara', x: 'Acara selesai. Event masuk masa tutup, tempat memasukkan transaksi yang telat.', action: function () { return 'Loncat ke sehari sesudah'; }, act: function () { jump(3, function (e) { return add(e.selesai || e.mulai, 1); }); }, done: function () { return mem.j >= 3; }},
-    {t: 'Finalisasi laporan', x: 'Buka event, ketuk Finalisasi, lalu Tanda tangani dan kirim.', sel: ['[data-e5=finok]', '[data-e5=fin]'].concat(CARD), done: function () { var e = ev(); return e && (e.fp || e.fin); },
+    {t: 'Ubah rencana', x: 'Rencana bisa berubah di jalan. Di halaman event ketuk Ubah rencana, tambah satu biaya atau agenda, lalu Selesai.', sel: ['[data-e5=epsave]', '[data-e5=easave]', '[data-e5=pe][data-v=""]', '[data-g4=evpl]'].concat(CARD), done: function () { var e = ev(); if (!e) return false; var now = JSON.stringify([e.ag, e.pos, e.cl]); if (!mem.sig) mem.sig = now; return mem.sig !== now; },
+      auto: function () { upd(function (x) { x.pos = (x.pos || []).concat([{id: 'lp9', n: 'Tiket wisata', g: 'Hiburan', m: 'p', a: 200000}]); }); }},
+    {t: 'Maju ke sesudah acara', x: 'Acara selesai. Event masuk masa tutup: waktunya mencatat yang telat dan melengkapi dokumentasi.', action: function () { return 'Loncat ke sehari sesudah'; }, act: function () { jump(3, function (e) { return add(e.selesai || e.mulai, 1); }); }, done: function () { return mem.j >= 3; }},
+    {t: 'Lengkapi dokumentasi', x: 'Buka event. Pilih salah satu: beri bintang pada satu agenda, tulis kesan, atau tambah foto atau tautan.', sel: ['[data-e5=agsave]', '[data-ev6=eds]', '[data-ev6=ls]', '[data-ev6=ed]'].concat(CARD), done: hasDok,
+      auto: function () { upd(function (x) { x.rv = {r: (x.rv || {}).r || 0, c: 'Seru. Lain kali berangkat lebih pagi.'}; }); }},
+    {t: 'Finalisasi laporan', x: 'Buka event, ketuk Finalisasi, periksa daftar kelengkapan, lalu Tanda tangani dan kirim.', sel: ['[data-e5=finok]', '[data-e5=fin]'].concat(CARD), done: function () { var e = ev(); return e && (e.fp || e.fin); },
       auto: function () { upd(function (x) { x.fp = {oleh: 'Mukijo', tgl: C.todayLocal()}; }); }},
-    {t: 'Manjiro tanda tangan', x: function () { return S.cfg.user === 'Mukijo' ? 'Laporan menunggu tanda tangan pasangan.' : 'Buka event, periksa angkanya, lalu ketuk Tanda tangani.'; }, action: function () { return S.cfg.user === 'Mukijo' ? 'Ganti ke Manjiro' : ''; }, act: function () { reload('Manjiro', B.offset || 0); },
+    {t: 'Baca laporan draf', x: 'Di halaman event ketuk Laporan draf. Laporan hanya untuk dibaca dan bercap DRAF sampai pasangan tanda tangan.', sel: ['[data-g4=evrep]'].concat(CARD), done: function () { return !!mem.draf; },
+      auto: function () { mem.draf = 1; }},
+    {t: 'Manjiro tanda tangan', x: function () { return S.cfg.user === 'Mukijo' ? 'Laporan menunggu tanda tangan pasangan.' : 'Buka event, baca Laporan draf, kembali, lalu ketuk Tanda tangani. Bila ada yang keliru, pilih Minta ubah.'; }, action: function () { return S.cfg.user === 'Mukijo' ? 'Ganti ke Manjiro' : ''; }, act: function () { reload('Manjiro', B.offset || 0); },
       sel: ['[data-e5=fsign]'].concat(CARD), done: function () { var e = ev(); return e && e.fin; },
       auto: function () { upd(function (x) { x.fin = {oleh: 'Mukijo', tgl: C.todayLocal(), ok2: {oleh: 'Manjiro', tgl: C.todayLocal()}}; x.fp = null; }); }},
-    {t: 'Buka laporan event', x: 'Di halaman event ketuk Laporan, pilih bagian yang ikut, lalu Lihat pratinjau.', sel: ['[data-e5=hrpv]', '[data-g4=evrep]'].concat(CARD), done: function () { return !!mem.rep; },
+    {t: 'Laporan disahkan', x: 'Cap DRAF sudah hilang. Buka Laporan, lalu ketuk Bagikan PDF.', sel: ['[data-ev6=share]', '[data-g4=evrep]'].concat(CARD), done: function () { return !!mem.rep; },
       auto: function () { mem.rep = 1; }}
   ];
 
@@ -146,7 +153,7 @@
     else if (m.data.type === 'hl') { mem.ring = idx; var el = target(); if (el) el.scrollIntoView({block: 'center', behavior: 'smooth'}); else if (!document.querySelector('#g2')) home(); setTimeout(draw, 400); }
     else if (m.data.type === 'skip') { if (s.act && s.action && /Loncat/.test(s.action())) s.act(); else if (s.auto) { var chat = !!document.querySelector('#g2') || sheetOpen(); s.auto(); setTimeout(function () { if (chat) { reload(S.cfg.user, B.offset || 0); return; } X.render(); tick(); setTimeout(home, 300); }, 500); } }
   });
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-e5=hrpv],[data-e5=hrgo]')) mem.rep = 1; }, true);
+  window.addEventListener('click', function (e) { if (!booted || !e.target.closest) return; var v = ev(); if (!v) return; if (v.fp && !v.fin && e.target.closest('[data-g4=evrep]')) mem.draf = 1; if (v.fin && e.target.closest('[data-ev6=share]')) mem.rep = 1; }, true);
   var tries = 0, t = setInterval(function () {
     X = window.DoIt; if (++tries > 80) clearInterval(t);
     if (!X || !X.e5 || !X.S || !X.S.cfg || !X.S.M || !X.g4evd || !X.S.lastSync) return; clearInterval(t);

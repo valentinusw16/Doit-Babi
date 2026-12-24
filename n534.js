@@ -332,5 +332,5 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['n534'] = '5.9.6';
       return blob;
     }).catch(function (er) { toast(L('Gagal membuat PDF: ', 'PDF failed: ') + (er && er.message || er)); });
   }
-  X.e5pdf = {build: build, share: share, itin: itin, pages: function (d, o) { return build(d, o, true); }, sigs: {}};
+  X.e5pdf = {mk: function (cvs, t, l) { return mkPdf(cvs.map(function (cv) { return b64u8(cv.toDataURL('image/jpeg', 0.9)); }), t, l); }, dl: dl, build: build, share: share, itin: itin, pages: function (d, o) { return build(d, o, true); }, sigs: {}};
 })();
