@@ -1,6 +1,6 @@
 /* Service worker: cangkang aplikasi tersedia offline. Permintaan ke server data tidak pernah disimpan di sini. */
-var CACHE = 'doit-v6.2.0', FONTS = 'doit-fonts-1';
-var SHELL = ['./', 'index.html', 'doit.css?v=6.2.0', 'doit.js?v=6.2.0', 'latihan-backend.js', 'latihan-steps.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var CACHE = 'doit-v6.3.0', FONTS = 'doit-fonts-1';
+var SHELL = ['./', 'index.html', 'doit.css?v=6.3.0', 'doit.js?v=6.3.0', 'latihan-backend.js', 'latihan-steps.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, {cache: 'reload'}); })); }).then(function () { return self.skipWaiting(); }));

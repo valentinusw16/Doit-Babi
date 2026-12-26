@@ -11642,3 +11642,40 @@ button.ev6-ag{width:100%;text-align:left;border:0;background:none;min-height:48p
 .x-top.cr-has .m-tl #sync{position:absolute;left:34px;top:34px;width:16px;height:16px;min-width:0;min-height:0;padding:0;z-index:2}
 .x-top.cr-has .m-tl{position:relative}
 .x-top.cr-has .m-tl #sync::after{content:'';position:absolute;inset:-14px}
+/* ==== modul: as630.css ==== */
+/* v6.3.0: kelola aset dan utang. Warna mengikuti token tema app. */
+#app .a6card{display:block;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.7);border:1px solid var(--g-line,rgba(127,127,127,.18));margin:0 0 16px}
+html[data-dark][data-dark] body #app .a6card{background:var(--t-surf);border-color:var(--t-line)}
+#app .a6wrap h3{margin:6px 0 8px;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:0;text-transform:none}
+#app .a6pp h3{margin-left:6px}
+#app .a6pp .g4ac-kv{margin-top:14px}
+#app .a6row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#app .a6row+.a6row,#app .a6h+.a6h{border-top:1px solid var(--t-line,rgba(127,127,127,.18))}
+#app .a6row>span:first-child{flex:1;min-width:0;display:block}
+#app .a6row b,#app .a6h b,#app .a6ph b{display:block;font-size:14px;font-weight:600}
+#app .a6row small,#app .a6h small,#app .a6ph small,#app .a6off small{display:block;font-size:12px;opacity:.72;margin-top:2px;line-height:1.35}
+#app .a6row svg{width:16px;height:16px;flex:none;opacity:.5}
+#app .a6row:focus-visible,#app .a6btns button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#app .a6amt{font-variant-numeric:tabular-nums;font-weight:600;font-size:13.5px;white-space:nowrap}
+#app .a6h{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-variant-numeric:tabular-nums;font-size:13.5px}
+#app .a6off,#app .a6plan{padding:12px 14px}
+#app .a6off b{display:block;font-size:14px}
+#app .a6bar{display:block;height:6px;border-radius:3px;background:var(--t-line,rgba(127,127,127,.22));margin-top:9px;overflow:hidden}
+#app .a6bar i{display:block;height:100%;background:var(--in,#1f7a4d)}
+#app .a6btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+#app .a6btns button{min-height:44px;flex:1 1 auto}
+#app .g4ac-kv dd.r{color:var(--out,#b3261e)}
+#app .g4ac-kv dd.w{color:var(--warn,#b7791f)}
+#app .a6wrap{padding:4px 0 8px}
+#app .a6pg{padding:0}
+#app .a6entry{margin-top:12px}
+.a6sh .a6f input,.a6sh .a6f select{width:100%;min-height:46px;font:inherit;font-size:16px;color:inherit;background:var(--t-field,rgba(127,127,127,.1));border:1px solid var(--t-line,rgba(127,127,127,.28));border-radius:12px;padding:0 12px}
+.a6sh .a6f select option{color:#17181b;background:#fff}
+.a6sh .a6f small{display:block;font-size:12px;opacity:.7;margin-top:4px}
+.a6sh .a6pv{margin:12px 0 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.a6sh .a6pv>b{display:block;font-size:12px;opacity:.7;margin-bottom:5px}
+.a6sh .a6pv>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--t-line,rgba(127,127,127,.2))}
+.a6sh .a6pv .g{color:var(--in,#1f7a4d);font-weight:600}
+.a6sh .a6pv .r{color:var(--out,#b3261e);font-weight:600}
+.a6sh .a6err{color:var(--out,#b3261e);font-size:13px;margin:8px 0 0;min-height:1px}
+.a6sh .a6dg{background:#b3261e;border-color:#b3261e;color:#fff}

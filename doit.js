@@ -11182,8 +11182,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   var KAS = /^(kas|bank|tunai|cash|e-?wallet|dompet digital)/i;
   function kasKodes() { var s = {}; Object.keys(S.M.akun).forEach(function (k) { var a = S.M.akun[k]; if (a.Tipe === 'Aset' && KAS.test(a.Kelompok || '')) s[k] = 1; }); return s; }
   function cash(p) {
-    var ks = kasKodes(), f = own(), by = {}, tx = {};
-    X.getLines().forEach(function (l) { if (!ks[l.kode] || l.tanggal < p.start || l.tanggal > p.end || (f && f.pemilik && l.pemilik !== f.pemilik)) return; (tx[l.txId] = tx[l.txId] || []).push(l); });
+    var ks = kasKodes(), f = own(), by = {}, tx = {}, NK = X.as6 ? X.as6.nonkas() : {};
+    X.getLines().forEach(function (l) { if (NK[l.txId] || !ks[l.kode] || l.tanggal < p.start || l.tanggal > p.end || (f && f.pemilik && l.pemilik !== f.pemilik)) return; (tx[l.txId] = tx[l.txId] || []).push(l); });
     var inn = 0, out = 0;
     Object.keys(tx).forEach(function (id) {
       var ls = tx[id], x = S.tx[id], internal = x && x.Jenis === 'Transfer' && ls.length >= 2;
@@ -11196,7 +11196,8 @@ if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['v42r'] = '4.2.0';
   function cashTree(p) {
     var ks = kasKodes(), f = own(), Mst = S.M, all = X.getLines(), byTx = {}, mine = {}, acc = {}, inn = {}, out = {}, tin = 0, tout = 0;
     all.forEach(function (l) { (byTx[l.txId] = byTx[l.txId] || []).push(l); });
-    all.forEach(function (l) { if (!ks[l.kode] || l.tanggal < p.start || l.tanggal > p.end || (f && f.pemilik && l.pemilik !== f.pemilik)) return; (mine[l.txId] = mine[l.txId] || []).push(l); var n = (Mst.akun[l.kode] || {}).Nama || l.kode, a = acc[n] || (acc[n] = {n: n, i: 0, o: 0}); a.i += l.debit; a.o += l.kredit; });
+    var NK = X.as6 ? X.as6.nonkas() : {};
+    all.forEach(function (l) { if (NK[l.txId] || !ks[l.kode] || l.tanggal < p.start || l.tanggal > p.end || (f && f.pemilik && l.pemilik !== f.pemilik)) return; (mine[l.txId] = mine[l.txId] || []).push(l); var n = (Mst.akun[l.kode] || {}).Nama || l.kode, a = acc[n] || (acc[n] = {n: n, i: 0, o: 0}); a.i += l.debit; a.o += l.kredit; });
     function add(map, g, kode, n, v) { var o = map[g] || (map[g] = {nama: g, total: 0, im: {}}); o.total += v; var it = o.im[kode] || (o.im[kode] = {kode: kode, nama: n, jumlah: 0}); it.jumlah += v; }
     Object.keys(mine).forEach(function (id) {
       var cl = mine[id], x = S.tx[id]; if (x && x.Jenis === 'Transfer' && cl.length >= 2) return;
@@ -21128,7 +21129,7 @@ try {
       '<div class="g4-al" role="img" aria-label="Komposisi aset menurut kelompok">' + segs + '</div></div>';
     var recon = '<button class="g4-c g4-rec g4-rv" data-x="go" data-v="eb"><span class="g4-ri">' + IX.cm + '</span><span class="g4-rt"><b>Cocokkan saldo</b><em>Samakan saldo di app dengan saldo sebenarnya</em></span>' + IX.ch + '</button>';
     function grp(w, i, liabl) {
-      var op = !!G.open[w.id], n = (w.cards || []).length, isP = w.type === 'people', cnt = isP ? ((w.cards || []).length + ' pihak') : (n + ' akun');
+      var GN6 = X.as6 ? X.as6.gone() : {}; w = Object.assign({}, w, {cards: (w.cards || []).filter(function (c) { return !(GN6[c.n] && !c.b); })}); var op = !!G.open[w.id], n = (w.cards || []).length, isP = w.type === 'people', cnt = isP ? ((w.cards || []).length + ' pihak') : (n + ' akun');
       var share = !liabl && tA ? Math.round((w.total || 0) / tA * 100) : null, cards = w.cards || [];
       var owners = {}; cards.forEach(function (c) { if (c.o) owners[c.o] = 1; }); var showO = many && Object.keys(owners).length > 1;
       var rows = cards.map(function (c, ci) {
@@ -21144,7 +21145,7 @@ try {
     }
     return '<div class="g4 g4n" data-user="' + (isM() ? 'manjiro' : 'mukijo') + '">' + top + recon +
       sec('Aset', '<span class="g4-ht">' + rp(tA) + '</span>', aset.map(function (w, i) { return grp(w, i, false); }).join('')) +
-      (liab.length ? sec('Liabilitas', '<span class="g4-ht">' + rp(tL) + '</span>', liab.map(function (w, i) { return grp(w, i, true); }).join('')) : '') + '</div>';
+      (liab.length ? sec('Liabilitas', '<span class="g4-ht">' + rp(tL) + '</span>', liab.map(function (w, i) { return grp(w, i, true); }).join('')) : '') + (X.as6 ? X.as6.entry() : '') + '</div>';
   }
 
   var G4 = {state: G, lapOrig: X.m42.report, dompetOrig: X.m4.dompet};
@@ -23568,5 +23569,468 @@ try {
   if (X.m4 && X.m4.back) { var ob = X.m4.back; X.m4.back = function () { if (X.g2back && X.g2back()) return true; if (root) { close(); return true; } return ob.apply(this, arguments); }; }
 
   X.cari = {open: open, close: close, barHTML: barHTML};
+})();
+} catch (e) { setTimeout(function () { throw e; }, 0); }
+/* ==== modul: as630.js ==== */
+try {
+if (window.DoIt) (window.DoIt.ver = window.DoIt.ver || {})['as630'] = '6.3.0';
+/* Do it, v6.3.0 - Kelola aset dan utang.
+   Semua angka dicatat sebagai transaksi biasa (Keluar, Masuk, Transfer, Utang), jadi server tidak perlu diubah.
+   Catatan tambahan (garansi, kartu, cicilan, riwayat tindakan) disimpan sebagai data 'tampilan' jenis aset6. */
+(function () {
+  'use strict';
+  var X = window.DoIt; if (!X || !X.x42 || !X.a5) return;
+  var S = X.S, C = X.C, C2 = X.C2, Z = X.x42, esc = X.esc;
+  var KAS = /^(kas|bank|tunai|cash|e-?wallet|dompet digital)/i;
+
+  /* ---------- data ---------- */
+  function recs(t) { return (X.rc.list('tampilan') || []).filter(function (r) { return r.jenis === 'aset6' && r.t === t; }); }
+  function info(ref) { return recs('info').filter(function (r) { return r.ref === ref; })[0] || {jenis: 'aset6', t: 'info', ref: ref}; }
+  function saveRec(d) { var o = {}; for (var k in d) if (k !== 'id' && k !== '_oleh') o[k] = d[k]; o.jenis = 'aset6'; return X.rc.save('tampilan', o, d.id || undefined); }
+  function setInfo(ref, patch) { var d = info(ref); for (var k in patch) d[k] = patch[k]; return saveRec(d); }
+  function history(ref) { return recs('ev').filter(function (r) { return r.ref === ref; }).sort(function (a, b) { return a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : 0; }); }
+  function addEv(ref, label, v, txs, nk, note) { return saveRec({t: 'ev', ref: ref, tgl: C.todayLocal(), n: label, v: v || 0, ids: (txs || []).map(function (x) { return x.ID; }), nk: !!nk, ket: note || ''}); }
+  /* transaksi tanpa uang sungguhan (belanja kartu, diikhlaskan, tak tertagih): tidak dihitung di arus kas */
+  function nonkas() { var m = {}; recs('ev').forEach(function (r) { if (r.nk) (r.ids || []).forEach(function (i) { m[i] = 1; }); }); return m; }
+
+  /* ---------- akun ---------- */
+  function W(n) { return S.M.dompet[n]; }
+  function akunOf(n) { return W(n) ? S.M.akun[W(n).KodeAkun] : null; }
+  function bal(n) { var w = W(n); if (!w) return 0; return X.getLines().reduce(function (s, l) { return l.kode === w.KodeAkun ? s + l.debit - l.kredit : s; }, 0); }
+  function kas(owner) { return S.M.dompetAktif.filter(function (d) { var a = S.M.akun[d.KodeAkun]; return d.Pemilik === owner && a && KAS.test(a.Kelompok || ''); }).map(function (d) { return d.Nama; }); }
+  function rp(v) { return (v < 0 ? '−' : '') + 'Rp ' + C.fmtNum(Math.abs(Math.round(v))); }
+  function tgl(s) { return s ? C.fmtTgl(s) : 'Belum diisi'; }
+  function num(v) { var n = String(v || '').replace(/\D/g, ''); return n ? +n : 0; }
+  function addMonths(d, n) { var y = +d.substr(0, 4), m = +d.substr(5, 2) - 1 + n, day = +d.substr(8, 2); y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; var last = new Date(y, m + 1, 0).getDate(); return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + Math.min(day, last)).slice(-2); }
+  function nextDay(day) { var t = C.todayLocal(), d = t.substr(0, 8) + ('0' + Math.min(day, 28)).slice(-2); return d >= t ? d : addMonths(d, 1); }
+  function daysTo(d) { return Math.round((Date.parse(d) - Date.parse(C.todayLocal())) / 864e5); }
+
+  /* ---------- kategori dan akun baru (memakai aksi server yang sudah ada) ---------- */
+  /* [jenis, subkategori, kelompok], mengikuti daftar kategori yang sudah dipakai. Yang belum ada dibuat saat pertama dipakai. */
+  var RAWAT = 'Pembelian dan Perawatan';
+  var KT = {
+    rawatEle: ['Expense', 'Perawatan Elektronik', RAWAT], rawatVeh: ['Expense', 'Perawatan Kendaraan', RAWAT], rawatProp: ['Expense', 'Perawatan Properti', RAWAT], rawatLain: ['Expense', 'Barang', RAWAT],
+    pkb: ['Expense', 'Pajak Kendaraan', 'Tagihan'], pbb: ['Expense', 'PBB', 'Tagihan'], asur: ['Expense', 'Asuransi Aset', 'Tagihan'], bunga: ['Expense', 'Bunga dan Denda', 'Biaya Lainnya'],
+    rugi: ['Expense', 'Kerugian Aset', 'Tabungan dan Investasi'],
+    untung: ['Income', 'Untung Jual Aset', 'Penerimaan'], klaim: ['Income', 'Klaim Asuransi', 'Penerimaan'], sewa: ['Income', 'Sewa Aset', 'Bisnis'], ikhlas: ['Income', 'Hadiah', 'Penerimaan']};
+  var SERVIS = {ele: 'rawatEle', veh: 'rawatVeh', prop: 'rawatProp', oth: 'rawatLain'};
+  function findKat(j, sub) { return S.M.kategori.filter(function (k) { return k.Jenis === j && k.SubKategori.toLowerCase() === sub.toLowerCase(); })[0]; }
+  function wait(pred) { return new Promise(function (ok, no) { X.waitMaster(pred, function () { pred() ? ok() : no(new Error('Data belum tersinkron. Coba lagi.')); }); }); }
+  function needKats(keys) {
+    return keys.reduce(function (p, key) {
+      return p.then(function () {
+        var d = KT[key]; if (findKat(d[0], d[1])) return;
+        return X.api('kategoriBaru', {jenis: d[0], kategori: d[2], sub: d[1]}).then(function () { return wait(function () { return findKat(d[0], d[1]); }); });
+      });
+    }, Promise.resolve());
+  }
+  function needWallet(nama, jenis, pemilik) {
+    if (W(nama)) return Promise.reject(new Error('Sudah ada akun bernama ' + nama + '. Pakai nama lain.'));
+    return X.api('dompetBaru', {nama: nama, jenis: jenis, pemilik: pemilik}).then(function (r) { var real = (r && r.nama) || nama; return wait(function () { return S.M.dompet[real]; }).then(function () { return real; }); });
+  }
+
+  /* ---------- pencatatan ---------- */
+  function post(f) {
+    var F = X.newForm(Object.assign({waktu: C.nowLocal()}, f)), x = C.makeTx(F, S.cfg.user, S.M, S.tx, {});
+    x._pending = true; S.tx[x.ID] = x; X.enqueue({action: 'tambah', body: {tx: C.toPayload(F)}}); return x;
+  }
+  function out(w, key, v, note) { return post({jenis: 'Expense', dompet: w, kodeAkun: findKat('Expense', KT[key][1]).KodeAkun, jumlah: v, barang: note, catatan: note}); }
+  function inc(w, key, v, note) { return post({jenis: 'Income', dompet: w, kodeAkun: findKat('Income', KT[key][1]).KodeAkun, jumlah: v, catatan: note}); }
+  function trf(a, b, v, note) { return post({jenis: 'Transfer', dompet: a, dompetTujuan: b, jumlah: v, catatan: note}); }
+  function loans(p, kind) { return C.openLoans(S.tx).filter(function (l) { return l.pihak === p && l.kind === (kind || 'Utang'); }).sort(function (a, b) { return a.tanggal < b.tanggal ? -1 : 1; }); }
+  function owed(p, kind) { return loans(p, kind).reduce(function (s, l) { return s + l.sisa; }, 0); }
+  /* bayar beberapa pinjaman dari yang paling lama */
+  function payDebt(list, v, wallet, note) {
+    var txs = []; list.forEach(function (l) { if (v <= 0) return; var a = Math.min(v, l.sisa); txs.push(post({jenis: 'Utang/Piutang', subJenis: 'Bayar utang', dompet: wallet, referensi: l.id, jumlah: a, catatan: note})); v -= a; });
+    return txs;
+  }
+  function stopSusut(n) {
+    return Promise.all((X.rc.list('berulang') || []).filter(function (r) { return r.susut && r.p && r.p.dompet === n && r.aktif !== false; }).map(function (r) {
+      var d = {}; for (var k in r) if (k !== 'id' && k !== '_oleh') d[k] = r[k]; d.aktif = false; return X.rc.save('berulang', d, r.id);
+    }));
+  }
+
+  /* ---------- lembar isian umum ---------- */
+  var CUR = null;
+  function fld(f, v) {
+    var id = 'a6-' + f.id, h = '<div class="x-fld a6f"><label for="' + id + '">' + esc(f.l) + '</label>';
+    if (f.type === 'wallet' || f.type === 'choice') {
+      h += '<select id="' + id + '" data-a6f="' + f.id + '">' + f.opts.map(function (o) { var val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : o + (f.type === 'wallet' ? ' · ' + rp(bal(o)) : ''); return '<option value="' + esc(val) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(lab) + '</option>'; }).join('') + '</select>';
+    } else h += '<input id="' + id + '" data-a6f="' + f.id + '" autocomplete="off"' + (f.type === 'money' || f.type === 'int' ? ' inputmode="numeric" data-nocalc="1"' : '') + (f.type === 'date' ? ' type="date"' : '') + ' value="' + esc(f.type === 'money' && v ? C.fmtNum(num(v)) : v || '') + '">';
+    return h + (f.hint ? '<small>' + esc(f.hint) + '</small>' : '') + '</div>';
+  }
+  function vals() {
+    var v = {}; CUR.fields.forEach(function (f) { var el = document.getElementById('a6-' + f.id); var raw = el ? el.value : ''; v[f.id] = f.type === 'money' || f.type === 'int' ? num(raw) : String(raw).trim(); }); return v;
+  }
+  function preview() {
+    var box = document.getElementById('a6-pv'); if (!box || !CUR.preview) return;
+    var L = CUR.preview(vals()).filter(Boolean);
+    box.innerHTML = L.length ? '<b>Yang akan dicatat</b>' + L.map(function (l) { return '<div><span>' + esc(l[0]) + '</span><span class="' + (l[2] || '') + '">' + esc(l[1]) + '</span></div>'; }).join('') : '';
+  }
+  function form(o) {
+    CUR = o;
+    Z.sheet('a6', '<h3>' + esc(o.title) + '</h3><div class="m-sub">' + esc(o.sub || '') + '</div>' + (o.intro ? '<p class="x-note">' + esc(o.intro) + '</p>' : '') +
+      o.fields.map(function (f) { return fld(f, f.def); }).join('') + '<div class="a6pv" id="a6-pv" aria-live="polite"></div><div class="a6err" id="a6-err" role="alert"></div>' +
+      Z.foot('<button class="x-b2" data-a6="x">Batal</button>', '<button class="x-b1' + (o.danger ? ' a6dg' : '') + '" data-a6="ok">' + esc(o.ok || 'Simpan') + '</button>'), {cls: 'a6sh'});
+    preview();
+  }
+  function fail(m) { var e = document.getElementById('a6-err'); if (e) { e.textContent = m; e.scrollIntoView({block: 'nearest'}); } var b = document.querySelector('[data-a6="ok"]'); if (b) b.disabled = false; }
+  function done(msg) { Z.close(function () { X.touch(); X.render(); X.toast(msg); if (X.syncNow) X.syncNow(); }); }
+  function submit() {
+    var o = CUR, v = vals(), bad = o.check && o.check(v); if (bad) return fail(bad);
+    var b = document.querySelector('[data-a6="ok"]'); if (b) b.disabled = true;
+    needKats(o.kats ? o.kats(v) : []).then(function () { return o.save(v); }).then(function (m) { done(m || 'Tersimpan'); }).catch(function (e) { fail(e && e.net ? 'Perlu tersambung internet untuk tindakan ini.' : (e && e.message) || String(e)); });
+  }
+  var money = function (id, l, def, hint) { return {id: id, l: l, type: 'money', def: def, hint: hint}; };
+  var text = function (id, l, def, hint) { return {id: id, l: l, type: 'text', def: def, hint: hint}; };
+  var date = function (id, l, def, hint) { return {id: id, l: l, type: 'date', def: def, hint: hint}; };
+  var wal = function (id, l, owner) { return {id: id, l: l, type: 'wallet', opts: kas(owner), def: kas(owner)[0]}; };
+
+  /* ================= BARANG ================= */
+  function kindItem(n) { var k = ((akunOf(n) || {}).Kelompok || '') + ' ' + n; return /kendaraan|motor|mobil/i.test(k) ? 'veh' : /properti|rumah|tanah|bangun/i.test(k) ? 'prop' : /elektronik/i.test(k) ? 'ele' : 'oth'; }
+  function debtOfItem(n) { return recs('cicil').filter(function (c) { return c.aset === n && owed(c.ref) > 0; }); }
+  function sellPreview(B, P, w) {
+    var d = P - B; return [['Barang keluar dari Neraca', rp(B)], ['Uang masuk ke ' + w, '+' + rp(P), 'g'], d > 0 ? ['Untung pelepasan', '+' + rp(d), 'g'] : d < 0 ? ['Rugi pelepasan', '−' + rp(-d), 'r'] : ['Untung atau rugi', 'Tidak ada']];
+  }
+  function sellPost(n, P, w, note) {
+    var B = bal(n), txs = [];
+    if (Math.min(P, B) > 0) txs.push(trf(n, w, Math.min(P, B), note));
+    if (P > B) txs.push(inc(w, 'untung', P - B, note));
+    if (B > P) txs.push(out(n, 'rugi', B - P, note));
+    return txs;
+  }
+  function release(n, cara, label, v, txs, note) { return stopSusut(n).then(function () { return setInfo(n, {lepas: {tgl: C.todayLocal(), cara: cara}}); }).then(function () { return addEv(n, label, v, txs, false, note); }); }
+  function debtField(n, o) { var d = debtOfItem(n)[0]; return d ? {id: 'utang', l: 'Cicilan barang ini masih ' + rp(owed(d.ref)), type: 'choice', opts: [['tetap', 'Tetap dicicil'], ['lunas', 'Lunasi sekarang']], def: 'tetap'} : null; }
+  function payOff(n, v, w) { var d = debtOfItem(n)[0]; if (!d || v.utang !== 'lunas') return []; return payDebt(loans(d.ref), owed(d.ref), w, 'Pelunasan cicilan ' + n); }
+
+  var ITEM = {
+    servis: {l: 'Servis atau perbaikan', d: 'Biaya keluar, nilai barang tetap', run: function (n, o) {
+      form({title: 'Servis atau perbaikan', sub: n, fields: [money('v', 'Biaya'), wal('w', 'Dibayar dari', o), text('ket', 'Yang dikerjakan'), date('next', 'Servis berikutnya (boleh kosong)')],
+        check: function (v) { return !v.v ? 'Isi biaya servis.' : ''; }, kats: function () { return [SERVIS[kindItem(n)]]; },
+        preview: function (v) { return v.v ? [['Pengeluaran dari ' + v.w, '−' + rp(v.v), 'r'], ['Kategori', KT[SERVIS[kindItem(n)]][1]], ['Nilai barang', 'Tetap ' + rp(bal(n))]] : []; },
+        save: function (v) { var x = out(v.w, SERVIS[kindItem(n)], v.v, (v.ket || 'Servis') + ' · ' + n); return (v.next ? setInfo(n, {servis: v.next}) : Promise.resolve()).then(function () { return addEv(n, 'Servis atau perbaikan', v.v, [x], false, v.ket); }).then(function () { return 'Servis dicatat'; }); }});
+    }},
+    upgrade: {l: 'Upgrade atau renovasi', d: 'Biaya menambah nilai barang', run: function (n, o) {
+      form({title: kindItem(n) === 'prop' ? 'Renovasi' : 'Upgrade', sub: n, fields: [money('v', 'Biaya'), wal('w', 'Dibayar dari', o), text('ket', 'Yang ditambahkan')],
+        check: function (v) { return !v.v ? 'Isi biayanya.' : ''; },
+        preview: function (v) { return v.v ? [['Uang keluar dari ' + v.w, '−' + rp(v.v), 'r'], ['Nilai barang menjadi', rp(bal(n) + v.v), 'g']] : []; },
+        save: function (v) { var x = trf(v.w, n, v.v, v.ket || 'Upgrade ' + n); return addEv(n, 'Upgrade atau renovasi', v.v, [x], false, v.ket).then(function () { return 'Nilai barang bertambah'; }); }});
+    }},
+    jual: {l: 'Jual', d: 'Uang masuk, barang keluar dari Neraca', run: function (n, o) {
+      var f = [money('p', 'Harga jual'), wal('w', 'Uang masuk ke', o), text('ket', 'Pembeli atau keterangan')], df = debtField(n); if (df) f.push(df);
+      form({title: 'Jual barang', sub: n + ' · nilai buku ' + rp(bal(n)), fields: f, ok: 'Jual', kats: function () { return ['untung', 'rugi']; },
+        check: function (v) { return !v.p ? 'Isi harga jual.' : ''; },
+        preview: function (v) { if (!v.p) return []; var L = sellPreview(bal(n), v.p, v.w); if (v.utang === 'lunas') L.push(['Lunasi cicilan', '−' + rp(owed(debtOfItem(n)[0].ref)), 'r']); return L; },
+        save: function (v) { var t = sellPost(n, v.p, v.w, 'Jual ' + n); payOff(n, v, v.w); return release(n, 'Dijual', 'Dijual', v.p, t, v.ket).then(function () { return n + ' dijual'; }); }});
+    }},
+    tukar: {l: 'Tukar tambah', d: 'Lepas barang lama, dapat barang baru', run: function (n, o) {
+      var j = (akunOf(n) || {}).Kelompok || 'Elektronik';
+      form({title: 'Tukar tambah', sub: n + ' · nilai buku ' + rp(bal(n)), ok: 'Tukar', fields: [text('baru', 'Nama barang baru'), money('h', 'Harga barang baru'), money('p', 'Barang lama dihargai'), wal('w', 'Selisih dibayar dari', o)], kats: function () { return ['untung', 'rugi']; },
+        check: function (v) { return !v.baru ? 'Isi nama barang baru.' : !v.h ? 'Isi harga barang baru.' : !v.p ? 'Isi harga barang lama.' : v.p > v.h ? 'Harga barang lama melebihi barang baru. Pakai Jual, lalu catat pembelian.' : W(v.baru) ? 'Nama itu sudah dipakai.' : ''; },
+        preview: function (v) { if (!v.h || !v.p) return []; return sellPreview(bal(n), v.p, 'harga barang baru').concat([['Tambah bayar dari ' + v.w, '−' + rp(Math.max(v.h - v.p, 0)), 'r'], ['Barang baru masuk Neraca', rp(v.h), 'g']]); },
+        save: function (v) { return needWallet(v.baru, j, o).then(function (nw) { var t = sellPost(n, v.p, v.w, 'Tukar tambah ' + n); t.push(trf(v.w, nw, v.h, 'Beli ' + nw + ' (tukar tambah)')); return release(n, 'Ditukar tambah', 'Ditukar tambah dengan ' + nw, v.p, t).then(function () { return addEv(nw, 'Dibeli lewat tukar tambah ' + n, v.h, []); }); }).then(function () { return 'Tukar tambah dicatat'; }); }});
+    }},
+    hilang: {l: 'Hilang, dicuri, atau rusak total', d: 'Sisa nilai jadi kerugian', run: function (n, o) {
+      var f = [{id: 'sb', l: 'Kejadian', type: 'choice', opts: ['Hilang', 'Dicuri', 'Rusak total'], def: 'Hilang'}, money('k', 'Klaim asuransi diterima (boleh kosong)'), wal('w', 'Klaim masuk ke', o), text('ket', 'Keterangan')], df = debtField(n); if (df) f.push(df);
+      form({title: 'Hilang atau rusak', sub: n, fields: f, ok: 'Catat kerugian', danger: 1, kats: function (v) { return v.k ? ['rugi', 'klaim'] : ['rugi']; },
+        check: function (v) { return bal(n) <= 0 && !v.k ? 'Nilai barang sudah nol.' : ''; },
+        preview: function (v) { var B = bal(n); return [['Barang keluar dari Neraca', rp(B)], ['Kerugian', '−' + rp(B), 'r'], v.k ? ['Klaim masuk ke ' + v.w, '+' + rp(v.k), 'g'] : null]; },
+        save: function (v) { var t = [], B = bal(n); if (B > 0) t.push(out(n, 'rugi', B, v.sb + ' · ' + n)); if (v.k) t.push(inc(v.w, 'klaim', v.k, 'Klaim ' + n)); payOff(n, v, v.w); return release(n, v.sb, v.sb, B, t, v.ket).then(function () { return 'Dicatat sebagai ' + v.sb.toLowerCase(); }); }});
+    }},
+    beri: {l: 'Diberikan atau dihibahkan', d: 'Keluar tanpa uang masuk', run: function (n) {
+      form({title: 'Diberikan', sub: n, fields: [text('ke', 'Diberikan kepada')], ok: 'Catat', danger: 1, kats: function () { return ['rugi']; },
+        check: function (v) { return !v.ke ? 'Isi penerimanya.' : ''; },
+        preview: function () { var B = bal(n); return [['Barang keluar dari Neraca', rp(B)], ['Dicatat sebagai rugi pelepasan', '−' + rp(B), 'r']]; },
+        save: function (v) { var B = bal(n), t = B > 0 ? [out(n, 'rugi', B, 'Diberikan ke ' + v.ke + ' · ' + n)] : []; return release(n, 'Diberikan ke ' + v.ke, 'Diberikan ke ' + v.ke, B, t).then(function () { return 'Barang diarsipkan'; }); }});
+    }},
+    pindah: {l: 'Pindah pemilik', d: 'Ke pasangan, tanpa untung rugi', run: function (n, o) {
+      var other = (S.M.users || []).filter(function (u) { return u !== o; })[0], j = (akunOf(n) || {}).Kelompok || 'Elektronik';
+      form({title: 'Pindah pemilik', sub: n + ' · ' + o + ' ke ' + other, fields: [text('nm', 'Nama di daftar ' + other, n + ' (' + other + ')')], ok: 'Pindahkan',
+        check: function (v) { return !v.nm ? 'Isi namanya.' : ''; },
+        preview: function () { return [['Nilai pindah ke ' + other, rp(bal(n))], ['Untung atau rugi', 'Tidak ada']]; },
+        save: function (v) { return needWallet(v.nm, j, other).then(function (nw) { var B = bal(n), t = B > 0 ? [trf(n, nw, B, 'Pindah pemilik ke ' + other)] : []; return release(n, 'Dipindah ke ' + other, 'Dipindah ke ' + other, B, t).then(function () { return addEv(nw, 'Diterima dari ' + o, B, []); }); }).then(function () { return 'Dipindahkan ke ' + other; }); }});
+    }},
+    data: {l: 'Garansi dan data barang', d: 'Tanggal garansi, nomor seri atau IMEI', run: function (n) {
+      var i = info(n);
+      form({title: 'Garansi dan data barang', sub: n, fields: [date('g', 'Garansi sampai', i.garansi), text('s', 'Nomor seri atau IMEI', i.seri), text('nt', 'Tempat beli atau nomor nota', i.nota)],
+        save: function (v) { return setInfo(n, {garansi: v.g, seri: v.s, nota: v.nt}).then(function () { return 'Data barang disimpan'; }); }});
+    }},
+    pajak: {l: 'Pajak STNK dan pelat', d: 'Bayar pajak dan atur jatuh tempo', run: function (n, o) {
+      var i = info(n);
+      form({title: 'Pajak STNK dan pelat', sub: n, fields: [money('v', 'Dibayar sekarang (boleh kosong)'), wal('w', 'Dibayar dari', o), date('stnk', 'Pajak tahunan berikutnya', i.stnk), date('plat', 'Ganti pelat berikutnya', i.plat)], kats: function (v) { return v.v ? ['pkb'] : []; },
+        preview: function (v) { return v.v ? [['Pengeluaran dari ' + v.w, '−' + rp(v.v), 'r']] : []; },
+        save: function (v) { var t = v.v ? [out(v.w, 'pkb', v.v, 'Pajak STNK · ' + n)] : []; return setInfo(n, {stnk: v.stnk, plat: v.plat}).then(function () { return v.v ? addEv(n, 'Pajak kendaraan', v.v, t) : null; }).then(function () { return 'Pajak disimpan'; }); }});
+    }},
+    berkala: {l: 'Jadwal servis berkala', d: 'Menurut tanggal atau kilometer', run: function (n) {
+      var i = info(n);
+      form({title: 'Jadwal servis berkala', sub: n, fields: [date('d', 'Servis berikutnya', i.servis), {id: 'km', l: 'Atau pada kilometer', type: 'int', def: i.km}],
+        save: function (v) { return setInfo(n, {servis: v.d, km: v.km || ''}).then(function () { return 'Jadwal servis disimpan'; }); }});
+    }},
+    asuransi: {l: 'Asuransi', d: 'Premi dan masa berlaku', run: function (n, o) {
+      var i = info(n);
+      form({title: 'Asuransi', sub: n, fields: [text('p', 'Perusahaan', i.asur), date('s', 'Berlaku sampai', i.asurSampai), money('v', 'Premi dibayar sekarang (boleh kosong)'), wal('w', 'Dibayar dari', o)], kats: function (v) { return v.v ? ['asur'] : []; },
+        preview: function (v) { return v.v ? [['Pengeluaran dari ' + v.w, '−' + rp(v.v), 'r']] : []; },
+        save: function (v) { var t = v.v ? [out(v.w, 'asur', v.v, 'Premi asuransi · ' + n)] : []; return setInfo(n, {asur: v.p, asurSampai: v.s}).then(function () { return v.v ? addEv(n, 'Premi asuransi', v.v, t) : null; }).then(function () { return 'Asuransi disimpan'; }); }});
+    }},
+    pbb: {l: 'PBB', d: 'Bayar dan atur jatuh tempo', run: function (n, o) {
+      var i = info(n);
+      form({title: 'Pajak Bumi dan Bangunan', sub: n, fields: [money('v', 'Dibayar sekarang (boleh kosong)'), wal('w', 'Dibayar dari', o), date('d', 'Jatuh tempo berikutnya', i.pbb)], kats: function (v) { return v.v ? ['pbb'] : []; },
+        preview: function (v) { return v.v ? [['Pengeluaran dari ' + v.w, '−' + rp(v.v), 'r']] : []; },
+        save: function (v) { var t = v.v ? [out(v.w, 'pbb', v.v, 'PBB · ' + n)] : []; return setInfo(n, {pbb: v.d}).then(function () { return v.v ? addEv(n, 'PBB', v.v, t) : null; }).then(function () { return 'PBB disimpan'; }); }});
+    }},
+    sewa: {l: 'Terima uang sewa', d: 'Pemasukan dari properti', run: function (n, o) {
+      var i = info(n);
+      form({title: 'Terima uang sewa', sub: n, fields: [money('v', 'Jumlah'), wal('w', 'Masuk ke', o), text('p', 'Penyewa', i.penyewa), date('s', 'Sewa sampai (boleh kosong)', i.sewaSampai)], kats: function () { return ['sewa']; },
+        check: function (v) { return !v.v ? 'Isi jumlah sewa.' : ''; },
+        preview: function (v) { return v.v ? [['Pemasukan ke ' + v.w, '+' + rp(v.v), 'g']] : []; },
+        save: function (v) { var x = inc(v.w, 'sewa', v.v, 'Sewa ' + n + (v.p ? ' · ' + v.p : '')); return setInfo(n, {penyewa: v.p, sewaSampai: v.s}).then(function () { return addEv(n, 'Uang sewa', v.v, [x]); }).then(function () { return 'Sewa dicatat'; }); }});
+    }}
+  };
+  var SETS = {
+    ele: [['Perawatan', ['servis', 'upgrade', 'data']], ['Lepas barang', ['jual', 'tukar', 'hilang', 'beri', 'pindah']]],
+    veh: [['Perawatan', ['servis', 'berkala', 'upgrade', 'data']], ['Kewajiban', ['pajak', 'asuransi']], ['Lepas barang', ['jual', 'tukar', 'hilang', 'beri', 'pindah']]],
+    prop: [['Perawatan', ['servis', 'upgrade', 'data']], ['Kewajiban dan hasil', ['pbb', 'asuransi', 'sewa']], ['Lepas barang', ['jual', 'hilang', 'beri', 'pindah']]],
+    oth: [['Perawatan', ['servis', 'data']], ['Lepas barang', ['jual', 'hilang', 'beri', 'pindah']]]
+  };
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  function row(a, arg, l, d, extra) { return '<button class="a6row" data-a6="' + a + '" data-v="' + esc(arg) + '"><span><b>' + esc(l) + '</b>' + (d ? '<small>' + esc(d) + '</small>' : '') + '</span>' + (extra || CHEV) + '</button>'; }
+  function due(label, d) { if (!d) return ''; var n = daysTo(d); return '<div><dt>' + label + '</dt><dd class="' + (n < 0 ? 'r' : n <= 30 ? 'w' : '') + '">' + esc(tgl(d)) + (n < 0 ? ' · lewat ' + -n + ' hari' : n <= 30 ? ' · ' + n + ' hari lagi' : '') + '</dd></div>'; }
+  function hist(ref) {
+    var H = history(ref); if (!H.length) return '';
+    return '<h3 class="g4ac-t">Riwayat tindakan</h3><div class="a6card">' + H.map(function (e) { return '<div class="a6h"><span><b>' + esc(e.n) + '</b><small>' + esc(tgl(e.tgl)) + (e.ket ? ' · ' + esc(e.ket) : '') + '</small></span>' + (e.v ? '<span>' + rp(e.v) + '</span>' : '') + '</div>'; }).join('') + '</div>';
+  }
+  function itemPanel(n) {
+    var w = W(n); if (!w) return '';
+    var i = info(n), k = kindItem(n), own = w.Pemilik === S.cfg.user, h = '';
+    var facts = due('Garansi sampai', i.garansi) + (i.seri ? '<div><dt>Nomor seri atau IMEI</dt><dd>' + esc(i.seri) + '</dd></div>' : '') + due('Pajak tahunan', i.stnk) + due('Ganti pelat', i.plat) + due('Servis berikutnya', i.servis) + (i.km ? '<div><dt>Servis pada</dt><dd>' + C.fmtNum(i.km) + ' km</dd></div>' : '') + due('Asuransi ' + esc(i.asur || ''), i.asurSampai) + due('PBB', i.pbb) + due('Sewa sampai', i.sewaSampai);
+    var dbt = debtOfItem(n)[0]; if (dbt) facts += '<div><dt>Sisa cicilan</dt><dd>' + rp(owed(dbt.ref)) + ' ke ' + esc(dbt.ref) + '</dd></div>';
+    if (facts) h += '<dl class="g4ac-kv">' + facts + '</dl>';
+    if (i.lepas) return h + '<div class="a6card a6off"><b>' + esc(i.lepas.cara) + '</b><small>' + esc(tgl(i.lepas.tgl)) + '. Barang ini diarsipkan, riwayatnya tetap tersimpan.</small></div>' + hist(n);
+    if (!own) return h + '<p class="x-note">Tindakan hanya bisa dilakukan oleh ' + esc(w.Pemilik) + '.</p>' + hist(n);
+    h += '<div id="a6-act" style="scroll-margin-top:76px"></div>' + SETS[k].map(function (g) { return '<h3 class="g4ac-t">' + g[0] + '</h3><div class="a6card">' + g[1].map(function (key) { return row('item', key + '|' + n, key === 'upgrade' && k === 'prop' ? 'Renovasi' : ITEM[key].l, ITEM[key].d); }).join('') + '</div>'; }).join('');
+    return h + hist(n);
+  }
+
+  /* ================= UTANG, PIUTANG ================= */
+  function cards() { return recs('kartu'); }
+  function cardOf(p) { return cards().filter(function (c) { return c.ref === p; })[0]; }
+  function plans(p) { return recs('cicil').filter(function (c) { return c.ref === p; }); }
+  function planState(c) {
+    var l = loans(c.ref).filter(function (x) { return x.id === c.loan; })[0], sisa = l ? l.sisa : 0, paid = c.pokok - sisa, k = Math.min(c.n, Math.floor(paid / c.ang + .001));
+    return {sisa: sisa, k: k, next: addMonths(c.mulai, k), bayar: Math.min(c.ang, sisa), loan: l};
+  }
+  /* tagihan kartu: belanja sampai tanggal tagihan terakhir, ditambah angsuran yang sudah waktunya */
+  function cardState(c) {
+    var total = owed(c.ref), P = plans(c.ref), inPlan = {}; P.forEach(function (p) { inPlan[p.loan] = p; });
+    var t = C.todayLocal(), cut = t.substr(0, 8) + ('0' + c.tagih).slice(-2); if (cut > t) cut = addMonths(cut, -1);
+    var bill = 0, next = 0; loans(c.ref).forEach(function (l) { if (inPlan[l.id]) return; if (l.tanggal <= cut) bill += l.sisa; else next += l.sisa; });
+    var bunga = 0; P.forEach(function (p) { var s = planState(p); if (s.sisa) { bill += s.bayar; bunga += p.bunga || 0; } });
+    return {bunga: bunga, total: total, sisaLimit: Math.max(c.limit - total, 0), bill: bill, next: next, min: Math.min(bill, Math.ceil(bill * .1 / 1000) * 1000), tempo: nextDay(c.tempo)};
+  }
+  function addCard() {
+    form({title: 'Tambah kartu kredit atau paylater', sub: S.cfg.user, ok: 'Tambah', fields: [{id: 'j', l: 'Jenis', type: 'choice', opts: ['Kartu kredit', 'Paylater'], def: 'Kartu kredit'}, text('n', 'Nama', '', 'Contoh: Kartu BCA, SPayLater'), money('lim', 'Limit'), {id: 'tg', l: 'Tanggal tagihan tiap bulan', type: 'int', def: 20}, {id: 'tm', l: 'Tanggal jatuh tempo tiap bulan', type: 'int', def: 5}],
+      check: function (v) { return !v.n ? 'Isi namanya.' : !v.lim ? 'Isi limitnya.' : v.tg < 1 || v.tg > 28 || v.tm < 1 || v.tm > 28 ? 'Tanggal diisi 1 sampai 28.' : S.M.pihakByNama[v.n.toLowerCase()] ? 'Nama itu sudah dipakai.' : ''; },
+      save: function (v) { X.addPihak(v.n); return saveRec({t: 'kartu', ref: v.n, jn: v.j, limit: v.lim, tagih: v.tg, tempo: v.tm, own: S.cfg.user}).then(function () { return v.j + ' ditambahkan'; }); }});
+  }
+  function cats() { return S.M.kategori.filter(function (k) { return k.Jenis === 'Expense' && !/penyusutan|depresiasi|transfer|adjust|belum terealisasi|kerugian aset|rugi jual/i.test(k.SubKategori); }).map(function (k) { return [k.KodeAkun, X.dn(k.Kategori) + ' · ' + X.dn(k.SubKategori)]; }); }
+  function cardSpend(p, kode, v, note, w, tempo) {
+    var a = post({jenis: 'Utang/Piutang', subJenis: 'Pinjam', dompet: w, pihak: p, jumlah: v, jatuhTempo: tempo, catatan: note});
+    var b = post({jenis: 'Expense', dompet: w, kodeAkun: kode, jumlah: v, barang: note, catatan: note + ' · pakai ' + p});
+    return [a, b];
+  }
+  /* urutan bayar: belanja biasa dulu, lalu porsi angsuran bulan ini, sisanya ke cicilan */
+  function payCard(p, v, w, note) {
+    var P = plans(p), planned = {}; P.forEach(function (x) { planned[x.loan] = x; });
+    var L = loans(p), q = L.filter(function (l) { return !planned[l.id]; });
+    L.forEach(function (l) { var pl = planned[l.id]; if (pl) q.push(Object.assign({}, l, {sisa: planState(pl).bayar})); });
+    L.forEach(function (l) { var pl = planned[l.id]; if (pl) { var rest = l.sisa - planState(pl).bayar; if (rest > 0) q.push(Object.assign({}, l, {sisa: rest})); } });
+    return payDebt(q, v, w, note);
+  }
+  var CARD = {
+    belanja: {l: 'Belanja', d: 'Masuk pengeluaran, utang bertambah', run: function (p) {
+      var c = cardOf(p), st = cardState(c), ct = cats();
+      form({title: 'Belanja pakai ' + p, sub: 'Sisa limit ' + rp(st.sisaLimit), fields: [money('v', 'Jumlah'), {id: 'k', l: 'Kategori', type: 'choice', opts: ct, def: ct[0][0]}, text('ket', 'Untuk apa')],
+        check: function (v) { return !v.v ? 'Isi jumlahnya.' : !v.ket ? 'Isi untuk apa.' : v.v > st.sisaLimit ? 'Melebihi sisa limit ' + rp(st.sisaLimit) + '.' : !kas(c.own)[0] ? 'Belum ada akun kas.' : ''; },
+        preview: function (v) { return v.v ? [['Pengeluaran', '−' + rp(v.v), 'r'], ['Utang ' + p + ' menjadi', rp(st.total + v.v)], ['Uang di rekening', 'Tidak berubah']] : []; },
+        save: function (v) { var t = cardSpend(p, v.k, v.v, v.ket, kas(c.own)[0], nextDay(c.tempo)); return addEv(p, 'Belanja · ' + v.ket, v.v, t, true).then(function () { return 'Belanja dicatat'; }); }});
+    }},
+    bayar: {l: 'Bayar tagihan', d: 'Penuh, minimum, atau jumlah lain', run: function (p) {
+      var c = cardOf(p), st = cardState(c);
+      form({title: 'Bayar ' + p, sub: 'Tagihan ' + rp(st.bill + st.bunga) + ' · total utang ' + rp(st.total), fields: [{id: 'm', l: 'Bayar', type: 'choice', opts: [['bill', 'Tagihan penuh ' + rp(st.bill + st.bunga)], ['min', 'Minimum ' + rp(st.min)], ['all', 'Semua utang ' + rp(st.total)], ['lain', 'Jumlah lain']], def: st.bill ? 'bill' : 'all'}, money('v', 'Jumlah lain (bila dipilih)'), wal('w', 'Dibayar dari', c.own)],
+        check: function (v) { var a = amount(v); return !st.total ? 'Tidak ada utang.' : !a ? 'Isi jumlahnya.' : a > st.total ? 'Melebihi total utang.' : ''; },
+        preview: function (v) { var a = amount(v); var b = v.m === 'bill' ? st.bunga : 0; return a ? [['Uang keluar dari ' + v.w, '−' + rp(a + b), 'r'], ['Sisa utang', rp(st.total - a)], b ? ['Pengeluaran (bunga cicilan)', rp(b), 'r'] : ['Pengeluaran', 'Tidak bertambah']] : []; },
+        kats: function (v) { return v.m === 'bill' && st.bunga ? ['bunga'] : []; },
+        save: function (v) { var a = amount(v), b = v.m === 'bill' ? st.bunga : 0, t = payCard(p, a, v.w, 'Bayar ' + p); if (b) t.push(out(v.w, 'bunga', b, 'Bunga cicilan ' + p)); return addEv(p, 'Bayar tagihan', a + b, t).then(function () { return 'Pembayaran dicatat'; }); }});
+      function amount(v) { return v.m === 'bill' ? st.bill : v.m === 'min' ? st.min : v.m === 'all' ? st.total : v.v; }
+    }},
+    jadi: {l: 'Ubah belanja jadi cicilan', d: 'Pilih belanja dan lama cicilan', run: function (p) {
+      var c = cardOf(p), used = {}; plans(p).forEach(function (x) { used[x.loan] = 1; });
+      var L = loans(p).filter(function (l) { return !used[l.id]; });
+      if (!L.length) return X.toast('Tidak ada belanja yang bisa dicicil.');
+      form({title: 'Jadikan cicilan', sub: p, fields: [{id: 'l', l: 'Belanja', type: 'choice', opts: L.map(function (l) { return [l.id, (S.tx[l.id].Catatan || 'Belanja') + ' · ' + rp(l.sisa)]; }), def: L[0].id}, {id: 'n', l: 'Lama (bulan)', type: 'choice', opts: ['3', '6', '12', '24'], def: '6'}, money('b', 'Bunga atau biaya per bulan (boleh 0)')],
+        preview: function (v) { var l = L.filter(function (x) { return x.id === v.l; })[0]; return [['Angsuran pokok per bulan', rp(Math.ceil(l.sisa / +v.n))], v.b ? ['Bunga per bulan', rp(v.b), 'r'] : null]; },
+        save: function (v) { var l = L.filter(function (x) { return x.id === v.l; })[0]; return saveRec({t: 'cicil', ref: p, loan: l.id, pokok: l.sisa, n: +v.n, ang: Math.ceil(l.sisa / +v.n), bunga: v.b, mulai: nextDay(c.tempo)}).then(function () { return addEv(p, 'Dijadikan cicilan ' + v.n + ' bulan', l.sisa, []); }).then(function () { return 'Cicilan dibuat'; }); }});
+    }},
+    biaya: {l: 'Bunga, biaya, atau denda', d: 'Menambah utang dan pengeluaran', run: function (p) {
+      var c = cardOf(p), st = cardState(c);
+      form({title: 'Bunga, biaya, atau denda', sub: p, fields: [{id: 'j', l: 'Jenis', type: 'choice', opts: ['Bunga', 'Biaya tahunan', 'Denda terlambat', 'Biaya lain'], def: 'Bunga'}, money('v', 'Jumlah')], kats: function () { return ['bunga']; },
+        check: function (v) { return !v.v ? 'Isi jumlahnya.' : !kas(c.own)[0] ? 'Belum ada akun kas.' : ''; },
+        preview: function (v) { return v.v ? [['Pengeluaran', '−' + rp(v.v), 'r'], ['Utang menjadi', rp(st.total + v.v)]] : []; },
+        save: function (v) { var t = cardSpend(p, findKat('Expense', KT.bunga[1]).KodeAkun, v.v, v.j + ' ' + p, kas(c.own)[0], nextDay(c.tempo)); return addEv(p, v.j, v.v, t, true).then(function () { return v.j + ' dicatat'; }); }});
+    }},
+    limit: {l: 'Limit dan tanggal', d: 'Ubah limit, tanggal tagihan, jatuh tempo', run: function (p) {
+      var c = cardOf(p);
+      form({title: 'Limit dan tanggal', sub: p, fields: [money('lim', 'Limit', c.limit), {id: 'tg', l: 'Tanggal tagihan', type: 'int', def: c.tagih}, {id: 'tm', l: 'Tanggal jatuh tempo', type: 'int', def: c.tempo}],
+        check: function (v) { return !v.lim ? 'Isi limitnya.' : v.tg < 1 || v.tg > 28 || v.tm < 1 || v.tm > 28 ? 'Tanggal diisi 1 sampai 28.' : ''; },
+        save: function (v) { c.limit = v.lim; c.tagih = v.tg; c.tempo = v.tm; return saveRec(c).then(function () { return 'Disimpan'; }); }});
+    }}
+  };
+  var DEBT = {
+    jadwal: {l: 'Jadwal cicilan', d: 'Atur angsuran, bunga, dan barang terkait', run: function (p) {
+      var used = {}; plans(p).forEach(function (x) { used[x.loan] = 1; });
+      var L = loans(p).filter(function (l) { return !used[l.id]; });
+      if (!L.length) return X.toast(plans(p).length ? 'Semua pinjaman sudah punya jadwal.' : 'Tidak ada utang yang belum lunas.');
+      var items = [['', 'Tidak ada']].concat(S.M.dompetAktif.filter(function (d) { var a = S.M.akun[d.KodeAkun]; return a && /elektronik|kendaraan|properti/i.test(a.Kelompok) && !info(d.Nama).lepas; }).map(function (d) { return [d.Nama, d.Nama]; }));
+      form({title: 'Jadwal cicilan', sub: p, fields: [{id: 'l', l: 'Pinjaman', type: 'choice', opts: L.map(function (l) { return [l.id, tgl(l.tanggal) + ' · sisa ' + rp(l.sisa)]; }), def: L[0].id}, {id: 'n', l: 'Lama (bulan)', type: 'int', def: 12}, money('b', 'Bunga per bulan (boleh 0)'), date('m', 'Angsuran pertama', addMonths(C.todayLocal(), 1)), {id: 'a', l: 'Barang yang dicicil', type: 'choice', opts: items, def: ''}],
+        check: function (v) { return v.n < 1 ? 'Isi lama cicilan.' : !v.m ? 'Isi tanggal angsuran pertama.' : ''; },
+        preview: function (v) { var l = L.filter(function (x) { return x.id === v.l; })[0]; return v.n ? [['Pokok per bulan', rp(Math.ceil(l.sisa / v.n))], ['Bunga per bulan', rp(v.b)], ['Angsuran per bulan', rp(Math.ceil(l.sisa / v.n) + v.b)]] : []; },
+        save: function (v) { var l = L.filter(function (x) { return x.id === v.l; })[0]; return saveRec({t: 'cicil', ref: p, loan: l.id, pokok: l.sisa, n: v.n, ang: Math.ceil(l.sisa / v.n), bunga: v.b, mulai: v.m, aset: v.a}).then(function () { return 'Jadwal cicilan disimpan'; }); }});
+    }},
+    tempo: {l: 'Pengingat jatuh tempo', d: 'Tanggal yang ingin diingatkan', run: function (p) {
+      var i = info('utang:' + p);
+      form({title: 'Pengingat jatuh tempo', sub: p, fields: [date('d', 'Ingatkan pada', i.tempo)], save: function (v) { return setInfo('utang:' + p, {tempo: v.d}).then(function () { return v.d ? 'Pengingat disimpan' : 'Pengingat dihapus'; }); }});
+    }},
+    denda: {l: 'Bayar bunga atau denda', d: 'Pengeluaran, pokok utang tetap', run: function (p) {
+      form({title: 'Bunga atau denda', sub: p, fields: [money('v', 'Jumlah'), wal('w', 'Dibayar dari', S.cfg.user)], kats: function () { return ['bunga']; },
+        check: function (v) { return !v.v ? 'Isi jumlahnya.' : ''; },
+        preview: function (v) { return v.v ? [['Pengeluaran dari ' + v.w, '−' + rp(v.v), 'r'], ['Sisa utang', 'Tetap ' + rp(owed(p))]] : []; },
+        save: function (v) { var x = out(v.w, 'bunga', v.v, 'Bunga atau denda ' + p); return addEv(p, 'Bunga atau denda', v.v, [x]).then(function () { return 'Dicatat'; }); }});
+    }},
+    ikhlas: {l: 'Diikhlaskan pemberi pinjaman', d: 'Utang hapus tanpa uang keluar', run: function (p) {
+      var total = owed(p);
+      form({title: 'Utang diikhlaskan', sub: p + ' · sisa ' + rp(total), fields: [money('v', 'Jumlah yang diikhlaskan', total)], ok: 'Hapus utang', danger: 1, kats: function () { return ['ikhlas']; },
+        check: function (v) { return !v.v || v.v > total ? 'Isi antara 1 dan ' + rp(total) + '.' : ''; },
+        preview: function (v) { return v.v ? [['Utang berkurang', rp(v.v), 'g'], ['Pendapatan (Hadiah)', '+' + rp(v.v), 'g'], ['Uang di rekening', 'Tidak berubah']] : []; },
+        save: function (v) { var w = kas(S.cfg.user)[0], t = payDebt(loans(p), v.v, w, 'Diikhlaskan ' + p); t.push(inc(w, 'ikhlas', v.v, 'Utang diikhlaskan ' + p)); return addEv(p, 'Utang diikhlaskan', v.v, t, true).then(function () { return 'Utang dihapus'; }); }});
+    }},
+    macet: {l: 'Tak tertagih', d: 'Ikhlaskan piutang jadi kerugian', run: function (p) {
+      var total = owed(p, 'Piutang');
+      form({title: 'Piutang tak tertagih', sub: p + ' · sisa ' + rp(total), fields: [money('v', 'Jumlah yang diikhlaskan', total)], ok: 'Ikhlaskan', danger: 1, kats: function () { return ['rugi']; },
+        check: function (v) { return !v.v || v.v > total ? 'Isi antara 1 dan ' + rp(total) + '.' : ''; },
+        preview: function (v) { return v.v ? [['Piutang berkurang', rp(v.v)], ['Kerugian', '−' + rp(v.v), 'r'], ['Uang di rekening', 'Tidak berubah']] : []; },
+        save: function (v) { var w = kas(S.cfg.user)[0], left = v.v, t = []; loans(p, 'Piutang').forEach(function (l) { if (left <= 0) return; var a = Math.min(left, l.sisa); t.push(post({jenis: 'Utang/Piutang', subJenis: 'Terima pelunasan', dompet: w, referensi: l.id, jumlah: a, catatan: 'Tak tertagih'})); left -= a; }); t.push(out(w, 'rugi', v.v, 'Piutang tak tertagih ' + p)); return addEv(p, 'Piutang tak tertagih', v.v, t, true).then(function () { return 'Piutang diikhlaskan'; }); }});
+    }}
+  };
+  function planAct(id, what) {
+    var c = recs('cicil').filter(function (x) { return x.id === id; })[0]; if (!c) return; var s = planState(c), card = cardOf(c.ref), me = card ? card.own : S.cfg.user;
+    if (what === 'bayar') form({title: 'Bayar angsuran ' + (s.k + 1) + ' dari ' + c.n, sub: c.ref + ' · jatuh tempo ' + tgl(s.next), fields: [money('p', 'Pokok', s.bayar), money('b', 'Bunga', c.bunga), money('d', 'Denda (bila terlambat)'), wal('w', 'Dibayar dari', me)], kats: function (v) { return v.b + v.d ? ['bunga'] : []; },
+      check: function (v) { return !v.p ? 'Isi pokoknya.' : v.p > s.sisa ? 'Pokok melebihi sisa utang.' : ''; },
+      preview: function (v) { return [['Uang keluar dari ' + v.w, '−' + rp(v.p + v.b + v.d), 'r'], ['Sisa utang menjadi', rp(s.sisa - v.p)], v.b + v.d ? ['Pengeluaran (bunga dan denda)', rp(v.b + v.d), 'r'] : ['Pengeluaran', 'Tidak bertambah']]; },
+      save: function (v) { var t = payDebt([s.loan], v.p, v.w, 'Angsuran ' + c.ref); if (v.b + v.d) t.push(out(v.w, 'bunga', v.b + v.d, 'Bunga angsuran ' + c.ref)); return addEv(c.ref, 'Angsuran ' + (s.k + 1) + ' dari ' + c.n, v.p + v.b + v.d, t).then(function () { return 'Angsuran dicatat'; }); }});
+    if (what === 'lunas') form({title: 'Pelunasan dipercepat', sub: c.ref + ' · sisa pokok ' + rp(s.sisa), fields: [money('d', 'Denda atau biaya pelunasan (boleh kosong)'), wal('w', 'Dibayar dari', me)], ok: 'Lunasi', kats: function (v) { return v.d ? ['bunga'] : []; },
+      preview: function (v) { return [['Uang keluar dari ' + v.w, '−' + rp(s.sisa + v.d), 'r'], ['Sisa utang', rp(0), 'g'], v.d ? ['Pengeluaran (biaya)', rp(v.d), 'r'] : null]; },
+      save: function (v) { var t = payDebt([s.loan], s.sisa, v.w, 'Pelunasan dipercepat ' + c.ref); if (v.d) t.push(out(v.w, 'bunga', v.d, 'Biaya pelunasan ' + c.ref)); return addEv(c.ref, 'Dilunasi lebih awal', s.sisa + v.d, t).then(function () { return 'Lunas'; }); }});
+    if (what === 'tenor') form({title: 'Ubah tenor atau angsuran', sub: c.ref + ' · sisa pokok ' + rp(s.sisa), fields: [{id: 'n', l: 'Sisa berapa bulan', type: 'int', def: c.n - s.k}, money('b', 'Bunga per bulan', c.bunga), date('m', 'Angsuran berikutnya', s.next)],
+      check: function (v) { return v.n < 1 ? 'Isi sisa bulan.' : !v.m ? 'Isi tanggalnya.' : ''; },
+      preview: function (v) { return v.n ? [['Angsuran per bulan', rp(Math.ceil(s.sisa / v.n) + v.b)]] : []; },
+      save: function (v) { var ang = Math.ceil(s.sisa / v.n), paid = c.pokok - s.sisa, k = 0; c.pokok = s.sisa; c.ang = ang; c.n = v.n; c.bunga = v.b; c.mulai = v.m; return saveRec(c).then(function () { return addEv(c.ref, 'Tenor diubah, sisa ' + v.n + ' bulan', 0, []); }).then(function () { return 'Jadwal diperbarui'; }); }});
+  }
+  function planCards(p) {
+    return plans(p).map(function (c) {
+      var s = planState(c), pc = Math.round((c.pokok - s.sisa) / c.pokok * 100);
+      return '<div class="a6card a6plan"><div class="a6ph"><b>' + (s.sisa ? 'Angsuran ' + rp(s.bayar + c.bunga) + ' per bulan' : 'Cicilan lunas') + '</b><small>' + (s.sisa ? s.k + ' dari ' + c.n + ' dibayar · berikutnya ' + esc(tgl(s.next)) : rp(c.pokok) + ' sudah lunas') + (c.aset ? ' · ' + esc(c.aset) : '') + '</small><i class="a6bar"><i style="width:' + pc + '%"></i></i></div>' +
+        (s.sisa ? '<div class="a6btns"><button class="x-b1" data-a6="plan" data-v="bayar|' + c.id + '">Bayar angsuran</button><button class="x-b2" data-a6="plan" data-v="lunas|' + c.id + '">Lunasi</button><button class="x-b2" data-a6="plan" data-v="tenor|' + c.id + '">Ubah tenor</button></div>' : '') + '</div>';
+    }).join('');
+  }
+  function partyPanel(p) {
+    var c = cardOf(p), ut = owed(p), pi = owed(p, 'Piutang'), h = '';
+    if (c) {
+      var st = cardState(c);
+      h += '<dl class="g4ac-kv"><div><dt>Tagihan sekarang</dt><dd>' + rp(st.bill + st.bunga) + '</dd></div><div><dt>Minimum</dt><dd>' + rp(st.min) + '</dd></div><div><dt>Total utang</dt><dd>' + rp(st.total) + '</dd></div><div><dt>Belanja belum ditagih</dt><dd>' + rp(st.next) + '</dd></div><div><dt>Sisa limit</dt><dd>' + rp(st.sisaLimit) + ' dari ' + rp(c.limit) + '</dd></div>' + due('Jatuh tempo', st.bill ? st.tempo : '') + '</dl>';
+      if (c.own === S.cfg.user) h += '<div class="a6card">' + Object.keys(CARD).map(function (k) { return row('card', k + '|' + p, CARD[k].l, CARD[k].d); }).join('') + '</div>';
+      else h += '<p class="x-note">Tindakan hanya bisa dilakukan oleh ' + esc(c.own) + '.</p>';
+    }
+    h += planCards(p);
+    if (!c && (ut > 0 || pi > 0)) {
+      var keys = (ut > 0 ? ['jadwal', 'tempo', 'denda', 'ikhlas'] : []).concat(pi > 0 ? ['macet'] : []);
+      var i = info('utang:' + p); if (i.tempo) h += '<dl class="g4ac-kv">' + due('Pengingat jatuh tempo', i.tempo) + '</dl>';
+      h += '<div class="a6card">' + keys.map(function (k) { return row('debt', k + '|' + p, DEBT[k].l, DEBT[k].d); }).join('') + '</div>';
+    }
+    h += hist(p);
+    return h ? '<div class="a6wrap a6pp">' + h + '</div>' : '';
+  }
+
+  /* ================= HALAMAN: kartu, cicilan, jatuh tempo, arsip ================= */
+  function dues() {
+    var out = [];
+    S.M.dompetAktif.forEach(function (d) {
+      var i = info(d.Nama); if (i.lepas) return;
+      [['garansi', 'Garansi habis'], ['stnk', 'Pajak STNK'], ['plat', 'Ganti pelat'], ['servis', 'Servis'], ['asurSampai', 'Asuransi habis'], ['pbb', 'PBB'], ['sewaSampai', 'Sewa berakhir']].forEach(function (f) { if (i[f[0]] && daysTo(i[f[0]]) <= 45) out.push({d: i[f[0]], l: f[1] + ' · ' + d.Nama, a: 'go-item', v: d.Nama}); });
+    });
+    cards().forEach(function (c) { var s = cardState(c); if (s.bill) out.push({d: s.tempo, l: 'Tagihan ' + c.ref + ' ' + rp(s.bill + s.bunga), a: 'go-party', v: c.ref}); });
+    recs('cicil').forEach(function (c) { var s = planState(c); if (s.sisa && !cardOf(c.ref) && daysTo(s.next) <= 45) out.push({d: s.next, l: 'Angsuran ' + c.ref + ' ' + rp(s.bayar + c.bunga), a: 'go-party', v: c.ref}); });
+    recs('info').forEach(function (i) { if (i.ref.indexOf('utang:') === 0 && i.tempo && owed(i.ref.slice(6)) > 0 && daysTo(i.tempo) <= 45) out.push({d: i.tempo, l: 'Utang ke ' + i.ref.slice(6), a: 'go-party', v: i.ref.slice(6)}); });
+    return out.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  }
+  function gone() { return recs('info').filter(function (r) { return r.lepas; }); }
+  function hub() {
+    var D = dues(), K = cards(), G = gone(), h = '';
+    h += '<h3 class="g4ac-t">Perlu perhatian</h3>' + (D.length ? '<div class="a6card">' + D.map(function (x) { var n = daysTo(x.d); return row(x.a, x.v, x.l, tgl(x.d) + (n < 0 ? ' · lewat ' + -n + ' hari' : n === 0 ? ' · hari ini' : ' · ' + n + ' hari lagi')); }).join('') + '</div>' : '<div class="a6card a6off"><small>Tidak ada jatuh tempo dalam 45 hari.</small></div>');
+    h += '<h3 class="g4ac-t">Kartu kredit dan paylater</h3><div class="a6card">' + K.map(function (c) { var s = cardState(c); return row('go-party', c.ref, c.ref, c.jn + ' · ' + c.own + ' · sisa limit ' + rp(s.sisaLimit), '<span class="a6amt">' + rp(s.total) + '</span>'); }).join('') + row('addcard', '', 'Tambah kartu atau paylater', K.length ? '' : 'Belum ada. Belanja dan tagihannya akan tercatat di sini.') + '</div>';
+    var P = recs('cicil').filter(function (c) { return !cardOf(c.ref) && planState(c).sisa; });
+    if (P.length) h += '<h3 class="g4ac-t">Cicilan berjalan</h3><div class="a6card">' + P.map(function (c) { var s = planState(c); return row('go-party', c.ref, c.ref, s.k + ' dari ' + c.n + (c.aset ? ' · ' + c.aset : ''), '<span class="a6amt">' + rp(s.sisa) + '</span>'); }).join('') + '</div>';
+    h += '<h3 class="g4ac-t">Sudah dilepas</h3>' + (G.length ? '<div class="a6card">' + G.map(function (r) { return row('go-item', r.ref, r.ref, r.lepas.cara + ' · ' + tgl(r.lepas.tgl)); }).join('') + '</div>' : '<div class="a6card a6off"><small>Barang yang dijual, hilang, atau diberikan akan tersimpan di sini.</small></div>');
+    return '<div class="a6wrap a6pg">' + h + '</div>';
+  }
+  Z.page('a6k', {tab: 'dompet', title: function () { return 'Kelola aset dan utang'; }, render: hub});
+  Z.page('a6i', {tab: 'dompet', title: function (p) { return p && p.extra || 'Barang'; }, render: function (p) { return '<div class="a6wrap a6pg"><dl class="g4ac-kv"><div><dt>Nilai sekarang</dt><dd>' + rp(bal(p.extra)) + '</dd></div></dl>' + itemPanel(p.extra) + '</div>'; }});
+
+  /* tempelkan ke halaman yang sudah ada */
+  var a5r = Z.PG.a5a.render;
+  Z.PG.a5a.render = function (p) {
+    var h = a5r(p), n = String(p.extra || '').split('|').slice(1).join('|'), full = X.acFull ? X.acFull(n) : n;
+    if (h.indexOf('g4ac-it') >= 0 && W(full)) h = h.replace('<h3 class="g4ac-t">Riwayat</h3>', itemPanel(full) + '<h3 class="g4ac-t">Riwayat transaksi</h3>').replace(/(<button data-a5="act" data-v="out">[\s\S]*?<\/button>)/, '$1<button data-a6="down"><i>' + CHEV + '</i>Kelola</button>');
+    return h;
+  };
+  if (Z.PG.dpp) {
+    var dr = Z.PG.dpp.render;
+    Z.PG.dpp.render = function (p) {
+      var h = dr(p), panel = partyPanel(p.extra); if (!panel) return h;
+      if (h.indexOf('Pihak tidak ditemukan') >= 0) return '<div class="g5 g3 g5u">' + panel + '</div>';
+      var i = h.indexOf('<h3 class="g5-st">'); return i < 0 ? h + panel : h.slice(0, i) + panel + h.slice(i);
+    };
+  }
+  /* pintu masuk di halaman Neraca */
+  function entry() {
+    var D = dues().length;
+    return '<div class="a6entry"><div class="a6card">' + row('hub', '', 'Kelola aset dan utang', D ? D + ' hal perlu perhatian' : 'Kartu, cicilan, jatuh tempo, arsip') + '</div></div>';
+  }
+  function goneMap() { var m = {}; gone().forEach(function (r) { m[r.ref] = 1; }); return m; }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-a6]'); if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    var a = el.getAttribute('data-a6'), v = el.getAttribute('data-v') || '', i = v.indexOf('|'), k = v.slice(0, i), arg = v.slice(i + 1);
+    if (a === 'down') { var t = document.getElementById('a6-act'); if (t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); }
+    else if (a === 'x') Z.close();
+    else if (a === 'ok') submit();
+    else if (a === 'item') ITEM[k].run(arg, W(arg).Pemilik);
+    else if (a === 'card') CARD[k].run(arg);
+    else if (a === 'debt') DEBT[k].run(arg);
+    else if (a === 'plan') planAct(arg, k);
+    else if (a === 'addcard') addCard();
+    else if (a === 'hub') Z.go('a6k');
+    else if (a === 'go-item') Z.go('a6i', v);
+    else if (a === 'go-party') Z.go('dpp', v);
+  }, true);
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.getAttribute || !el.getAttribute('data-a6f') || !CUR) return;
+    var f = CUR.fields.filter(function (x) { return x.id === el.getAttribute('data-a6f'); })[0];
+    if (f && f.type === 'money') { var raw = el.value.replace(/\D/g, ''); el.value = raw ? C.fmtNum(+raw) : ''; }
+    preview();
+  });
+  document.addEventListener('change', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-a6f')) preview(); });
+
+  X.as6 = {gone: goneMap, entry: entry, nonkas: nonkas, dues: dues, info: info, cards: cards, cardState: cardState};
 })();
 } catch (e) { setTimeout(function () { throw e; }, 0); }
